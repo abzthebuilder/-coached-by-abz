@@ -10,6 +10,7 @@ import { siteUrl } from "@/lib/request-url";
 import { after } from "next/server";
 import { sendPush } from "@/lib/push";
 import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT, labelFor } from "@/content/apply";
+import { PROGRAM_CHOICES, programName } from "@/content/programs";
 import type { FormState } from "@/components/form";
 
 const oneOf = (fd: FormData, name: string, list: readonly { key: string }[], message: string) => {
@@ -46,6 +47,7 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
     if (daysPerWeek === null) throw new InputError("Choose how many days a week you can train.");
     const about = text(fd, "about", 3000);
     if (about.length < 10) throw new InputError("Tell me a little about your goals.");
+    const program = oneOf(fd, "program", PROGRAM_CHOICES, "Choose a programme, or Not sure yet.");
     const budget = oneOf(fd, "budget", BUDGET, "Choose how much you're willing to invest.");
     if (fd.get("terms") !== "on") throw new InputError("Please confirm you're 18 or over and agree to the terms.");
     if (fd.get("consent") !== "on") throw new InputError("Please agree to me using your answers to review your application.");
@@ -69,12 +71,13 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
         injuries: text(fd, "injuries", 3000),
         health: {}, // the form no longer asks health-screening questions
         heardFrom,
+        program,
         budget,
         consentAt: new Date(),
       },
     });
     if (emailEnabled()) await sendEmail(emails.newLead(coach.email, name, `${await siteUrl()}/coach/leads/${lead.id}`));
-    after(() => sendPush([{ userId: coach.id, url: `/coach/leads/${lead.id}` }], { title: "New application", body: `${name} applied for online coaching (${labelFor(BUDGET, budget)}).`, tag: `lead-${lead.id}` }));
+    after(() => sendPush([{ userId: coach.id, url: `/coach/leads/${lead.id}` }], { title: "New application", body: `${name} applied for ${program === "unsure" ? "online coaching" : programName(program)} (${labelFor(BUDGET, budget)}).`, tag: `lead-${lead.id}` }));
     return { ok: true };
   } catch (e) {
     return fail(e);

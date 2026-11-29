@@ -1,7 +1,8 @@
 import type { Lead } from "@prisma/client";
 import { BUDGET, EXPERIENCE, GOALS, HEALTH_QUESTIONS, TRAINS_AT, labelFor } from "@/content/apply";
 import { fmtDay } from "@/lib/dates";
-import { budgetFit } from "@/content/packages";
+import { budgetFit, programFit } from "@/content/packages";
+import { programName } from "@/content/programs";
 import { cx } from "./ui";
 
 export function healthYeses(lead: Pick<Lead, "health">) {
@@ -14,6 +15,7 @@ export function LeadAnswers({ lead }: { lead: Lead }) {
   const health = (lead.health ?? {}) as Record<string, boolean>;
   const yeses = healthYeses(lead);
   const fit = budgetFit(lead.budget);
+  const wants = programFit(lead.program, lead.budget);
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-3 py-2">
       <span className="text-sm text-mute">{label}</span>
@@ -30,6 +32,15 @@ export function LeadAnswers({ lead }: { lead: Lead }) {
   return (
     <div className="space-y-4">
       <div className="divide-y divide-line/60">
+        {lead.program &&
+          row(
+            "Interested in",
+            <>
+              <span className="block">{programName(lead.program)}</span>
+              {wants && <span className="block text-xs font-normal text-mute">{wants.price}</span>}
+              {wants?.warning && <span className="block text-xs text-warn">{wants.warning}</span>}
+            </>,
+          )}
         {row("Main goal", labelFor(GOALS, lead.goal))}
         {row("Experience", labelFor(EXPERIENCE, lead.experience))}
         {row("Days a week", lead.daysPerWeek)}

@@ -6,8 +6,8 @@ export const metadata = {
   description: "Apply for online coaching with ABZ. Tell me about your goals and I'll get back to you personally.",
 };
 
-export default async function Apply({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
-  const { sent } = await searchParams;
+export default async function Apply({ searchParams }: { searchParams: Promise<{ sent?: string; program?: string }> }) {
+  const { sent, program } = await searchParams;
   if (sent)
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -32,7 +32,7 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
       </p>
 
       <div className="mt-8">
-        <ApplyForm />
+        <ApplyForm program={program} />
       </div>
     </div>
   );

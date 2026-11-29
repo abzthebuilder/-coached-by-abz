@@ -1,3 +1,4 @@
+import { ProgramsSection } from "@/components/program-cards";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { getSiteLinks } from "@/lib/settings";
 import { audiences, expectations, faqs, photos, services } from "@/content/site";
@@ -15,7 +16,7 @@ export default async function Coaching() {
         own schedule, wherever you train.
       </p>
 
-      {[{ s: services.online, photo: photos.gym, cta: { href: links.applyUrl, label: "Apply for Online Coaching" } }].map(({ s, photo, cta }, i) => (
+      {[{ s: services.online, photo: photos.gym, cta: { href: "#programmes", label: "Choose your programme" } }].map(({ s, photo, cta }, i) => (
         <section key={s.title} className={hasPhoto(photo) ? "mt-12 grid gap-6 md:grid-cols-2 md:items-center" : "mt-12 max-w-2xl"}>
           <GymPhoto photo={photo} optional className={i % 2 ? "aspect-[4/3] md:order-2" : "aspect-[4/3]"} />
           <div>
@@ -31,7 +32,6 @@ export default async function Coaching() {
             </ul>
             <a
               href={cta.href}
-              {...(links.applyExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gold px-5 font-semibold text-ink hover:bg-gold-bright sm:w-auto"
             >
               {cta.label}
@@ -39,6 +39,8 @@ export default async function Coaching() {
           </div>
         </section>
       ))}
+
+      <ProgramsSection links={links} className="mt-16" />
 
       <section className="mt-16">
         <h2 className="font-display text-3xl uppercase">Who it&apos;s for</h2>

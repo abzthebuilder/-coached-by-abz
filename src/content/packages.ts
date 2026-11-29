@@ -1,12 +1,11 @@
-// Your coaching packages. Only used on coach pages to see which package an applicant's budget fits:
+// Your prices. Only used on coach pages (Leads), to see which programme an applicant's budget fits:
 // prices are never shown on the public site. Edit here if your prices change.
 import { BUDGET } from "./apply";
+import { PROGRAMS, programByKey } from "./programs";
 
-export const PACKAGES = [
-  { key: "foundation", name: "Foundation", months: 3, price: 799 },
-  { key: "transformation", name: "Transformation", months: 6, price: 1499 },
-  { key: "elite", name: "Elite", months: 12, price: 2499 },
-] as const;
+const PRICES: Record<string, number> = { foundation: 799, transformation: 1499, elite: 2499 };
+
+export const PACKAGES = PROGRAMS.map((p) => ({ key: p.key, name: p.name, months: p.months, price: PRICES[p.key] }));
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
@@ -28,5 +27,17 @@ export function budgetFit(budgetKey: string): BudgetFit | null {
     below: false,
     label: fits.length === 1 ? `Fits ${top.name} (${gbp(top.price)})` : `Fits up to ${top.name} (${gbp(top.price)})`,
     klarna: `or ${payIn3(top.price)} with Klarna`,
+  };
+}
+
+/** The price of the programme they asked for, and a warning if their budget doesn't reach it. */
+export function programFit(programKey: string, budgetKey: string): { price: string; warning?: string } | null {
+  const p = programByKey(programKey);
+  if (!p) return null;
+  const pack = PACKAGES.find((x) => x.key === p.key)!;
+  const option = BUDGET.find((b) => b.key === budgetKey);
+  return {
+    price: `${gbp(pack.price)} · or ${payIn3(pack.price)} with Klarna`,
+    warning: option && option.max < pack.price ? `Their budget (${option.label}) is below ${p.name}.` : undefined,
   };
 }

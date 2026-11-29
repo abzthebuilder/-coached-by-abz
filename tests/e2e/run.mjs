@@ -58,6 +58,11 @@ async function finishApplication(page, who) {
   await nextQ(page);
   if (who.injuries) await page.getByLabel("Any injuries, or anything else I should know?").fill(who.injuries);
   await nextQ(page);
+  if (!who.fromProgrammeCard) {
+    await page.getByRole("group", { name: "Which programme are you interested in?" }).waitFor();
+    await pickChip(page, "program", who.program ?? "unsure");
+    await nextQ(page);
+  }
   await page.getByRole("group", { name: "How much are you willing to invest in your coaching, in total?" }).waitFor();
   await pickChip(page, "budget", who.budget ?? "500-1000");
   await nextQ(page);
@@ -132,9 +137,19 @@ try {
     for (const u of ["/", "/coaching", "/about", "/get-started", "/privacy", "/apply"]) {
       await p.goto(u);
       const text = await p.locator("body").innerText();
-      assert.ok(!/£|€|\$\d|per month|per week|pricing|package/i.test(text), `no pricing on ${u}`);
+      assert.ok(!/£|€|\$\d|\/mo\b|klarna|pricing|\bprices?\b/i.test(text), `no pricing on ${u}`);
       assert.ok(!/personal training|PT consultation|calendly/i.test(text), `no personal training on ${u}`);
     }
+    // Programmes: shown with what's included, no prices; each opens the application with it chosen.
+    await p.goto("/coaching");
+    for (const name of ["Foundation", "Transformation", "Elite"]) await p.getByRole("heading", { name: `ABZ ${name}`, exact: true }).waitFor();
+    await p.getByText("Most popular", { exact: true }).waitFor();
+    await p.getByText("Best results package", { exact: true }).waitFor();
+    await p.getByText("2 private 1:1 coaching calls per month").waitFor();
+    assert.equal(await p.getByRole("link", { name: "Apply for Transformation" }).getAttribute("href"), "/apply?program=transformation");
+    await p.goto("/");
+    await p.getByRole("link", { name: "Choose your programme" }).click();
+    await p.getByRole("heading", { name: "Choose your programme" }).waitFor();
     await p.goto("/terms");
     await p.getByRole("heading", { name: "Health disclaimer", exact: true }).waitFor();
     assert.ok(await p.getByRole("link", { name: "Terms" }).first().isVisible(), "terms link in footer");
@@ -439,12 +454,12 @@ try {
     await v.waitForURL(/\/apply$/);
     assert.equal(await v.getByText("Health check").count(), 0, "no health questions on the form");
     // One question at a time: you can't skip a required one, Enter moves on, Back keeps answers.
-    await v.getByText("Step 1 of 12").waitFor();
+    await v.getByText("Step 1 of 13").waitFor();
     await nextQ(v);
     await v.getByText("Enter your name.").waitFor();
     await v.getByLabel("What's your name?").fill(C.name);
     await v.getByLabel("What's your name?").press("Enter");
-    await v.getByText("Step 2 of 12").waitFor();
+    await v.getByText("Step 2 of 13").waitFor();
     await v.getByLabel("What's your email?").fill("not-an-email");
     await nextQ(v);
     await v.getByText("Enter a valid email address.").waitFor();
@@ -453,7 +468,7 @@ try {
     await v.getByLabel("What's your Instagram?").fill(C.instagram);
     await nextQ(v);
     await v.getByText("Check your Instagram username.").waitFor();
-    assert.ok(await v.getByText("Step 3 of 12").isVisible(), "stays on the Instagram question");
+    assert.ok(await v.getByText("Step 3 of 13").isVisible(), "stays on the Instagram question");
     await v.getByRole("button", { name: "Back" }).click();
     assert.equal(await v.getByLabel("What's your email?").inputValue(), C.email, "answers kept when going back");
     await v.getByRole("button", { name: "Back" }).click();
@@ -463,23 +478,39 @@ try {
     assert.equal(await v.getByLabel("Phone or WhatsApp (optional)").count(), 0, "no phone/WhatsApp field");
     await v.getByLabel("What's your Instagram?").fill("https://www.instagram.com/Charlie_Lifts/?hl=en");
     await nextQ(v);
-    await finishApplication(v, { ...C, budget: "1000-2500" });
+    await finishApplication(v, { ...C, program: "transformation", budget: "1000-2500" });
     // If an answer goes missing before sending, it goes back to that question.
     await v.locator('input[name="budget"]').evaluateAll((els) => els.forEach((el) => (el.checked = false)));
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByText("Choose how much you're willing to invest.").waitFor();
-    await v.getByText("Step 10 of 12").waitFor();
+    await v.getByText("Step 11 of 13").waitFor();
     await pickChip(v, "budget", "1000-2500");
     await nextQ(v);
     await nextQ(v);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
     const lead = await db.lead.findFirst({ where: { email: C.email } });
-    assert.ok(lead && lead.status === "NEW" && lead.injuries === C.injuries && lead.instagram === "charlie_lifts" && lead.budget === "1000-2500" && Object.keys(lead.health).length === 0 && lead.consentAt, "application stored");
+    assert.ok(lead && lead.status === "NEW" && lead.injuries === C.injuries && lead.instagram === "charlie_lifts" && lead.budget === "1000-2500" && lead.program === "transformation" && Object.keys(lead.health).length === 0 && lead.consentAt, "application stored");
     leadId = lead.id;
     const note = mailsTo(COACH_EMAIL).at(-1);
     assert.equal(note.subject, `New application from ${C.name}`);
     assert.ok(!note.text.includes("knee") && !note.text.includes("summer"), "no answers in the email");
+    // From a programme card: that programme is chosen for them, and the coach sees if their budget is short of it.
+    const D = { name: `Dana Card ${run}`, email: `dana.${run}@test.coachedbyabz.com`, fromProgrammeCard: true, budget: "0-500" };
+    await v.goto("/coaching");
+    await v.getByRole("link", { name: "Apply for Elite" }).click();
+    await v.waitForURL(/\/apply\?program=elite$/);
+    await v.getByText("You're applying for").waitFor();
+    await v.getByText("ABZ Elite", { exact: true }).waitFor();
+    await v.getByText("Step 1 of 12").waitFor();
+    await fillApplication(v, D);
+    await v.getByRole("button", { name: "Send application" }).click();
+    await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
+    const dana = await db.lead.findFirst({ where: { email: D.email } });
+    assert.ok(dana && dana.program === "elite" && dana.budget === "0-500", "programme from the card stored");
+    await coach.goto(`/coach/leads/${dana.id}`);
+    await coach.getByText("Their budget (£0 – £500) is below Elite.").waitFor();
+    await db.lead.delete({ where: { id: dana.id } });
     // A spam bot fills in the hidden field: it looks sent, but nothing is stored.
     const spamEmail = `spam.${run}@test.coachedbyabz.com`;
     await v.goto("/apply");
@@ -516,7 +547,9 @@ try {
     await coach.getByText("Old knee injury, fine now").waitFor();
     await coach.getByText("£1,000 – £2,500").waitFor();
     await coach.getByText("Fits up to Elite (£2,499)").waitFor();
-    await coach.getByText("or 3 × £833.00 with Klarna").waitFor();
+    await coach.getByText("or 3 × £833.00 with Klarna", { exact: true }).waitFor();
+    await coach.getByText("ABZ Transformation", { exact: true }).waitFor();
+    await coach.getByText("£1,499 · or 3 × £499.67 with Klarna").waitFor();
     assert.equal(await coach.getByText("Health check").count(), 0, "no health section for new applications");
     assert.equal(await coach.getByRole("link", { name: "Instagram", exact: true }).getAttribute("href"), "https://www.instagram.com/charlie_lifts/");
     assert.equal(await coach.getByRole("link", { name: "WhatsApp" }).count(), 0, "no WhatsApp button");

@@ -172,6 +172,13 @@ describe("application budget vs packages", () => {
     expect(budgetFit("")).toBeNull();
   });
 
+  it("flags a budget below the programme they picked", async () => {
+    const { programFit } = await import("@/content/packages");
+    expect(programFit("elite", "0-500")).toEqual({ price: "£2,499 · or 3 × £833.00 with Klarna", warning: "Their budget (£0 – £500) is below Elite." });
+    expect(programFit("foundation", "500-1000")).toEqual({ price: "£799 · or 3 × £266.33 with Klarna", warning: undefined });
+    expect(programFit("unsure", "500-1000")).toBeNull();
+  });
+
   it("works out Klarna pay-in-3 like your price list", async () => {
     const { payIn3 } = await import("@/content/packages");
     expect([799, 1499, 2499].map(payIn3)).toEqual(["3 × £266.33", "3 × £499.67", "3 × £833.00"]);

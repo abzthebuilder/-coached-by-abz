@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProgramsSection } from "@/components/program-cards";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { getSiteLinks } from "@/lib/settings";
 import { audiences, expectations, hero, outcomes, photos, services, steps, story } from "@/content/site";
@@ -86,15 +87,16 @@ export default async function Home() {
               ))}
             </ul>
             <a
-              href={links.applyUrl}
-              {...(links.applyExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              href="#programmes"
               className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-gold px-5 font-semibold text-ink hover:bg-gold-bright"
             >
-              Apply for Online Coaching
+              Choose your programme
             </a>
           </div>
         </article>
       </section>
+
+      <ProgramsSection links={links} className="mx-auto max-w-6xl px-4 pb-14" />
 
       {/* What to expect */}
       <section className="border-y border-line/60 bg-char">

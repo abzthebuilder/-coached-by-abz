@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { fmtDay } from "@/lib/dates";
 import { BUDGET, GOALS, labelFor } from "@/content/apply";
 import { budgetFit } from "@/content/packages";
+import { programByKey } from "@/content/programs";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
 import { Badge, Card, Empty, PageHeader, cx } from "@/components/ui";
@@ -114,7 +115,13 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                       <div className="truncate text-xs text-mute">
                         {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
                       </div>
-                      {l.budget && <div className="mt-0.5 text-sm font-semibold">{labelFor(BUDGET, l.budget)}</div>}
+                      {(l.budget || programByKey(l.program)) && (
+                        <div className="mt-0.5 text-sm font-semibold">
+                          {programByKey(l.program) && <span className="text-gold">{programByKey(l.program)!.name}</span>}
+                          {programByKey(l.program) && l.budget && <span className="text-mute"> · </span>}
+                          {l.budget && labelFor(BUDGET, l.budget)}
+                        </div>
+                      )}
                     </div>
                     <div className="flex shrink-0 gap-1">
                       {fit && <Badge tone={fit.below ? "neutral" : "gold"}>{fit.below ? "Below price" : "In budget"}</Badge>}

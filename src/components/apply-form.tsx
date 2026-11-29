@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type R
 import { useRouter } from "next/navigation";
 import { submitApplicationAction } from "@/app/actions/apply";
 import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
+import { PROGRAM_CHOICES, programByKey } from "@/content/programs";
 import { ChoiceChips } from "./choice-chips";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 
@@ -41,7 +42,7 @@ function Question({ id, label, hint, children }: { id: string; label: string; hi
   );
 }
 
-const STEPS: Step[] = [
+const ALL_STEPS: Step[] = [
   {
     key: "name",
     need: "Enter your name.",
@@ -125,6 +126,20 @@ const STEPS: Step[] = [
     ),
   },
   {
+    key: "program",
+    need: "Choose a programme, or Not sure yet.",
+    body: (
+      <ChoiceChips
+        name="program"
+        legend="Which programme are you interested in?"
+        hint="Not sure? That's fine, we'll work it out together."
+        options={opts(PROGRAM_CHOICES)}
+        cols={1}
+        legendClassName={BIG}
+      />
+    ),
+  },
+  {
     key: "budget",
     need: "Choose how much you're willing to invest.",
     body: (
@@ -185,7 +200,10 @@ const STEPS: Step[] = [
 ];
 
 /** The application form, one question at a time. Answers are kept when going back, and checked before moving on. */
-export function ApplyForm() {
+/** `program`: chosen on a programme card, so that question is skipped and shown at the top instead. */
+export function ApplyForm({ program }: { program?: string }) {
+  const chosen = programByKey(program);
+  const STEPS = chosen ? ALL_STEPS.filter((s) => s.key !== "program") : ALL_STEPS;
   const router = useRouter();
   const { state, onSubmit, pending } = useKeepAction(submitApplicationAction);
   const [at, setAt] = useState(0);
@@ -262,6 +280,18 @@ export function ApplyForm() {
 
   return (
     <div ref={top}>
+      {chosen && (
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-gold/10 p-4">
+          <div>
+            <div className="eyebrow">You&apos;re applying for</div>
+            <div className="font-display text-2xl uppercase leading-tight">ABZ {chosen.name}</div>
+            <div className="text-sm text-mute">{chosen.months} months</div>
+          </div>
+          <a href="/coaching#programmes" className="flex min-h-11 items-center px-2 text-sm font-semibold text-gold underline underline-offset-4">
+            Change
+          </a>
+        </div>
+      )}
       <div className="mb-5" aria-live="polite">
         <div className="flex items-center justify-between text-sm text-mute">
           <span>
@@ -280,6 +310,7 @@ export function ApplyForm() {
             <input name="company" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
+        {chosen && <input type="hidden" name="program" value={chosen.key} />}
         <PendingProvider pending={pending}>
           <div className="rounded-2xl border border-line bg-char p-5">
             {STEPS.map((s, i) => (

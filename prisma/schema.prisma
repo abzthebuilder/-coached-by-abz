@@ -426,6 +426,7 @@ model Lead {
   health        Json // { questionKey: true | false }
   healthDetails String         @default("")
   heardFrom     String         @default("")
+  program       String         @default("") // the programme they're interested in (a key from PROGRAM_CHOICES)
   budget        String         @default("") // how much they're willing to invest (a key from BUDGET)
   consentAt     DateTime // agreed to terms, privacy and use of health answers
   coachNotes    String         @default("")
