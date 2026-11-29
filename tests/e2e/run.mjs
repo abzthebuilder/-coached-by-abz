@@ -58,7 +58,7 @@ async function finishApplication(page, who) {
   await nextQ(page);
   if (who.injuries) await page.getByLabel("Any injuries, or anything else I should know?").fill(who.injuries);
   await nextQ(page);
-  await page.getByRole("group", { name: "How much are you willing to invest in your coaching?" }).waitFor();
+  await page.getByRole("group", { name: "How much are you willing to invest in your coaching, in total?" }).waitFor();
   await pickChip(page, "budget", who.budget ?? "500-1000");
   await nextQ(page);
   await nextQ(page); // how did you hear about me: optional
@@ -494,10 +494,29 @@ try {
     await coach.goto("/coach");
     await coach.getByRole("link", { name: /new application/ }).click();
     await coach.waitForURL(/\/coach\/leads/);
-    assert.match(await coach.getByRole("link", { name: new RegExp(C.name) }).innerText(), /£1,000 – £2,500/, "investment shown in the list");
+    assert.match(await coach.getByRole("link", { name: new RegExp(C.name) }).innerText(), /£1,000 – £2,500[\s\S]*In budget/, "investment shown in the list");
+    // A budget filter: below-price applications can be hidden or shown on their own.
+    const below = await db.lead.create({
+      data: { coachId: (await db.user.findUnique({ where: { email: COACH_EMAIL } })).id, name: `Low Budget ${run}`, email: `low.${run}@test.coachedbyabz.com`, goal: "fat", experience: "beginner", daysPerWeek: 3, trainsAt: "home", about: "Want to lose a bit of weight", health: {}, budget: "0-500", consentAt: new Date() },
+    });
+    await coach.reload();
+    assert.match(await coach.getByRole("link", { name: new RegExp(`Low Budget ${run}`) }).innerText(), /Below price/);
+    await coach.getByRole("link", { name: "In budget", exact: true }).click();
+    await coach.waitForURL(/budget=in/);
+    await coach.getByRole("link", { name: new RegExp(C.name) }).waitFor();
+    assert.equal(await coach.getByRole("link", { name: new RegExp(`Low Budget ${run}`) }).count(), 0, "below-price lead hidden");
+    await coach.getByRole("link", { name: "Below your prices", exact: true }).click();
+    await coach.waitForURL(/budget=below/);
+    await coach.getByRole("link", { name: new RegExp(`Low Budget ${run}`) }).waitFor();
+    assert.equal(await coach.getByRole("link", { name: new RegExp(C.name) }).count(), 0);
+    await db.lead.delete({ where: { id: below.id } });
+    await coach.getByRole("link", { name: "All", exact: true }).click();
+    
     await coach.getByRole("link", { name: new RegExp(C.name) }).click();
     await coach.getByText("Old knee injury, fine now").waitFor();
     await coach.getByText("£1,000 – £2,500").waitFor();
+    await coach.getByText("Fits up to Elite (£2,499)").waitFor();
+    await coach.getByText("or 3 × £833.00 with Klarna").waitFor();
     assert.equal(await coach.getByText("Health check").count(), 0, "no health section for new applications");
     assert.equal(await coach.getByRole("link", { name: "Instagram", exact: true }).getAttribute("href"), "https://www.instagram.com/charlie_lifts/");
     assert.equal(await coach.getByRole("link", { name: "WhatsApp" }).count(), 0, "no WhatsApp button");

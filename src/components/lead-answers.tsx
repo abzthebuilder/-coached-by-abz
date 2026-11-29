@@ -1,6 +1,7 @@
 import type { Lead } from "@prisma/client";
 import { BUDGET, EXPERIENCE, GOALS, HEALTH_QUESTIONS, TRAINS_AT, labelFor } from "@/content/apply";
 import { fmtDay } from "@/lib/dates";
+import { budgetFit } from "@/content/packages";
 import { cx } from "./ui";
 
 export function healthYeses(lead: Pick<Lead, "health">) {
@@ -12,6 +13,7 @@ export function healthYeses(lead: Pick<Lead, "health">) {
 export function LeadAnswers({ lead }: { lead: Lead }) {
   const health = (lead.health ?? {}) as Record<string, boolean>;
   const yeses = healthYeses(lead);
+  const fit = budgetFit(lead.budget);
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-3 py-2">
       <span className="text-sm text-mute">{label}</span>
@@ -32,7 +34,18 @@ export function LeadAnswers({ lead }: { lead: Lead }) {
         {row("Experience", labelFor(EXPERIENCE, lead.experience))}
         {row("Days a week", lead.daysPerWeek)}
         {row("Trains at", labelFor(TRAINS_AT, lead.trainsAt))}
-        {row("Willing to invest", lead.budget ? labelFor(BUDGET, lead.budget) : "")}
+        {row(
+          "Willing to invest",
+          lead.budget ? (
+            <>
+              {labelFor(BUDGET, lead.budget)}
+              {fit && <span className={cx("block text-xs", fit.below ? "text-warn" : "text-gold")}>{fit.label}</span>}
+              {fit?.klarna && <span className="block text-xs font-normal text-mute">{fit.klarna}</span>}
+            </>
+          ) : (
+            ""
+          ),
+        )}
         {row("Heard about you", lead.heardFrom)}
         {row("Applied", fmtDay(lead.createdAt.toISOString().slice(0, 10), { year: true }))}
       </div>

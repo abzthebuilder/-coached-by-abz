@@ -127,7 +127,16 @@ const STEPS: Step[] = [
   {
     key: "budget",
     need: "Choose how much you're willing to invest.",
-    body: <ChoiceChips name="budget" legend="How much are you willing to invest in your coaching?" options={opts(BUDGET)} cols={1} legendClassName={BIG} />,
+    body: (
+      <ChoiceChips
+        name="budget"
+        legend="How much are you willing to invest in your coaching, in total?"
+        hint="In total, not per month. This helps me recommend the right option for you."
+        options={opts(BUDGET)}
+        cols={1}
+        legendClassName={BIG}
+      />
+    ),
   },
   {
     key: "heardFrom",

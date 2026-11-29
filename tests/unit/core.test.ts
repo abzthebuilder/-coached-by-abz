@@ -162,3 +162,18 @@ describe("email settings check", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("application budget vs packages", () => {
+  it("says which package a budget fits", async () => {
+    const { budgetFit } = await import("@/content/packages");
+    expect(budgetFit("0-500")).toEqual({ below: true, label: "Below your prices (from £799)" });
+    expect(budgetFit("500-1000")).toEqual({ below: false, label: "Fits Foundation (£799)", klarna: "or 3 × £266.33 with Klarna" });
+    expect(budgetFit("1000-2500")).toEqual({ below: false, label: "Fits up to Elite (£2,499)", klarna: "or 3 × £833.00 with Klarna" });
+    expect(budgetFit("")).toBeNull();
+  });
+
+  it("works out Klarna pay-in-3 like your price list", async () => {
+    const { payIn3 } = await import("@/content/packages");
+    expect([799, 1499, 2499].map(payIn3)).toEqual(["3 × £266.33", "3 × £499.67", "3 × £833.00"]);
+  });
+});

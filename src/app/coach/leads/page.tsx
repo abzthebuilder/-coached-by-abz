@@ -3,6 +3,7 @@ import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDay } from "@/lib/dates";
 import { BUDGET, GOALS, labelFor } from "@/content/apply";
+import { budgetFit } from "@/content/packages";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
 import { Badge, Card, Empty, PageHeader, cx } from "@/components/ui";
@@ -17,13 +18,23 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; deleted?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; deleted?: string; budget?: string }> }) {
   const coach = await requireCoach();
   const sp = await searchParams;
   const status: Tab = TABS.some((t) => t.key === sp.status) ? (sp.status as Tab) : "NEW";
+  const budget = sp.budget === "in" || sp.budget === "below" ? sp.budget : "all";
+  // Keys of the budget answers below your cheapest package.
+  const belowKeys = BUDGET.filter((b) => budgetFit(b.key)?.below).map((b) => b.key);
   const [counts, leads, links] = await Promise.all([
     db.lead.groupBy({ by: ["status"], where: { coachId: coach.id }, _count: true }),
-    db.lead.findMany({ where: { coachId: coach.id, status }, orderBy: { createdAt: "desc" } }),
+    db.lead.findMany({
+      where: {
+        coachId: coach.id,
+        status,
+        ...(budget === "in" ? { budget: { notIn: belowKeys } } : budget === "below" ? { budget: { in: belowKeys } } : {}),
+      },
+      orderBy: { createdAt: "desc" },
+    }),
     getSiteLinks(),
   ]);
   const count = (s: Tab) => counts.find((c) => c.status === s)?._count ?? 0;
@@ -64,25 +75,49 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           </Link>
         ))}
       </nav>
+      <nav aria-label="Budget" className="flex gap-2">
+        {(
+          [
+            ["all", "All"],
+            ["in", "In budget"],
+            ["below", "Below your prices"],
+          ] as const
+        ).map(([k, label]) => (
+          <Link
+            key={k}
+            href={`/coach/leads?status=${status}${k === "all" ? "" : `&budget=${k}`}`}
+            aria-current={budget === k ? "page" : undefined}
+            className={cx(
+              "flex min-h-10 items-center rounded-full border px-3 text-sm font-semibold",
+              budget === k ? "border-gold bg-gold text-ink" : "border-line text-mute",
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       {leads.length === 0 ? (
         <Empty>
-          {status === "NEW" ? "No new applications. They'll appear here as soon as someone applies." : "Nothing here."}
+          {budget !== "all" ? "No applications match this filter." : status === "NEW" ? "No new applications. They'll appear here as soon as someone applies." : "Nothing here."}
         </Empty>
       ) : (
         <Card className="p-0 sm:p-0">
           <ul className="divide-y divide-line/60">
             {leads.map((l) => {
               const flags = healthYeses(l).length;
+              const fit = budgetFit(l.budget);
               return (
                 <li key={l.id}>
-                  <Link href={`/coach/leads/${l.id}`} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-char-2 sm:px-5">
+                  <Link href={`/coach/leads/${l.id}`} className={cx("flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-char-2 sm:px-5", fit?.below && "opacity-60")}>
                     <div className="min-w-0">
                       <div className="truncate font-semibold">{l.name}</div>
                       <div className="truncate text-xs text-mute">
-                        {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week{l.budget ? ` · ${labelFor(BUDGET, l.budget)}` : ""} · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
+                        {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
                       </div>
+                      {l.budget && <div className="mt-0.5 text-sm font-semibold">{labelFor(BUDGET, l.budget)}</div>}
                     </div>
                     <div className="flex shrink-0 gap-1">
+                      {fit && <Badge tone={fit.below ? "neutral" : "gold"}>{fit.below ? "Below price" : "In budget"}</Badge>}
                       {flags > 0 && <Badge tone="warn">Health: {flags} yes</Badge>}
                       {l.clientId && <Badge tone="gold">Client</Badge>}
                     </div>

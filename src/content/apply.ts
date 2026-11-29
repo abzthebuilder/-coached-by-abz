@@ -19,11 +19,11 @@ export const TRAINS_AT = [
   { key: "both", label: "Both" },
 ] as const;
 
-/** "How much are you willing to invest in your coaching?" */
+/** "How much are you willing to invest in your coaching, in total?" `max` is the top of each range, in pounds. */
 export const BUDGET = [
-  { key: "0-500", label: "£0 – £500" },
-  { key: "500-1000", label: "£500 – £1,000" },
-  { key: "1000-2500", label: "£1,000 – £2,500" },
+  { key: "0-500", label: "£0 – £500", max: 500 },
+  { key: "500-1000", label: "£500 – £1,000", max: 1000 },
+  { key: "1000-2500", label: "£1,000 – £2,500", max: 2500 },
 ] as const;
 
 export const HEARD_FROM = ["Instagram", "YouTube", "A friend", "Google", "Other"] as const;
