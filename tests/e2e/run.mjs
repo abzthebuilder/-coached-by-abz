@@ -42,19 +42,38 @@ try {
 } catch {
   throw new Error(`Start the food database stub first (node tests/e2e/off-stub.mjs 4010) and run the app with OFF_BASE_URL=${OFF_STUB}`);
 }
-async function fillApplication(page, who) {
-  await page.getByLabel("Your name").fill(who.name);
-  await page.getByLabel("Email").fill(who.email);
-  if (who.instagram) await page.getByLabel("Instagram (optional)").fill(who.instagram);
-  const pick = (name, value) => page.locator(`label:has(input[name="${name}"][value="${value}"])`).click();
-  await pick("goal", "muscle");
+const nextQ = (page) => page.getByRole("button", { name: "Next", exact: true }).click();
+const pickChip = (page, name, value) => page.locator(`label:has(input[name="${name}"][value="${value}"])`).click();
+/** The application form, from the main-goal question to the last step. */
+async function finishApplication(page, who) {
+  await pickChip(page, "goal", "muscle");
+  await nextQ(page);
   await page.getByLabel("Tell me about your goals").fill(who.about ?? "Want to get in better shape");
-  await pick("experience", "returning");
-  await pick("daysPerWeek", "4");
-  await pick("trainsAt", "gym");
-  if (who.injuries) await page.getByLabel("Any injuries, or anything else I should know? (optional)").fill(who.injuries);
+  await nextQ(page);
+  await pickChip(page, "experience", "returning");
+  await nextQ(page);
+  await pickChip(page, "daysPerWeek", "4");
+  await nextQ(page);
+  await pickChip(page, "trainsAt", "gym");
+  await nextQ(page);
+  if (who.injuries) await page.getByLabel("Any injuries, or anything else I should know?").fill(who.injuries);
+  await nextQ(page);
+  await page.getByRole("group", { name: "How much are you willing to invest in your coaching?" }).waitFor();
+  await pickChip(page, "budget", who.budget ?? "500-1000");
+  await nextQ(page);
+  await nextQ(page); // how did you hear about me: optional
+  await page.getByRole("heading", { name: "Last step" }).waitFor();
   await page.locator('input[name="terms"]').check();
   await page.locator('input[name="consent"]').check();
+}
+async function fillApplication(page, who) {
+  await page.getByLabel("What's your name?").fill(who.name);
+  await nextQ(page);
+  await page.getByLabel("What's your email?").fill(who.email);
+  await nextQ(page);
+  if (who.instagram) await page.getByLabel("What's your Instagram?").fill(who.instagram);
+  await nextQ(page);
+  await finishApplication(page, who);
 }
 let leadId;
 const until = async (fn, ms = 15000) => {
@@ -419,16 +438,44 @@ try {
     await v.getByRole("link", { name: "Apply for Online Coaching" }).first().click();
     await v.waitForURL(/\/apply$/);
     assert.equal(await v.getByText("Health check").count(), 0, "no health questions on the form");
-    await fillApplication(v, C);
-    await v.getByRole("button", { name: "Send application" }).click();
+    // One question at a time: you can't skip a required one, Enter moves on, Back keeps answers.
+    await v.getByText("Step 1 of 12").waitFor();
+    await nextQ(v);
+    await v.getByText("Enter your name.").waitFor();
+    await v.getByLabel("What's your name?").fill(C.name);
+    await v.getByLabel("What's your name?").press("Enter");
+    await v.getByText("Step 2 of 12").waitFor();
+    await v.getByLabel("What's your email?").fill("not-an-email");
+    await nextQ(v);
+    await v.getByText("Enter a valid email address.").waitFor();
+    await v.getByLabel("What's your email?").fill(C.email);
+    await nextQ(v);
+    await v.getByLabel("What's your Instagram?").fill(C.instagram);
+    await nextQ(v);
     await v.getByText("Check your Instagram username.").waitFor();
-    assert.equal(await v.getByLabel("Your name").inputValue(), C.name, "answers kept after an error");
+    assert.ok(await v.getByText("Step 3 of 12").isVisible(), "stays on the Instagram question");
+    await v.getByRole("button", { name: "Back" }).click();
+    assert.equal(await v.getByLabel("What's your email?").inputValue(), C.email, "answers kept when going back");
+    await v.getByRole("button", { name: "Back" }).click();
+    assert.equal(await v.getByLabel("What's your name?").inputValue(), C.name);
+    await nextQ(v);
+    await nextQ(v);
     assert.equal(await v.getByLabel("Phone or WhatsApp (optional)").count(), 0, "no phone/WhatsApp field");
-    await v.getByLabel("Instagram (optional)").fill("https://www.instagram.com/Charlie_Lifts/?hl=en");
+    await v.getByLabel("What's your Instagram?").fill("https://www.instagram.com/Charlie_Lifts/?hl=en");
+    await nextQ(v);
+    await finishApplication(v, { ...C, budget: "1000-2500" });
+    // If an answer goes missing before sending, it goes back to that question.
+    await v.locator('input[name="budget"]').evaluateAll((els) => els.forEach((el) => (el.checked = false)));
+    await v.getByRole("button", { name: "Send application" }).click();
+    await v.getByText("Choose how much you're willing to invest.").waitFor();
+    await v.getByText("Step 10 of 12").waitFor();
+    await pickChip(v, "budget", "1000-2500");
+    await nextQ(v);
+    await nextQ(v);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
     const lead = await db.lead.findFirst({ where: { email: C.email } });
-    assert.ok(lead && lead.status === "NEW" && lead.injuries === C.injuries && lead.instagram === "charlie_lifts" && Object.keys(lead.health).length === 0 && lead.consentAt, "application stored");
+    assert.ok(lead && lead.status === "NEW" && lead.injuries === C.injuries && lead.instagram === "charlie_lifts" && lead.budget === "1000-2500" && Object.keys(lead.health).length === 0 && lead.consentAt, "application stored");
     leadId = lead.id;
     const note = mailsTo(COACH_EMAIL).at(-1);
     assert.equal(note.subject, `New application from ${C.name}`);
@@ -447,8 +494,10 @@ try {
     await coach.goto("/coach");
     await coach.getByRole("link", { name: /new application/ }).click();
     await coach.waitForURL(/\/coach\/leads/);
+    assert.match(await coach.getByRole("link", { name: new RegExp(C.name) }).innerText(), /£1,000 – £2,500/, "investment shown in the list");
     await coach.getByRole("link", { name: new RegExp(C.name) }).click();
     await coach.getByText("Old knee injury, fine now").waitFor();
+    await coach.getByText("£1,000 – £2,500").waitFor();
     assert.equal(await coach.getByText("Health check").count(), 0, "no health section for new applications");
     assert.equal(await coach.getByRole("link", { name: "Instagram", exact: true }).getAttribute("href"), "https://www.instagram.com/charlie_lifts/");
     assert.equal(await coach.getByRole("link", { name: "WhatsApp" }).count(), 0, "no WhatsApp button");

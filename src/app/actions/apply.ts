@@ -9,7 +9,7 @@ import { emails } from "@/lib/email-templates";
 import { siteUrl } from "@/lib/request-url";
 import { after } from "next/server";
 import { sendPush } from "@/lib/push";
-import { EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
+import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
 import type { FormState } from "@/components/form";
 
 const oneOf = (fd: FormData, name: string, list: readonly { key: string }[], message: string) => {
@@ -46,6 +46,7 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
     if (daysPerWeek === null) throw new InputError("Choose how many days a week you can train.");
     const about = text(fd, "about", 3000);
     if (about.length < 10) throw new InputError("Tell me a little about your goals.");
+    const budget = oneOf(fd, "budget", BUDGET, "Choose how much you're willing to invest.");
     if (fd.get("terms") !== "on") throw new InputError("Please confirm you're 18 or over and agree to the terms.");
     if (fd.get("consent") !== "on") throw new InputError("Please agree to me using your answers to review your application.");
     const heardRaw = text(fd, "heardFrom", 40);
@@ -68,6 +69,7 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
         injuries: text(fd, "injuries", 3000),
         health: {}, // the form no longer asks health-screening questions
         heardFrom,
+        budget,
         consentAt: new Date(),
       },
     });

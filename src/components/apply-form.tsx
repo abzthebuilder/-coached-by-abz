@@ -1,28 +1,312 @@
 "use client";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { submitApplicationAction } from "@/app/actions/apply";
+import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
+import { ChoiceChips } from "./choice-chips";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 
-/** Wraps the application form: keeps answers if something needs fixing, shows the thank-you page when sent. */
-export function ApplyForm({ children }: { children: ReactNode }) {
+const opts = (list: readonly { key: string; label: string }[]) => list.map((x) => ({ value: x.key, label: x.label }));
+const BIG = "mb-5 block font-display text-3xl uppercase leading-tight";
+
+type Step = {
+  key: string;
+  /** Shown when a required answer is missing or invalid. */
+  need?: string;
+  /** Extra check: returns a message if the answer can't be accepted. */
+  check?: (form: HTMLFormElement) => string | null;
+  body: ReactNode;
+};
+
+/** Same rules as the server: "@name", "name" or a profile link. */
+function instagramProblem(form: HTMLFormElement) {
+  const raw = String(new FormData(form).get("instagram") ?? "");
+  const ig = raw
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+    .replace(/[/?#].*$/, "")
+    .replace(/^@/, "")
+    .trim();
+  return ig && !/^(?!.*\.\.)[A-Za-z0-9._]{1,30}$/.test(ig) ? "Check your Instagram username." : null;
+}
+
+function Question({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className={BIG}>
+        {label}
+      </label>
+      {hint && <p className="-mt-3 mb-5 text-mute">{hint}</p>}
+      {children}
+    </div>
+  );
+}
+
+const STEPS: Step[] = [
+  {
+    key: "name",
+    need: "Enter your name.",
+    body: (
+      <Question id="ap-name" label="What's your name?">
+        <input id="ap-name" className="field" name="name" autoComplete="name" required maxLength={120} />
+      </Question>
+    ),
+  },
+  {
+    key: "email",
+    need: "Enter a valid email address.",
+    body: (
+      <Question id="ap-email" label="What's your email?" hint="So I can get back to you.">
+        <input id="ap-email" className="field" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} />
+      </Question>
+    ),
+  },
+  {
+    key: "instagram",
+    check: instagramProblem,
+    body: (
+      <Question id="ap-instagram" label="What's your Instagram?" hint="Optional. Your username, if you'd rather chat there. Tap Next to skip.">
+        <input
+          id="ap-instagram"
+          className="field"
+          name="instagram"
+          placeholder="@yourname"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={80}
+        />
+      </Question>
+    ),
+  },
+  {
+    key: "goal",
+    need: "Choose your main goal.",
+    body: <ChoiceChips name="goal" legend="What's your main goal?" options={opts(GOALS)} cols={1} legendClassName={BIG} />,
+  },
+  {
+    key: "about",
+    need: "Tell me a little more about your goals.",
+    check: (form) => (String(new FormData(form).get("about") ?? "").trim().length < 10 ? "Tell me a little more about your goals." : null),
+    body: (
+      <Question id="ap-about" label="Tell me about your goals" hint="What do you want to change, and why now?">
+        <textarea id="ap-about" className="field min-h-36" name="about" required minLength={10} maxLength={3000} />
+      </Question>
+    ),
+  },
+  {
+    key: "experience",
+    need: "Choose your training experience.",
+    body: <ChoiceChips name="experience" legend="What's your training experience?" options={opts(EXPERIENCE)} cols={1} legendClassName={BIG} />,
+  },
+  {
+    key: "daysPerWeek",
+    need: "Choose how many days a week you can train.",
+    body: (
+      <ChoiceChips
+        name="daysPerWeek"
+        legend="How many days a week can you train?"
+        options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) }))}
+        cols={7}
+        legendClassName={BIG}
+      />
+    ),
+  },
+  {
+    key: "trainsAt",
+    need: "Choose where you'll train.",
+    body: <ChoiceChips name="trainsAt" legend="Where will you train?" options={opts(TRAINS_AT)} cols={1} legendClassName={BIG} />,
+  },
+  {
+    key: "injuries",
+    body: (
+      <Question id="ap-injuries" label="Any injuries, or anything else I should know?" hint="Optional. Tap Next to skip.">
+        <textarea id="ap-injuries" className="field min-h-28" name="injuries" maxLength={3000} />
+      </Question>
+    ),
+  },
+  {
+    key: "budget",
+    need: "Choose how much you're willing to invest.",
+    body: <ChoiceChips name="budget" legend="How much are you willing to invest in your coaching?" options={opts(BUDGET)} cols={1} legendClassName={BIG} />,
+  },
+  {
+    key: "heardFrom",
+    body: (
+      <ChoiceChips
+        name="heardFrom"
+        legend="How did you hear about me?"
+        hint="Optional. Tap Next to skip."
+        options={HEARD_FROM.map((h) => ({ value: h, label: h }))}
+        cols={1}
+        required={false}
+        legendClassName={BIG}
+      />
+    ),
+  },
+  {
+    key: "agree",
+    need: "Please tick both boxes to send your application.",
+    body: (
+      <div className="space-y-3">
+        <h2 className={BIG}>Last step</h2>
+        <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
+          <input type="checkbox" name="terms" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
+          <span>
+            I&apos;m 18 or over, my answers are true to the best of my knowledge, and I agree to the{" "}
+            <a href="/terms" target="_blank" rel="noopener" className="text-gold underline underline-offset-4">
+              terms and health disclaimer
+            </a>
+            .
+          </span>
+        </label>
+        <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
+          <input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
+          <span>
+            I agree to Coached by ABZ using my answers, including anything I&apos;ve shared about injuries, to review my application, as explained in
+            the{" "}
+            <a href="/privacy" target="_blank" rel="noopener" className="text-gold underline underline-offset-4">
+              privacy policy
+            </a>
+            .
+          </span>
+        </label>
+      </div>
+    ),
+  },
+];
+
+/** The application form, one question at a time. Answers are kept when going back, and checked before moving on. */
+export function ApplyForm() {
   const router = useRouter();
   const { state, onSubmit, pending } = useKeepAction(submitApplicationAction);
+  const [at, setAt] = useState(0);
+  const [error, setError] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const last = at === STEPS.length - 1;
+
+  /** The message for step i, or null if its answers are fine. */
+  function problem(i: number): string | null {
+    const f = form.current;
+    const el = f?.querySelector<HTMLElement>(`[data-step="${i}"]`);
+    if (!f || !el) return null;
+    const fields = el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+    for (const field of fields) if (!field.checkValidity()) return STEPS[i].need ?? "Check your answer.";
+    return STEPS[i].check?.(f) ?? null;
+  }
+
+  function go(i: number, message = "") {
+    moved.current = true;
+    setError(message);
+    setAt(i);
+  }
+
+  function next() {
+    const p = problem(at);
+    if (p) return setError(p);
+    go(Math.min(at + 1, STEPS.length - 1));
+  }
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    for (let i = 0; i < STEPS.length; i++) {
+      const p = problem(i);
+      if (p) {
+        e.preventDefault();
+        return go(i, p);
+      }
+    }
+    setError("");
+    onSubmit(e);
+  }
+
+  // Enter on a one-line answer moves on, instead of sending the form early.
+  function onKeyDown(e: KeyboardEvent<HTMLFormElement>) {
+    const t = e.target as HTMLElement;
+    if (e.key === "Enter" && t instanceof HTMLInputElement && t.type !== "checkbox" && !last) {
+      e.preventDefault();
+      next();
+    }
+  }
+
+  // New question: bring it into view and put the cursor in it (not on first load, so the keyboard doesn't pop up).
+  useEffect(() => {
+    if (!moved.current) return;
+    const box = top.current;
+    if (box) window.scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + window.scrollY - 90), behavior: "smooth" });
+    const el = form.current?.querySelector<HTMLElement>(`[data-step="${at}"]`);
+    const input = el?.querySelector<HTMLElement>("input:not([type=radio]):not([type=checkbox]), textarea");
+    (input ?? el)?.focus({ preventScroll: true });
+  }, [at]);
+
   useEffect(() => {
     if (state?.ok) {
       router.push("/apply?sent=1");
       window.scrollTo(0, 0);
+    } else if (state?.error) {
+      // The server found a problem: go to the question it's about, if we can tell which one.
+      const i = STEPS.findIndex((_, n) => problem(n));
+      if (i >= 0) go(i, problem(i) ?? state.error);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <PendingProvider pending={pending}>
-        {children}
-        <FormMessage state={state} />
-        <SubmitButton className="w-full" pendingText="Sending…">
-          Send application
-        </SubmitButton>
-      </PendingProvider>
-    </form>
+    <div ref={top}>
+      <div className="mb-5" aria-live="polite">
+        <div className="flex items-center justify-between text-sm text-mute">
+          <span>
+            Step {at + 1} of {STEPS.length}
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-char-3" aria-hidden>
+          <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
+        </div>
+      </div>
+      <form ref={form} method="post" noValidate onSubmit={submit} onKeyDown={onKeyDown} className="relative">
+        {/* Hidden from people; spam bots fill it in. */}
+        <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
+          <label>
+            Company
+            <input name="company" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        <PendingProvider pending={pending}>
+          <div className="rounded-2xl border border-line bg-char p-5">
+            {STEPS.map((s, i) => (
+              <section key={s.key} data-step={i} hidden={i !== at} tabIndex={-1} className="outline-none" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
+                {s.body}
+              </section>
+            ))}
+            {error && (
+              <p role="alert" className="mt-4 text-sm font-semibold text-warn">
+                {error}
+              </p>
+            )}
+            {last && !error && (
+              <div className="mt-4">
+                <FormMessage state={state} />
+              </div>
+            )}
+          </div>
+          <div className="mt-4 flex gap-3">
+            {at > 0 && (
+              <button type="button" onClick={() => go(at - 1)} disabled={pending} className="min-h-12 rounded-xl border border-line px-6 font-semibold">
+                Back
+              </button>
+            )}
+            {last ? (
+              <SubmitButton className="flex-1" pendingText="Sending…">
+                Send application
+              </SubmitButton>
+            ) : (
+              <button type="button" onClick={next} className="min-h-12 flex-1 rounded-xl bg-gold font-semibold text-ink">
+                Next
+              </button>
+            )}
+          </div>
+        </PendingProvider>
+      </form>
+    </div>
   );
 }

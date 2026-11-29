@@ -19,6 +19,13 @@ export const TRAINS_AT = [
   { key: "both", label: "Both" },
 ] as const;
 
+/** "How much are you willing to invest in your coaching?" */
+export const BUDGET = [
+  { key: "0-500", label: "£0 – £500" },
+  { key: "500-1000", label: "£500 – £1,000" },
+  { key: "1000-2500", label: "£1,000 – £2,500" },
+] as const;
+
 export const HEARD_FROM = ["Instagram", "YouTube", "A friend", "Google", "Other"] as const;
 
 /** Standard pre-exercise screening questions. A "yes" means: get a GP's OK before starting. */

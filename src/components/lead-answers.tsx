@@ -1,5 +1,5 @@
 import type { Lead } from "@prisma/client";
-import { EXPERIENCE, GOALS, HEALTH_QUESTIONS, TRAINS_AT, labelFor } from "@/content/apply";
+import { BUDGET, EXPERIENCE, GOALS, HEALTH_QUESTIONS, TRAINS_AT, labelFor } from "@/content/apply";
 import { fmtDay } from "@/lib/dates";
 import { cx } from "./ui";
 
@@ -32,6 +32,7 @@ export function LeadAnswers({ lead }: { lead: Lead }) {
         {row("Experience", labelFor(EXPERIENCE, lead.experience))}
         {row("Days a week", lead.daysPerWeek)}
         {row("Trains at", labelFor(TRAINS_AT, lead.trainsAt))}
+        {row("Willing to invest", lead.budget ? labelFor(BUDGET, lead.budget) : "")}
         {row("Heard about you", lead.heardFrom)}
         {row("Applied", fmtDay(lead.createdAt.toISOString().slice(0, 10), { year: true }))}
       </div>

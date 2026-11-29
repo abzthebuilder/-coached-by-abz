@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDay } from "@/lib/dates";
-import { GOALS, labelFor } from "@/content/apply";
+import { BUDGET, GOALS, labelFor } from "@/content/apply";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
 import { Badge, Card, Empty, PageHeader, cx } from "@/components/ui";
@@ -79,7 +79,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                     <div className="min-w-0">
                       <div className="truncate font-semibold">{l.name}</div>
                       <div className="truncate text-xs text-mute">
-                        {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
+                        {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week{l.budget ? ` · ${labelFor(BUDGET, l.budget)}` : ""} · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-1">

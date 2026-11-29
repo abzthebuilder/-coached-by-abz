@@ -8,19 +8,21 @@ export function ChoiceChips({
   cols = 2,
   required = true,
   hint,
+  legendClassName = "label",
 }: {
   name: string;
   legend: string;
   options: readonly { value: string; label: string }[];
-  cols?: 2 | 3 | 4 | 7;
+  cols?: 1 | 2 | 3 | 4 | 7;
   required?: boolean;
   hint?: string;
+  legendClassName?: string;
 }) {
-  const grid = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4", 7: "grid-cols-7" }[cols];
+  const grid = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4", 7: "grid-cols-7" }[cols];
   return (
     <fieldset>
-      <legend className="label">{legend}</legend>
-      {hint && <p className="-mt-1 mb-2 text-xs text-faint">{hint}</p>}
+      <legend className={legendClassName}>{legend}</legend>
+      {hint && <p className={legendClassName === "label" ? "-mt-1 mb-2 text-xs text-faint" : "-mt-3 mb-5 text-mute"}>{hint}</p>}
       <div className={cx("grid gap-2", grid)}>
         {options.map((o) => (
           <label
