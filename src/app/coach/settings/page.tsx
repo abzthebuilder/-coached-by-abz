@@ -20,13 +20,27 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <PageHeader title="Settings" />
+      <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
+        {(
+          [
+            ["#application-form", "Application form"],
+            ["#notifications", "Notifications"],
+            ["#emails", "Emails"],
+            ["#password", "Password"],
+          ] as const
+        ).map(([href, label]) => (
+          <a key={href} href={href} className="rounded-full border border-line bg-char px-3 py-1.5 text-sm text-mute hover:border-gold/60 hover:text-bone">
+            {label}
+          </a>
+        ))}
+      </nav>
       {sp.setup && (
         <div role="status" className="rounded-xl border border-gold/50 bg-gold/10 p-4 text-sm">
           <strong className="text-gold">Coach account created.</strong> Setup is now closed. Delete the SETUP_TOKEN variable in Railway,
           then check how you&apos;d like people to apply below.
         </div>
       )}
-      <Card>
+      <Card id="application-form" className="scroll-mt-20">
         <CardTitle eyebrow="Public website" title="Application form" />
         <p className="mb-4 text-sm text-mute">Where the Apply for Online Coaching buttons go. Changes go live straight away.</p>
         <ActionForm action={saveSiteLinksAction} className="space-y-4">
@@ -53,12 +67,12 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <SubmitButton className="w-full">Save</SubmitButton>
         </ActionForm>
       </Card>
-      <Card>
+      <Card id="notifications" className="scroll-mt-20">
         <CardTitle eyebrow="This phone" title="Notifications" />
         <p className="mb-3 text-sm text-mute">Get a notification for new applications, check-ins and replies, and community messages.</p>
         <NotificationsCard publicKey={publicKey} communityNotify={(community?.member?.notify as "all" | "coach" | "off") ?? "all"} />
       </Card>
-      <Card>
+      <Card id="emails" className="scroll-mt-20">
         <CardTitle eyebrow="Website" title="Emails" />
         {mail.on ? (
           <p className="mb-3 text-sm text-mute">
@@ -86,7 +100,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         )}
         {(mail.on || process.env.EMAIL_DEV_LOG) && <EmailTestButton />}
       </Card>
-      <Card>
+      <Card id="password" className="scroll-mt-20">
         <CardTitle eyebrow="Your login" title="Change password" />
         <ChangePasswordForm minLength={12} />
       </Card>

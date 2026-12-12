@@ -624,7 +624,7 @@ try {
 
     // Coach sees unread messages, posts and pins an announcement
     await coach.goto("/coach");
-    await coach.getByRole("link", { name: /Community, \d+ unread/ }).click();
+    await coach.getByRole("link", { name: /^Chat, \d+ unread$/ }).click();
     await coach.waitForURL(/\/coach\/community/);
     await coach.getByText(aMsg).waitFor();
     await sendChat(coach, `Welcome everyone! Post your wins here ${run}`);
@@ -828,6 +828,56 @@ try {
     assert.match(linkIn(mail), /\/coach$/);
   });
 
+  await step("Menu shows where everything is; Chat is labelled; the first-time tip shows once", async () => {
+    // Coach: the tip explains the header, and stays gone once dismissed.
+    await coach.goto("/coach/leads");
+    const tip = coach.getByRole("note").filter({ hasText: "Where everything is" });
+    await tip.waitFor();
+    await tip.getByRole("button", { name: "Got it" }).click();
+    await tip.waitFor({ state: "detached" });
+    await coach.reload();
+    await coach.getByRole("heading", { name: "Leads" }).waitFor();
+    assert.equal(await tip.count(), 0, "tip stays dismissed");
+
+    // Chat has a visible label, not just an icon.
+    assert.match(await coach.getByRole("banner").getByRole("link", { name: /^Chat/ }).innerText(), /Chat/);
+
+    // The menu lists every area with what it's for, and marks where you are.
+    await coach.getByRole("button", { name: "Menu" }).click();
+    const menu = coach.getByRole("dialog", { name: "Menu" });
+    await menu.waitFor();
+    for (const n of ["Clients", "Invite a client", "Leads", "Check-ins", "Templates", "Group chat", "Settings", "Your website"])
+      assert.ok(await menu.getByRole("link", { name: new RegExp(`^${n}`) }).first().isVisible(), n);
+    assert.match(await menu.getByRole("link", { name: /^Leads/ }).getAttribute("aria-current"), /page/, "current page marked");
+    assert.match(await menu.getByRole("link", { name: /^Templates/ }).innerText(), /Workouts you reuse/, "each item says what it's for");
+    assert.ok(await menu.getByRole("button", { name: "Log out" }).isVisible(), "log out is in the menu");
+    // Shortcut straight to a section of Settings
+    await menu.getByRole("link", { name: "Emails", exact: true }).click();
+    await coach.waitForURL(/\/coach\/settings#emails$/);
+    await menu.waitFor({ state: "hidden" });
+    await coach.getByRole("heading", { name: "Emails" }).waitFor();
+    // Settings has the same jump links at the top
+    await coach.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Password" }).click();
+    await coach.waitForURL(/#password$/);
+    // Esc closes the menu
+    await coach.getByRole("button", { name: "Menu" }).click();
+    await menu.waitFor();
+    await coach.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+
+    // Client: same header; the menu has Account and the group chat.
+    await B.goto("/app");
+    await B.getByRole("note").filter({ hasText: "Finding your way around" }).waitFor();
+    await B.getByRole("button", { name: "Menu" }).click();
+    const cMenu = B.getByRole("dialog", { name: "Menu" });
+    for (const n of ["Today", "Training", "Nutrition & steps", "Progress", "Check-ins", "Group chat", "Account"])
+      assert.ok(await cMenu.getByRole("link", { name: new RegExp(`^${n}`) }).isVisible(), n);
+    assert.equal(await cMenu.getByRole("link", { name: /^Leads|^Templates|^Settings/ }).count(), 0, "no coach pages in a client's menu");
+    await cMenu.getByRole("link", { name: /^Progress/ }).click();
+    await B.waitForURL(/\/app\/progress$/);
+    await cMenu.waitFor({ state: "hidden" });
+  });
+
   await step("Isolation: client B cannot see or touch client A's records or photos", async () => {
     const photo = await db.progressPhoto.findFirst({ where: { clientId: profA.id } });
     const ci = await db.checkIn.findFirst({ where: { clientId: profA.id } });
@@ -903,7 +953,9 @@ try {
     const other = await (await phone()).newPage();
     await login(other, clients.B.email, clients.B.password);
     await B.goto("/app");
-    await B.getByRole("link", { name: "Account" }).click();
+    await B.getByRole("button", { name: "Menu" }).click();
+    await B.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Account/ }).click();
+    await B.waitForURL(/\/app\/account/);
     await B.getByLabel("Current password").fill("not-my-password");
     await B.getByLabel("New password", { exact: true }).fill("bravo-new-password-456");
     await B.getByLabel("Confirm new password").fill("bravo-new-password-456");

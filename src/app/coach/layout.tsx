@@ -3,9 +3,10 @@ import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { communityFor, unreadCount } from "@/lib/community";
 import { CommunityLink } from "@/components/community-link";
-import { logoutAction } from "@/app/actions/auth";
 import { Logo } from "@/components/ui";
 import { CoachNav } from "@/components/coach-nav";
+import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
+import { NavTip } from "@/components/nav-tip";
 
 export const dynamic = "force-dynamic";
 
@@ -13,25 +14,61 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   const coach = await requireCoach();
   await communityFor(coach); // makes sure the coach is in their own community
   const [newLeads, unread] = await Promise.all([db.lead.count({ where: { coachId: coach.id, status: "NEW" } }), unreadCount(coach.id)]);
+  const menu: MenuGroup[] = [
+    {
+      title: "Coaching",
+      items: [
+        { href: "/coach", label: "Clients", icon: "clients", also: "/coach/clients", desc: "Tap a client for plans, macros and tasks" },
+        { href: "/coach#invite", label: "Invite a client", icon: "invite", desc: "Send someone their sign-up link" },
+        { href: "/coach/leads", label: "Leads", icon: "leads", desc: "Applications from your website", badge: newLeads },
+        { href: "/coach/check-ins", label: "Check-ins", icon: "checkins", desc: "Who needs a reply and who's due" },
+        { href: "/coach/templates", label: "Templates", icon: "training", desc: "Workouts you reuse in clients' plans" },
+      ],
+    },
+    {
+      title: "More",
+      items: [
+        { href: "/coach/community", label: "Group chat", icon: "chat", desc: "Your client community: post, pin, moderate", badge: unread },
+        {
+          href: "/coach/settings",
+          label: "Settings",
+          icon: "settings",
+          desc: "Jump straight to a section:",
+          jump: [
+            { href: "/coach/settings#application-form", label: "Application form" },
+            { href: "/coach/settings#notifications", label: "Notifications" },
+            { href: "/coach/settings#emails", label: "Emails" },
+            { href: "/coach/settings#password", label: "Password" },
+          ],
+        },
+        { href: "/", label: "Your website", icon: "website", desc: "See it the way visitors do" },
+      ],
+    },
+  ];
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
-          <Link href="/coach" className="flex items-center gap-2">
+          <Link href="/coach" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <Logo className="text-lg" />
-            <span className="rounded-md bg-gold px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink">Coach</span>
+            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink min-[380px]:inline">Coach</span>
           </Link>
           <CoachNav variant="top" newLeads={newLeads} />
-          <div className="flex items-center gap-1">
-          <CommunityLink href="/coach/community" unread={unread} />
-          <form action={logoutAction} className="flex items-center gap-3">
-            <span className="hidden text-sm text-mute lg:inline">{coach.name}</span>
-            <button className="min-h-11 px-2 text-sm text-mute hover:text-bone">Log out</button>
-          </form>
+          <div className="flex items-center">
+            <CommunityLink href="/coach/community" unread={unread} />
+            <PortalMenu name={coach.name} role="Coach" groups={menu} />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">
+        <NavTip id="coach-nav">
+          <strong className="text-gold">Where everything is:</strong> your main pages are in the tabs{" "}
+          <span className="md:hidden">at the bottom</span>
+          <span className="hidden md:inline">at the top</span>. <strong>Chat</strong> is the client group chat. <strong>Menu</strong> has everything
+          else, like Invite, Settings and Log out.
+        </NavTip>
+        {children}
+      </main>
       <CoachNav variant="bottom" newLeads={newLeads} />
     </div>
   );

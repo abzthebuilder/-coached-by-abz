@@ -86,7 +86,7 @@ export default async function CoachHome({ searchParams }: { searchParams: Promis
         </Card>
 
         <div className="space-y-5">
-          <Card>
+          <Card id="invite" className="scroll-mt-20">
             <CardTitle eyebrow="Add a client" title="Invite" />
             <InviteForm action={createInviteAction} />
           </Card>

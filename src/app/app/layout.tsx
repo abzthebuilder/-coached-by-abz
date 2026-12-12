@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
-import { logoutAction } from "@/app/actions/auth";
 import { BottomNav, SideNav } from "@/components/portal-nav";
+import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
+import { NavTip } from "@/components/nav-tip";
 import { Logo } from "@/components/ui";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
@@ -26,21 +27,41 @@ export default async function ClientLayout({ children }: { children: React.React
     { href: "/app/progress", label: "Progress", icon: "progress" as const },
     { href: "/app/check-ins", label: "Check-ins", icon: "checkins" as const, badge: unreadReply },
   ];
+  const menu: MenuGroup[] = [
+    {
+      title: "Your coaching",
+      items: [
+        { href: "/app", label: "Today", icon: "today", desc: "Workout, food targets, steps and tasks" },
+        { href: "/app/training", label: "Training", icon: "training", desc: "Your programme and workout logs" },
+        { href: "/app/nutrition", label: "Nutrition & steps", icon: "nutrition", desc: "Log food and steps, see your macros" },
+        { href: "/app/progress", label: "Progress", icon: "progress", desc: "Weight, measurements, lifts, photos" },
+        {
+          href: "/app/check-ins",
+          label: "Check-ins",
+          icon: "checkins",
+          desc: "Send check-ins, read ABZ's replies",
+          badge: unreadReply ? "New reply" : undefined,
+        },
+      ],
+    },
+    {
+      title: "More",
+      items: [
+        { href: "/app/community", label: "Group chat", icon: "chat", desc: "Chat with ABZ and other clients", badge: unread },
+        { href: "/app/account", label: "Account", icon: "account", desc: "Notifications, password, your data" },
+      ],
+    },
+  ];
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/app">
+          <Link href="/app" className="shrink-0 whitespace-nowrap">
             <Logo className="text-lg" />
           </Link>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             <CommunityLink href="/app/community" unread={unread} />
-            <Link href="/app/account" className="flex min-h-11 items-center px-2 text-sm text-mute hover:text-bone">
-              Account
-            </Link>
-            <form action={logoutAction}>
-              <button className="min-h-11 px-2 text-sm text-mute hover:text-bone">Log out</button>
-            </form>
+            <PortalMenu name={user.name} role="Signed in as" groups={menu} />
           </div>
         </div>
       </header>
@@ -51,7 +72,14 @@ export default async function ClientLayout({ children }: { children: React.React
             <SideNav items={items} />
           </div>
         </aside>
-        <main className="min-w-0 flex-1 pb-28 pt-5 md:pb-12 md:pt-0">{children}</main>
+        <main className="min-w-0 flex-1 pb-28 pt-5 md:pb-12 md:pt-0">
+          <NavTip id="client-nav">
+            <strong className="text-gold">Finding your way around:</strong> the tabs <span className="md:hidden">at the bottom</span>
+            <span className="hidden md:inline">on the left</span> are your day-to-day. <strong>Chat</strong> is the group chat.
+            <strong> Menu</strong> has everything else, including your Account.
+          </NavTip>
+          {children}
+        </main>
       </div>
       <BottomNav items={items} />
     </div>
