@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { db } from "@/lib/db";
 import { activePlan, liftHistory, loadDayPoints } from "@/lib/progress";
 import { weekSummary } from "@/lib/metrics";
@@ -6,7 +5,7 @@ import { WeekSummary } from "./week-summary";
 import { TrendChart } from "./trend-chart";
 import { Lifts } from "./lifts";
 import { MeasurementCompare, PhotoCompare } from "./compare";
-import { Card, cx } from "@/components/ui";
+import { Card, TabNav } from "@/components/ui";
 import type { ReactNode } from "react";
 
 export const PROGRESS_TABS = ["trends", "measurements", "photos", "lifts"] as const;
@@ -68,22 +67,11 @@ export async function ProgressDashboard({
   return (
     <div className="space-y-4">
       <WeekSummary w={week} goal={goal} />
-      <nav aria-label="Progress sections" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-        {PROGRESS_TABS.map((t) => (
-          <Link
-            key={t}
-            href={hrefFor(t)}
-            scroll={false}
-            aria-current={tab === t ? "page" : undefined}
-            className={cx(
-              "flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold capitalize",
-              tab === t ? "border-gold text-bone" : "border-transparent text-mute",
-            )}
-          >
-            {t}
-          </Link>
-        ))}
-      </nav>
+      <TabNav
+        label="Progress sections"
+        scroll={false}
+        items={PROGRESS_TABS.map((t) => ({ href: hrefFor(t), label: t.charAt(0).toUpperCase() + t.slice(1), current: tab === t }))}
+      />
       <Card>{body}</Card>
     </div>
   );

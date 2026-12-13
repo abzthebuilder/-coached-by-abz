@@ -3,7 +3,7 @@ import { useState } from "react";
 import { calculateMacros } from "@/lib/macros";
 import { saveTargetsAction } from "@/app/actions/coach";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
-import { Button, Field, cx } from "./ui";
+import { Button, Field, cx, fmtNum } from "./ui";
 
 type T = { calories: number; proteinG: number; carbsG: number; fatG: number; stepGoal: number } | null;
 
@@ -49,7 +49,7 @@ export function MacroCalculator({ clientId, current, today }: { clientId: string
       <div className="rounded-xl border border-gold/40 bg-gold/5 p-4" aria-live="polite">
         <div className="text-sm text-mute">Remaining for carbs</div>
         <div className="font-display tabular text-5xl leading-none text-gold">
-          {calories && protein && fat && r.errors.length === 0 ? r.carbsG : "–"}
+          {calories && protein && fat && r.errors.length === 0 ? fmtNum(r.carbsG) : "–"}
           <span className="ml-1 text-xl text-mute">g carbs</span>
         </div>
         {r.errors.length === 0 && calories && protein && fat ? (
@@ -60,9 +60,9 @@ export function MacroCalculator({ clientId, current, today }: { clientId: string
               <div className="bg-gold-dim" style={{ width: `${r.pct.fat}%` }} />
             </div>
             <div className="mt-2 grid grid-cols-3 text-xs text-mute">
-              <span>Protein {r.proteinKcal} kcal · {r.pct.protein}%</span>
-              <span className="text-center">Carbs {r.carbsKcal} kcal · {r.pct.carbs}%</span>
-              <span className="text-right">Fat {r.fatKcal} kcal · {r.pct.fat}%</span>
+              <span>Protein {fmtNum(r.proteinKcal)} kcal · {r.pct.protein}%</span>
+              <span className="text-center">Carbs {fmtNum(r.carbsKcal)} kcal · {r.pct.carbs}%</span>
+              <span className="text-right">Fat {fmtNum(r.fatKcal)} kcal · {r.pct.fat}%</span>
             </div>
           </>
         ) : null}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { fmtDay, relativeDay, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
+import { dueLabel, fmtDay, relativeDay, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { activePlan, currentTarget, loadDayPoints, nextWorkout } from "@/lib/progress";
 import { statusForProfile } from "@/lib/checkins";
 import { tasksForToday } from "@/lib/tasks";
@@ -172,7 +172,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                   <input type="hidden" name="taskId" value={t.id} />
                   <button
                     className={cx(
-                      "flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 text-left",
+                      "flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left",
                       t.done ? "border-gold/40 bg-gold/5" : "border-line bg-char-2",
                     )}
                     aria-pressed={t.done}
@@ -186,13 +186,19 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                     >
                       {t.done && "✓"}
                     </span>
-                    <span className="flex-1">
-                      <span className={cx("block font-semibold", t.done && "text-mute line-through")}>{t.title}</span>
-                      {t.notes && <span className="block text-xs text-mute">{t.notes}</span>}
-                    </span>
-                    <span className="text-xs text-faint">
-                      {t.frequency === "DAILY" ? "Daily" : t.frequency === "WEEKLY" ? "This week" : t.dueDay ? `By ${fmtDay(t.dueDay)}` : ""}
-                    </span>
+                    {(() => {
+                      const due = t.frequency === "ONCE" && t.dueDay ? dueLabel(t.dueDay, today) : null;
+                      const when = t.frequency === "DAILY" ? "Every day" : t.frequency === "WEEKLY" ? "This week" : t.done ? "Done" : due ? due.text : "";
+                      return (
+                        <span className="min-w-0 flex-1">
+                          <span className={cx("block font-semibold [overflow-wrap:anywhere]", t.done && "text-mute line-through")}>{t.title}</span>
+                          {t.notes && <span className="block text-xs text-mute [overflow-wrap:anywhere]">{t.notes}</span>}
+                          {when && (
+                            <span className={cx("mt-0.5 block text-xs", due?.overdue && !t.done ? "font-semibold text-warn" : "text-faint")}>{when}</span>
+                          )}
+                        </span>
+                      );
+                    })()}
                   </button>
                 </form>
               </li>

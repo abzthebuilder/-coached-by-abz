@@ -91,3 +91,15 @@ export function relativeDay(day: string, today: string): string {
   if (n < -1 && n > -7) return `${-n} days ago`;
   return fmtDay(day, { weekday: true });
 }
+
+/** relativeDay for the middle of a sentence: "due tomorrow", "last log 3 days ago", "due Sun 20 Dec". */
+export function relativeDayInline(day: string, today: string): string {
+  const s = relativeDay(day, today);
+  return Math.abs(diffDays(day, today)) < 7 ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+}
+
+/** A one-off deadline: "Due today", "Due Sun 20 Dec", or "Overdue · was due 23 Nov". */
+export function dueLabel(dueDay: string, today: string): { text: string; overdue: boolean } {
+  if (diffDays(dueDay, today) < 0) return { text: `Overdue · was due ${fmtDay(dueDay)}`, overdue: true };
+  return { text: `Due ${relativeDayInline(dueDay, today)}`, overdue: false };
+}

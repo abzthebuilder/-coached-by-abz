@@ -65,7 +65,7 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "gold
     warn: "bg-warn/15 text-warn",
     good: "bg-gold text-ink",
   };
-  return <span className={cx("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", tones[tone])}>{children}</span>;
+  return <span className={cx("inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", tones[tone])}>{children}</span>;
 }
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
@@ -103,4 +103,34 @@ export function plural(n: number, one: string, many = `${one}s`): string {
 export function fmtNum(n: number | null | undefined, digits = 0): string {
   if (n === null || n === undefined || Number.isNaN(n)) return "–";
   return n.toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: digits });
+}
+
+/** Like fmtNum, but drops a trailing ".0": 45 → "45", 33.3 → "33.3". */
+export function fmtMax(n: number | null | undefined, digits = 1): string {
+  if (n === null || n === undefined || Number.isNaN(n)) return "–";
+  return n.toLocaleString("en-GB", { maximumFractionDigits: digits });
+}
+
+export type TabItem = { href: string; label: ReactNode; current: boolean; warn?: boolean };
+
+/** Section tabs. They wrap onto a second line on narrow phones instead of hiding off the edge. */
+export function TabNav({ label, items, scroll, className }: { label: string; items: TabItem[]; scroll?: boolean; className?: string }) {
+  return (
+    <nav aria-label={label} className={cx("flex flex-wrap gap-1.5", className)}>
+      {items.map((t) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          scroll={scroll}
+          aria-current={t.current ? "page" : undefined}
+          className={cx(
+            "press flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold",
+            t.current ? "border-gold bg-gold text-ink" : t.warn ? "border-warn/60 text-warn" : "border-line text-mute hover:text-bone",
+          )}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
 }

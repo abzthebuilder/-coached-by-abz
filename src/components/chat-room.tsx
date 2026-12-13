@@ -68,6 +68,7 @@ const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, {
 export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean }) {
   const [messages, setMessages] = useState(initial.messages);
   const [pinned, setPinned] = useState(initial.pinned);
+  const [pinOpen, setPinOpen] = useState(false);
   const [hasEarlier, setHasEarlier] = useState(initial.hasEarlier);
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -174,7 +175,14 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
       {pinned && (
         <div className="sticky top-14 z-10 -mx-4 mb-3 border-b border-gold/30 bg-ink/95 px-4 py-2 backdrop-blur">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-gold">📌 Pinned by {pinned.author}</div>
-          <p className="line-clamp-2 whitespace-pre-line text-sm">{pinned.body || (pinned.image ? "📷 Photo" : "")}</p>
+          <p className={cx("whitespace-pre-line text-sm", pinOpen ? "max-h-[50dvh] overflow-y-auto overscroll-contain" : "line-clamp-2")}>
+            {pinned.body || (pinned.image ? "📷 Photo" : "")}
+          </p>
+          {((pinned.body?.length ?? 0) > 90 || (pinned.body?.split("\n").length ?? 0) > 2) && (
+            <button onClick={() => setPinOpen((o) => !o)} aria-expanded={pinOpen} className="min-h-9 text-sm font-semibold text-gold">
+              {pinOpen ? "Show less" : "Read all"}
+            </button>
+          )}
         </div>
       )}
 
@@ -333,9 +341,9 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
             onKeyDown={onKey}
             rows={Math.min(4, Math.max(1, draft.split("\n").length))}
             maxLength={1000}
-            placeholder={photo ? "Add a caption (optional)" : "Message the community"}
+            placeholder={photo ? "Add a caption" : "Message…"}
             aria-label="Message"
-            className="max-h-32 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-faint"
+            className="max-h-32 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-faint"
           />
           <button
             type="submit"

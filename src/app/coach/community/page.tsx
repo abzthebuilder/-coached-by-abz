@@ -8,7 +8,7 @@ import { fmtDay } from "@/lib/dates";
 import { ChatRoom } from "@/components/chat-room";
 import { NotificationsCard } from "@/components/notifications-card";
 import { vapidPublicKey } from "@/lib/push";
-import { Badge, Card, Empty, PageHeader, cx } from "@/components/ui";
+import { Badge, Card, Empty, PageHeader, TabNav, cx } from "@/components/ui";
 
 export const metadata = { title: "Community" };
 
@@ -41,22 +41,16 @@ export default async function CoachCommunity({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="Your clients" title={COMMUNITY_NAME} />
-      <nav aria-label="Community sections" className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-line/60 px-4">
-        {tabs.map(([k, label]) => (
-          <Link
-            key={k}
-            href={`/coach/community${k === "chat" ? "" : `?tab=${k}`}`}
-            aria-current={current === k ? "page" : undefined}
-            className={cx(
-              "flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold",
-              current === k ? "border-gold text-bone" : "border-transparent text-mute",
-              k === "reports" && reported.length > 0 && current !== k && "text-warn",
-            )}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <TabNav
+        label="Community sections"
+        className="mb-4"
+        items={tabs.map(([k, label]) => ({
+          href: `/coach/community${k === "chat" ? "" : `?tab=${k}`}`,
+          label,
+          current: current === k,
+          warn: k === "reports" && reported.length > 0,
+        }))}
+      />
 
       {current === "chat" && (
         <>
@@ -79,10 +73,10 @@ export default async function CoachCommunity({ searchParams }: { searchParams: P
               {members.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                   <div className="min-w-0">
-                    <div className="truncate font-semibold">
+                    <div className="font-semibold [overflow-wrap:anywhere]">
                       {m.displayName} {m.removedAt && <Badge tone="warn">Removed</Badge>}
                     </div>
-                    <div className="truncate text-xs text-mute">
+                    <div className="text-xs text-mute [overflow-wrap:anywhere]">
                       {m.user.name} · joined {fmtDay(m.joinedAt.toISOString().slice(0, 10), { year: true })}
                     </div>
                   </div>

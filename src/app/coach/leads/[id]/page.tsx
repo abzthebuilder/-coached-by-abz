@@ -22,7 +22,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <input type="hidden" name="status" value={status} />
       <button
         className={cx(
-          "min-h-11 w-full rounded-xl border px-3 text-sm font-semibold",
+          "press min-h-11 w-full rounded-xl border px-1.5 text-sm font-semibold",
           lead.status === status ? "border-gold bg-gold/10 text-gold" : "border-line text-mute",
         )}
         aria-pressed={lead.status === status}
@@ -40,8 +40,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">Application</div>
-          <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">{lead.name}</h1>
-          <div className="mt-1 text-sm text-mute">
+          <h1 className="font-display text-4xl uppercase leading-none [overflow-wrap:anywhere] sm:text-5xl">{lead.name}</h1>
+          <div className="mt-1 text-sm text-mute [overflow-wrap:anywhere]">
             {lead.email}
             {lead.instagram && ` · @${lead.instagram}`}
             {!lead.instagram && lead.phone && ` · ${lead.phone}`}
@@ -50,7 +50,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <Badge tone={lead.status === "NEW" ? "good" : lead.status === "DECLINED" ? "neutral" : "gold"}>{STATUS[lead.status]}</Badge>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card>
           <CardTitle title="Their answers" />
           <LeadAnswers lead={lead} />

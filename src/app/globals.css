@@ -160,6 +160,12 @@ select.field {
   padding-right: 2.25rem;
 }
 
+/* Two pickers side by side on a small phone: less padding so a date fits. */
+select.field.field-tight {
+  padding: 0.5rem 1.625rem 0.5rem 0.625rem;
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+}
+
 .label {
   display: block;
   font-size: 0.8125rem;

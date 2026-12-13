@@ -105,7 +105,8 @@ function inspect() {
       const clipY = el.scrollHeight > el.clientHeight + 2 && ["hidden", "clip"].includes(s.overflowY) && s.webkitLineClamp === "none";
       if (clipX && s.textOverflow !== "ellipsis") found.push(["cut-off", `${describe(el)} cut off with no …`]);
       else if (clipX || (s.webkitLineClamp !== "none" && el.scrollHeight > el.clientHeight + 2)) {
-        const full = el.title || el.closest("[title]")?.title || el.closest("a, button")?.getAttribute("aria-label");
+        const full = el.title || el.closest("[title]")?.title || el.closest("a, button")?.getAttribute("aria-label") ||
+          el.parentElement?.querySelector(":scope > button[aria-expanded]"); // a "Read all" toggle next to it
         found.push(["truncated", `${describe(el)}${full ? "" : " (no way to read the rest here)"}`]);
       } else if (clipY) found.push(["cut-off", `${describe(el)} cut off at the bottom`]);
       // text spilling past its own box (no wrap opportunity)

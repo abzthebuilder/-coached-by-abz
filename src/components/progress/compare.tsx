@@ -3,7 +3,10 @@ import { useState } from "react";
 import { Empty, cx } from "@/components/ui";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const short = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+// "16 Feb ’26": short enough to fit two date pickers side by side on a small phone.
+const dayMonth = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const short = (d: string) => `${dayMonth(d)} ’${d.slice(2, 4)}`;
+const full = (d: string) => `${dayMonth(d)} ${d.slice(0, 4)}`;
 
 export type PhotoItem = { id: string; day: string; pose: "FRONT" | "SIDE" | "BACK" | "OTHER" };
 const POSES = ["FRONT", "SIDE", "BACK", "OTHER"] as const;
@@ -21,7 +24,7 @@ export function PhotoCompare({ photos, deleteAction }: { photos: PhotoItem[]; de
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Pose">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pose">
         {posesWith.map((p) => (
           <button
             key={p}
@@ -43,7 +46,7 @@ export function PhotoCompare({ photos, deleteAction }: { photos: PhotoItem[]; de
           { cur: right, set: setB, label: "After" },
         ].map(({ cur, set, label }) => (
           <div key={label}>
-            <select className="field mb-2 !py-2 text-sm" value={cur?.id} onChange={(e) => set(e.target.value)} aria-label={`${label} photo date`}>
+            <select className="field field-tight mb-2" value={cur?.id} onChange={(e) => set(e.target.value)} aria-label={`${label} photo date`}>
               {list.map((p) => (
                 <option key={p.id} value={p.id}>
                   {short(p.day)}
@@ -53,7 +56,7 @@ export function PhotoCompare({ photos, deleteAction }: { photos: PhotoItem[]; de
             {cur && (
               <figure className="overflow-hidden rounded-xl bg-char-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/photos/${cur.id}`} alt={`${pose.toLowerCase()} photo, ${short(cur.day)}`} className="aspect-[3/4] w-full object-cover" />
+                <img src={`/api/photos/${cur.id}`} alt={`${pose.toLowerCase()} photo, ${full(cur.day)}`} className="aspect-[3/4] w-full object-cover" />
                 <figcaption className="px-2 py-1.5 text-xs text-mute">
                   {label} · {short(cur.day)}
                 </figcaption>
@@ -69,7 +72,7 @@ export function PhotoCompare({ photos, deleteAction }: { photos: PhotoItem[]; de
           {[...photos].sort((x, y) => y.day.localeCompare(x.day)).map((p) => (
             <li key={p.id} className="text-xs text-mute">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/photos/${p.id}`} alt={`${p.pose.toLowerCase()} photo, ${short(p.day)}`} loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover" />
+              <img src={`/api/photos/${p.id}`} alt={`${p.pose.toLowerCase()} photo, ${full(p.day)}`} loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover" />
               <div className="mt-1 flex items-center justify-between gap-1">
                 <span>
                   {short(p.day)} · {p.pose.toLowerCase()}
@@ -131,7 +134,7 @@ export function MeasurementCompare({ items }: { items: MeasurementItem[] }) {
         ].map(({ v, set, label }) => (
           <label key={label} className="block">
             <span className="label">{label}</span>
-            <select className="field !py-2 text-sm" value={v} onChange={(e) => set(e.target.value)}>
+            <select className="field field-tight" value={v} onChange={(e) => set(e.target.value)}>
               {sorted.map((m) => (
                 <option key={m.id} value={m.id}>
                   {short(m.day)}
@@ -145,8 +148,8 @@ export function MeasurementCompare({ items }: { items: MeasurementItem[] }) {
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-faint">
             <th className="py-2 font-medium">Site</th>
-            <th className="py-2 text-right font-medium">{short(A.day).slice(0, -5)}</th>
-            <th className="py-2 text-right font-medium">{short(B.day).slice(0, -5)}</th>
+            <th className="py-2 text-right font-medium">{dayMonth(A.day)}</th>
+            <th className="py-2 text-right font-medium">{dayMonth(B.day)}</th>
             <th className="py-2 text-right font-medium">Change</th>
           </tr>
         </thead>

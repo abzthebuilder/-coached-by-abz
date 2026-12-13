@@ -178,7 +178,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
   return (
     <div>
       {/* Metric switcher */}
-      <div role="tablist" aria-label="Chart metric" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <div role="tablist" aria-label="Chart metric" className="flex flex-wrap gap-1.5">
         {(["weight", "calories", "macros", "steps"] as Metric[]).map((m) => (
           <button
             key={m}
@@ -186,7 +186,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             aria-selected={metric === m}
             onClick={() => setMetric(m)}
             className={cx(
-              "min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold capitalize",
+              "press min-h-11 rounded-xl px-4 text-sm font-semibold capitalize",
               metric === m ? "bg-gold text-ink" : "bg-char-2 text-mute",
             )}
           >
@@ -213,8 +213,8 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
       )}
 
       {/* Headline numbers */}
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-40">
           <div className="text-sm text-mute">{s.label}</div>
           {s.kind === "line" ? (
             <>

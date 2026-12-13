@@ -133,11 +133,7 @@ export function postingTooFast(userId: string): boolean {
   return false;
 }
 
-export function defaultDisplayName(name: string) {
-  const [first, ...rest] = name.trim().split(/\s+/);
-  const last = rest.pop();
-  return last ? `${first} ${last[0].toUpperCase()}.` : first;
-}
+export { defaultDisplayName } from "./display-name";
 
 export class PhotoError extends Error {}
 

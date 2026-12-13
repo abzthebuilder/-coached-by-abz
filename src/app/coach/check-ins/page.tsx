@@ -23,7 +23,7 @@ export default async function CoachCheckIns() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Inbox" title="Check-ins" />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle eyebrow={`${awaiting.length} waiting`} title="Needs your reply" />
           {awaiting.length === 0 ? (

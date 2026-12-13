@@ -7,7 +7,7 @@ import { deleteFoodEntryAction, logDailyAction } from "@/app/actions/client";
 import { db } from "@/lib/db";
 import { MEALS } from "@/lib/food-math";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Card, CardTitle, Empty, Field, PageHeader, cx, fmtNum } from "@/components/ui";
+import { Card, CardTitle, Empty, Field, PageHeader, cx, fmtMax, fmtNum } from "@/components/ui";
 
 export const metadata = { title: "Nutrition & steps" };
 
@@ -124,10 +124,15 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
                     {items.map((e) => (
                       <li key={e.id} className="flex items-center gap-2 px-3 py-2">
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold">{e.name}</div>
-                          <div className="truncate text-xs text-mute">
-                            {[e.brand, e.amount ? `${fmtNum(e.amount, e.amount % 1 ? 1 : 0)} ${e.unit}` : null].filter(Boolean).join(" · ")}
-                            {" · "}P {fmtNum(e.proteinG, 1)} · C {fmtNum(e.carbsG, 1)} · F {fmtNum(e.fatG, 1)}
+                          <div className="text-sm font-semibold [overflow-wrap:anywhere]">{e.name}</div>
+                          <div className="text-xs text-mute [overflow-wrap:anywhere]">
+                            {[
+                              e.brand,
+                              e.amount ? `${fmtMax(e.amount)} ${e.unit}` : null,
+                              `P ${fmtMax(e.proteinG)} · C ${fmtMax(e.carbsG)} · F ${fmtMax(e.fatG)}`,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </div>
                         </div>
                         <div className="shrink-0 font-display tabular text-lg">{fmtNum(e.kcal)}</div>
@@ -221,15 +226,15 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-char-2 p-3">
             <div className="text-xs text-mute">This week avg</div>
-            <div className="font-display tabular text-2xl">{fmtNum(thisWeekSteps)}</div>
+            <div className="font-display tabular text-xl min-[375px]:text-2xl">{fmtNum(thisWeekSteps)}</div>
           </div>
           <div className="rounded-xl bg-char-2 p-3">
             <div className="text-xs text-mute">Last 7 days</div>
-            <div className="font-display tabular text-2xl">{fmtNum(last7Steps)}</div>
+            <div className="font-display tabular text-xl min-[375px]:text-2xl">{fmtNum(last7Steps)}</div>
           </div>
           <div className="rounded-xl bg-char-2 p-3">
             <div className="text-xs text-mute">Daily goal</div>
-            <div className="font-display tabular text-2xl text-gold">{fmtNum(target?.stepGoal)}</div>
+            <div className="font-display tabular text-xl text-gold min-[375px]:text-2xl">{fmtNum(target?.stepGoal)}</div>
           </div>
         </div>
       </Card>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { FormState } from "./form";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 import { Field } from "./ui";
+import { GrowingText } from "./growing-text";
 
 type Ex = { name: string; sets: number; reps: string; notes: string };
 
@@ -39,7 +40,7 @@ export function ExerciseEditor({
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="exercises" value={JSON.stringify(items.filter((x) => x.name.trim()))} />
       <Field label="Workout name">
-        <input className="field" name="name" defaultValue={name} required />
+        <GrowingText className="field" name="name" defaultValue={name} required />
       </Field>
       <Field label="Workout notes (warm-up, rest times, focus)">
         <textarea className="field min-h-20" name="notes" defaultValue={notes} />
@@ -57,10 +58,13 @@ export function ExerciseEditor({
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-[1fr_4.5rem_5.5rem] gap-2">
-              <input className="field" placeholder="Exercise" aria-label="Exercise name" value={x.name} onChange={(e) => set(i, { name: e.target.value })} />
-              <input className="field tabular" inputMode="numeric" aria-label="Sets" value={x.sets} onChange={(e) => set(i, { sets: Math.max(1, Math.min(20, Number(e.target.value.replace(/\D/g, "")) || 1)) })} />
-              <input className="field" placeholder="Reps" aria-label="Reps" value={x.reps} onChange={(e) => set(i, { reps: e.target.value })} />
+            <GrowingText className="field" placeholder="Exercise" aria-label="Exercise name" value={x.name} onChange={(e) => set(i, { name: e.target.value })} />
+            <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
+              <label className="flex items-center rounded-xl border border-line bg-ink pr-3 focus-within:outline focus-within:outline-2 focus-within:outline-gold">
+                <input className="tabular min-w-0 flex-1 bg-transparent py-3 pl-3.5 text-[16px] outline-none" inputMode="numeric" aria-label="Sets" value={x.sets} onChange={(e) => set(i, { sets: Math.max(1, Math.min(20, Number(e.target.value.replace(/\D/g, "")) || 1)) })} />
+                <span className="text-sm text-mute" aria-hidden>sets</span>
+              </label>
+              <GrowingText className="field" placeholder="Reps, e.g. 8-10" aria-label="Reps" value={x.reps} onChange={(e) => set(i, { reps: e.target.value })} />
             </div>
             <textarea className="field mt-2 min-h-12 text-sm" placeholder="Coaching notes (tempo, cues, rest)" aria-label="Coaching notes" value={x.notes} onChange={(e) => set(i, { notes: e.target.value })} />
           </li>

@@ -7,7 +7,7 @@ import { budgetFit } from "@/content/packages";
 import { programByKey } from "@/content/programs";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
-import { Badge, Card, Empty, PageHeader, cx } from "@/components/ui";
+import { Badge, Card, Empty, PageHeader, TabNav, cx, plural } from "@/components/ui";
 
 export const metadata = { title: "Leads" };
 
@@ -58,25 +58,27 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           .
         </div>
       )}
-      <nav aria-label="Lead status" className="-mx-4 flex gap-1 overflow-x-auto border-b border-line/60 px-4">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            href={`/coach/leads?status=${t.key}`}
-            aria-current={status === t.key ? "page" : undefined}
-            className={cx(
-              "flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold",
-              status === t.key ? "border-gold text-bone" : "border-transparent text-mute",
-            )}
-          >
-            {t.label}
-            <span className={cx("rounded-full px-2 text-xs", t.key === "NEW" && count("NEW") ? "bg-gold text-ink" : "bg-char-3 text-mute")}>
-              {count(t.key)}
-            </span>
-          </Link>
-        ))}
-      </nav>
-      <nav aria-label="Budget" className="flex gap-2">
+      <TabNav
+        label="Lead status"
+        items={TABS.map((t) => ({
+          href: `/coach/leads?status=${t.key}`,
+          current: status === t.key,
+          label: (
+            <>
+              {t.label}
+              <span
+                className={cx(
+                  "rounded-full px-2 text-xs",
+                  status === t.key ? "bg-ink/15 text-ink" : t.key === "NEW" && count("NEW") ? "bg-gold text-ink" : "bg-char-3 text-mute",
+                )}
+              >
+                {count(t.key)}
+              </span>
+            </>
+          ),
+        }))}
+      />
+      <nav aria-label="Budget" className="flex flex-wrap gap-2">
         {(
           [
             ["all", "All"],
@@ -89,7 +91,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
             href={`/coach/leads?status=${status}${k === "all" ? "" : `&budget=${k}`}`}
             aria-current={budget === k ? "page" : undefined}
             className={cx(
-              "flex min-h-10 items-center rounded-full border px-3 text-sm font-semibold",
+              "press flex min-h-10 items-center whitespace-nowrap rounded-full border px-3 text-sm font-semibold",
               budget === k ? "border-gold bg-gold text-ink" : "border-line text-mute",
             )}
           >
@@ -109,11 +111,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
               const fit = budgetFit(l.budget);
               return (
                 <li key={l.id}>
-                  <Link href={`/coach/leads/${l.id}`} className={cx("flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-char-2 sm:px-5", fit?.below && "opacity-60")}>
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold">{l.name}</div>
-                      <div className="truncate text-xs text-mute">
-                        {labelFor(GOALS, l.goal)} · {l.daysPerWeek} days/week · applied {fmtDay(l.createdAt.toISOString().slice(0, 10))}
+                  <Link href={`/coach/leads/${l.id}`} className={cx("flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 hover:bg-char-2 sm:px-5", fit?.below && "opacity-60")}>
+                    <div className="min-w-0 flex-1 basis-52">
+                      <div className="font-semibold [overflow-wrap:anywhere]">{l.name}</div>
+                      <div className="text-xs text-mute">
+                        {[
+                          labelFor(GOALS, l.goal),
+                          l.daysPerWeek ? `${plural(l.daysPerWeek, "day")}/week` : null,
+                          `applied ${fmtDay(l.createdAt.toISOString().slice(0, 10))}`,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                       {(l.budget || programByKey(l.program)) && (
                         <div className="mt-0.5 text-sm font-semibold">
@@ -123,7 +131,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                         </div>
                       )}
                     </div>
-                    <div className="flex shrink-0 gap-1">
+                    <div className="flex flex-wrap gap-1">
                       {fit && <Badge tone={fit.below ? "neutral" : "gold"}>{fit.below ? "Below price" : "In budget"}</Badge>}
                       {flags > 0 && <Badge tone="warn">Health: {flags} yes</Badge>}
                       {l.clientId && <Badge tone="gold">Client</Badge>}

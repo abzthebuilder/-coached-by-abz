@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoachedClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { addDays, fmtDay, relativeDay, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
+import { addDays, dueLabel, fmtDay, relativeDay, startOfWeek, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { MEALS } from "@/lib/food-math";
 import { activePlan, currentTarget, loadDayPoints } from "@/lib/progress";
 import { adherence, type Adherence } from "@/lib/metrics";
@@ -25,12 +25,14 @@ import { CheckInSummary, ReplyThread } from "@/components/checkin-view";
 import { MacroCalculator } from "@/components/macro-calculator";
 import { LeadAnswers } from "@/components/lead-answers";
 import { ExerciseEditor } from "@/components/exercise-editor";
+import { GrowingText } from "@/components/growing-text";
 import { LinkActionForm } from "@/components/invite-form";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Badge, Card, CardTitle, Empty, Field, cx, fmtNum } from "@/components/ui";
+import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plural } from "@/components/ui";
 
 const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
 type View = (typeof VIEWS)[number];
+const VIEW_LABEL: Record<View, string> = { overview: "Overview", plan: "Plan", nutrition: "Nutrition", tasks: "Tasks", logs: "Logs", "check-ins": "Check-ins", profile: "Profile" };
 const GOAL_LABEL = { FAT_LOSS: "Fat loss", MUSCLE_GAIN: "Muscle gain", RECOMP: "Recomp", STRENGTH: "Strength" } as const;
 
 export default async function ClientDetail({
@@ -54,10 +56,10 @@ export default async function ClientDetail({
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">{GOAL_LABEL[profile.goal]} · since {fmtDay(profile.startDay, { year: true })}</div>
-          <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">{profile.user.name}</h1>
-          <div className="mt-1 text-sm text-mute">{profile.user.email}</div>
+          <h1 className="font-display text-4xl uppercase leading-none [overflow-wrap:anywhere] sm:text-5xl">{profile.user.name}</h1>
+          <div className="mt-1 text-sm text-mute [overflow-wrap:anywhere]">{profile.user.email}</div>
         </div>
-        <div className="text-right text-sm">
+        <div className="text-sm sm:text-right">
           <div className="text-mute">Next check-in</div>
           <div className="font-semibold">
             {relativeDay(status.dueDay, today)}{" "}
@@ -65,23 +67,12 @@ export default async function ClientDetail({
           </div>
         </div>
       </header>
-      <nav aria-label="Client sections" className="-mx-4 flex gap-1 overflow-x-auto border-b border-line/60 px-4">
-        {VIEWS.map((v) => (
-          <Link
-            key={v}
-            href={`${base}?view=${v}`}
-            aria-current={view === v ? "page" : undefined}
-            className={cx("flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold capitalize", view === v ? "border-gold text-bone" : "border-transparent text-mute")}
-          >
-            {v.replace("-", " ")}
-          </Link>
-        ))}
-      </nav>
+      <TabNav label="Client sections" items={VIEWS.map((v) => ({ href: `${base}?view=${v}`, label: VIEW_LABEL[v], current: view === v }))} />
 
       {view === "overview" && <Overview profileId={profile.id} goal={profile.goal} today={today} base={base} tab={sp.tab} checkinId={sp.checkin} />}
       {view === "plan" && <PlanView clientId={profile.id} coachId={profile.coachId} />}
       {view === "nutrition" && <NutritionView clientId={profile.id} notes={profile.nutritionNotes} today={today} />}
-      {view === "tasks" && <TasksView clientId={profile.id} />}
+      {view === "tasks" && <TasksView clientId={profile.id} today={today} />}
       {view === "logs" && <LogsView clientId={profile.id} today={today} />}
       {view === "check-ins" && <CheckInsView clientId={profile.id} base={base} />}
       {view === "profile" && <ProfileView profile={profile} />}
@@ -145,7 +136,7 @@ async function Overview({
     (await db.checkIn.findFirst({ where: { clientId: profileId }, orderBy: { createdAt: "desc" }, include }));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="min-w-0">
         <ProgressDashboard
           clientId={profileId}
@@ -187,7 +178,7 @@ async function Overview({
             action={<Link href={`${base}?view=nutrition`} className="min-h-11 text-sm font-semibold text-gold">Adjust</Link>}
           />
           {target && (
-            <div className="grid grid-cols-4 gap-2 text-center text-sm">
+            <div className="grid grid-cols-2 gap-2 text-center text-sm min-[400px]:grid-cols-4">
               {[["P", target.proteinG, "g"], ["C", target.carbsG, "g"], ["F", target.fatG, "g"], ["Steps", target.stepGoal, ""]].map(([l, v, u]) => (
                 <div key={String(l)} className="rounded-xl bg-char-2 p-2">
                   <div className="text-xs text-mute">{l}</div>
@@ -208,7 +199,7 @@ async function PlanView({ clientId, coachId }: { clientId: string; coachId: stri
     db.workoutTemplate.findMany({ where: { coachId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         {plan ? (
           <>
@@ -216,8 +207,8 @@ async function PlanView({ clientId, coachId }: { clientId: string; coachId: stri
               <CardTitle eyebrow="Active plan" title={plan.name} />
               <ActionForm action={updatePlanAction} className="space-y-3">
                 <input type="hidden" name="planId" value={plan.id} />
-                <div className="grid grid-cols-[1fr_8rem] gap-3">
-                  <Field label="Plan name"><input className="field" name="name" defaultValue={plan.name} /></Field>
+                <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3 max-sm:grid-cols-1">
+                  <Field label="Plan name"><GrowingText className="field" name="name" defaultValue={plan.name} /></Field>
                   <Field label="Workouts / week"><input className="field tabular" name="workoutsPerWeek" inputMode="numeric" defaultValue={plan.workoutsPerWeek} /></Field>
                 </div>
                 <Field label="Plan notes (shown to client)"><textarea className="field min-h-20" name="notes" defaultValue={plan.notes} /></Field>
@@ -227,9 +218,9 @@ async function PlanView({ clientId, coachId }: { clientId: string; coachId: stri
             {plan.workouts.map((w) => (
               <Card key={w.id}>
                 <details>
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-                    <span className="font-display text-xl uppercase">{w.name}</span>
-                    <span className="text-sm text-mute">{w.exercises.length} exercises · Edit</span>
+                  <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className="min-w-0 flex-1 basis-48 font-display text-xl uppercase [overflow-wrap:anywhere]">{w.name}</span>
+                    <span className="shrink-0 text-sm text-mute">{plural(w.exercises.length, "exercise")} · Edit</span>
                   </summary>
                   <div className="mt-3">
                     <ExerciseEditor action={savePlanWorkoutAction} id={w.id} name={w.name} notes={w.notes} exercises={w.exercises.map(({ name, sets, reps, notes }) => ({ name, sets, reps, notes }))} />
@@ -279,7 +270,7 @@ async function NutritionView({ clientId, notes, today }: { clientId: string; not
     db.nutritionTarget.findMany({ where: { clientId }, orderBy: [{ effectiveDay: "desc" }, { createdAt: "desc" }], take: 20 }),
   ]);
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle eyebrow="Coach only" title="Macro calculator" />
         <MacroCalculator clientId={clientId} current={target} today={today} />
@@ -322,10 +313,10 @@ async function NutritionView({ clientId, notes, today }: { clientId: string; not
   );
 }
 
-async function TasksView({ clientId }: { clientId: string }) {
+async function TasksView({ clientId, today }: { clientId: string; today: string }) {
   const tasks = await db.task.findMany({ where: { clientId, active: true }, orderBy: { createdAt: "desc" }, include: { completions: { orderBy: { day: "desc" }, take: 7 } } });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle title="Assign a task" />
         <ActionForm action={addTaskAction} resetOnSuccess className="space-y-3">
@@ -349,15 +340,22 @@ async function TasksView({ clientId }: { clientId: string }) {
           <ul className="divide-y divide-line/60">
             {tasks.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="font-semibold">{t.title}</div>
-                  <div className="text-xs text-mute">
-                    {t.frequency === "ONCE" ? (t.completions.length ? "Done ✓" : t.dueDay ? `Due ${fmtDay(t.dueDay)}` : "One-off") : `${t.frequency === "DAILY" ? "Daily" : "Weekly"} · done ${t.completions.length} of last 7 periods`}
-                  </div>
+                <div className="min-w-0">
+                  <div className="font-semibold [overflow-wrap:anywhere]">{t.title}</div>
+                  {(() => {
+                    const due = t.frequency === "ONCE" && !t.completions.length && t.dueDay ? dueLabel(t.dueDay, today) : null;
+                    return (
+                      <div className={cx("text-xs", due?.overdue ? "font-semibold text-warn" : "text-mute")}>
+                        {t.frequency === "ONCE" ? (t.completions.length ? "Done ✓" : due ? due.text : "One-off") : t.frequency === "DAILY"
+                          ? `Daily · done ${t.completions.filter((c) => c.day >= addDays(today, -6)).length} of the last 7 days`
+                          : `Weekly · done ${t.completions.filter((c) => c.day >= addDays(startOfWeek(today), -42)).length} of the last 7 weeks`}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <form action={archiveTaskAction}>
                   <input type="hidden" name="id" value={t.id} />
-                  <button className="min-h-10 text-xs text-mute hover:text-warn">Remove</button>
+                  <button className="min-h-10 shrink-0 text-xs text-mute hover:text-warn">Remove</button>
                 </form>
               </li>
             ))}
@@ -379,7 +377,7 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
     db.workoutLog.findMany({ where: { clientId }, orderBy: [{ day: "desc" }, { createdAt: "desc" }], take: 20, include: { sets: { orderBy: { setNumber: "asc" } } } }),
   ]);
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card className="lg:col-span-2">
         <CardTitle eyebrow="Last 7 days" title="Food diary" />
         {foodDays.length === 0 ? (
@@ -392,10 +390,10 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
               const p = items.reduce((t, e) => t + e.proteinG, 0);
               return (
                 <details key={d} open={i === 0} className="rounded-xl border border-line/70">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3">
+                  <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 px-3 py-2">
                     <span className="font-semibold">{fmtDay(d, { weekday: true })}</span>
                     <span className="tabular text-sm text-mute">
-                      {fmtNum(kcal)} kcal · {fmtNum(p)} g protein · {items.length} items
+                      {fmtNum(kcal)} kcal · {fmtNum(p)} g protein · {plural(items.length, "item")}
                     </span>
                   </summary>
                   <div className="border-t border-line/60 px-3 pb-3">
@@ -407,15 +405,15 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
                           <div className="eyebrow mb-1">{m.label}</div>
                           <ul className="space-y-1 text-sm">
                             {mi.map((e) => (
-                              <li key={e.id} className="flex justify-between gap-3">
-                                <span className="min-w-0 truncate">
+                              <li key={e.id} className="flex flex-wrap justify-between gap-x-3">
+                                <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">
                                   {e.name}
                                   <span className="text-faint">
                                     {e.brand ? ` · ${e.brand}` : ""}
-                                    {e.amount ? ` · ${fmtNum(e.amount, e.amount % 1 ? 1 : 0)} ${e.unit}` : ""}
+                                    {e.amount ? ` · ${fmtMax(e.amount)} ${e.unit}` : ""}
                                   </span>
                                 </span>
-                                <span className="tabular shrink-0 text-mute">
+                                <span className="tabular ml-auto shrink-0 text-mute">
                                   {fmtNum(e.kcal)} kcal · P{fmtNum(e.proteinG)} C{fmtNum(e.carbsG)} F{fmtNum(e.fatG)}
                                 </span>
                               </li>
@@ -463,7 +461,7 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
               for (const s of w.sets) byEx.set(s.exerciseName, [...(byEx.get(s.exerciseName) ?? []), `${s.weightKg}×${s.reps}`]);
               return (
                 <li key={w.id} className="py-3">
-                  <div className="flex justify-between gap-3"><span className="font-semibold">{w.name}</span><span className="text-sm text-mute">{fmtDay(w.day, { weekday: true })}</span></div>
+                  <div className="flex justify-between gap-3"><span className="min-w-0 font-semibold">{w.name}</span><span className="shrink-0 text-sm text-mute">{fmtDay(w.day, { weekday: true })}</span></div>
                   <ul className="mt-1 space-y-0.5 text-xs">
                     {[...byEx.entries()].map(([n, s]) => <li key={n} className="flex justify-between gap-3"><span className="text-mute">{n}</span><span className="tabular">{s.join("  ")}</span></li>)}
                   </ul>
@@ -505,7 +503,7 @@ async function CheckInsView({ clientId, base }: { clientId: string; base: string
 async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof requireCoachedClient>>["profile"] }) {
   const lead = await db.lead.findUnique({ where: { clientId: profile.id } });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {lead && (
         <Card className="lg:col-span-2">
           <details>

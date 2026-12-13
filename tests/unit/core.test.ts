@@ -194,3 +194,32 @@ describe("plural", () => {
     expect(plural(2, "person", "people")).toBe("2 people");
   });
 });
+
+import { fmtMax } from "@/components/ui";
+import { dueLabel, relativeDayInline } from "@/lib/dates";
+import { defaultDisplayName } from "@/lib/display-name";
+describe("break-ui fixes", () => {
+  it("keeps dates capitalised mid-sentence but lowercases today/tomorrow", () => {
+    expect(relativeDayInline("2026-12-13", "2026-12-13")).toBe("today");
+    expect(relativeDayInline("2026-12-16", "2026-12-13")).toBe("in 3 days");
+    expect(relativeDayInline("2026-12-20", "2026-12-13")).toBe("Sun 20 Dec");
+  });
+  it("marks a one-off task overdue once its day has passed", () => {
+    expect(dueLabel("2026-11-23", "2026-12-13")).toEqual({ text: "Overdue · was due 23 Nov", overdue: true });
+    expect(dueLabel("2026-12-13", "2026-12-13")).toEqual({ text: "Due today", overdue: false });
+    expect(dueLabel("2026-12-24", "2026-12-13")).toEqual({ text: "Due Thu 24 Dec", overdue: false });
+  });
+  it("drops a trailing .0 but keeps real decimals", () => {
+    expect(fmtMax(45)).toBe("45");
+    expect(fmtMax(33.3)).toBe("33.3");
+    expect(fmtMax(1250)).toBe("1,250");
+    expect(fmtMax(null)).toBe("–");
+  });
+  it("makes a chat name from first name and surname initial, skipping suffixes", () => {
+    expect(defaultDisplayName("Christopher Alexander Montgomery III")).toBe("Christopher M.");
+    expect(defaultDisplayName("Martin Luther King Jr.")).toBe("Martin K.");
+    expect(defaultDisplayName("Aleksandra Wiśniewska-Kowalczyk")).toBe("Aleksandra W.");
+    expect(defaultDisplayName("Jo")).toBe("Jo");
+    expect(defaultDisplayName("Sam 🦊")).toBe("Sam 🦊.");
+  });
+});
