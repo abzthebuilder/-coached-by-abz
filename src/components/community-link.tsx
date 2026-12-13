@@ -15,7 +15,7 @@ export function CommunityLink({ href, unread: count }: { href: string; unread: n
       aria-label={unread > 0 ? `Chat, ${unread} unread` : "Chat"}
       aria-current={here ? "page" : undefined}
       className={cx(
-        "relative flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold",
+        "press relative flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold",
         here ? "text-gold" : "text-bone hover:text-gold",
       )}
     >

@@ -26,7 +26,7 @@ export function Sheet({
         aria-label={title}
         onClick={(e) => e.target === ref.current && close()}
         className={cx(
-          "m-0 mt-auto w-full max-w-none rounded-t-3xl border border-line bg-char p-0 text-bone backdrop:bg-black/70",
+          "sheet m-0 mt-auto w-full max-w-none rounded-t-3xl border border-line bg-char p-0 text-bone backdrop:bg-black/70",
           "sm:m-auto sm:max-w-md sm:rounded-3xl",
         )}
       >

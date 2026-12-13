@@ -22,7 +22,7 @@ export const privacySections: PrivacySection[] = [
       "What you log in the app: body weight, body measurements, your food diary, calories and macros, steps, workouts (exercises, weights and reps), check-in answers (sleep, energy, how training and nutrition went, wins, struggles and questions) and progress photos.",
       "If you join the community chat (optional): the name you choose, your messages and photos, reactions and any messages you report.",
       "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you.",
-      "Technical information: one cookie that keeps you logged in, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
+      "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
     ],
   },
   {
@@ -79,7 +79,7 @@ export const privacySections: PrivacySection[] = [
   {
     heading: "Cookies",
     paragraphs: [
-      "This site uses one essential cookie to keep you logged in. There are no advertising or tracking cookies, and no analytics. Your browser may also remember small choices you make, such as hiding a tip.",
+      "This site uses one essential cookie to keep you logged in, and a small one that remembers when you've hidden a tip so it doesn't come back. There are no advertising or tracking cookies, and no analytics. Your browser may also remember other small choices you make, such as hiding the \"Add to Home Screen\" tip.",
     ],
   },
   {

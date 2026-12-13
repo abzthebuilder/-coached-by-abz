@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { logWorkoutAction } from "@/app/actions/client";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
-import { Button, Field } from "./ui";
+import { Button, Field, plural } from "./ui";
 
 type Last = { day: string; sets: { weightKg: number; reps: number }[] } | undefined;
 export type LoggerExercise = { key: string; name: string; sets: number; reps: string; notes: string; last: Last };
@@ -82,7 +82,7 @@ export function WorkoutLogger({
               <h2 className="font-display text-xl uppercase leading-tight">{x.name}</h2>
               {!x.custom && (
                 <div className="text-sm text-gold">
-                  {x.sets} sets × {x.reps}
+                  {plural(x.sets, "set")} × {x.reps}
                 </div>
               )}
             </div>

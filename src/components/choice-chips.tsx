@@ -28,7 +28,7 @@ export function ChoiceChips({
           <label
             key={o.value}
             className={cx(
-              "flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-ink px-2 text-center text-sm font-semibold",
+              "press flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-ink px-2 text-center text-sm font-semibold",
               "has-checked:border-gold has-checked:bg-gold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-gold",
             )}
           >

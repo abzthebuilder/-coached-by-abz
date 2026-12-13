@@ -184,3 +184,13 @@ describe("application budget vs packages", () => {
     expect([799, 1499, 2499].map(payIn3)).toEqual(["3 × £266.33", "3 × £499.67", "3 × £833.00"]);
   });
 });
+
+import { plural } from "@/components/ui";
+describe("plural", () => {
+  it("never says '1 sets'", () => {
+    expect(plural(1, "set")).toBe("1 set");
+    expect(plural(3, "set")).toBe("3 sets");
+    expect(plural(0, "day")).toBe("0 days");
+    expect(plural(2, "person", "people")).toBe("2 people");
+  });
+});

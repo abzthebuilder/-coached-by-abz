@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { DayPoint } from "@/lib/metrics";
 import { onTarget } from "@/lib/metrics";
-import { cx } from "@/components/ui";
+import { cx, plural } from "@/components/ui";
 
 type Metric = "weight" | "calories" | "macros" | "steps";
 type Macro = "proteinG" | "carbsG" | "fatG";
@@ -285,7 +285,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
           width={width}
           height={H}
           role="img"
-          aria-label={`${s.label}, last ${range} days. ${logged.length} days logged.`}
+          aria-label={`${s.label}, last ${range} days. ${plural(logged.length, "day")} logged.`}
           tabIndex={0}
           onKeyDown={onKey}
           className="block touch-pan-y outline-none"

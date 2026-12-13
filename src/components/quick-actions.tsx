@@ -7,7 +7,7 @@ import { logDailyAction } from "@/app/actions/client";
 import { Field } from "./ui";
 
 const tile =
-  "flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/70 bg-char p-2 text-center text-sm font-semibold active:bg-char-3";
+  "press flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/70 bg-char p-2 text-center text-sm font-semibold active:bg-char-3";
 
 function Icon({ d }: { d: string }) {
   return (

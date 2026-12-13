@@ -23,7 +23,7 @@ export function BottomNav({ items }: { items: { href: string; label: string; ico
               <Link
                 href={i.href}
                 aria-current={active ? "page" : undefined}
-                className={cx("relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", active ? "text-gold" : "text-mute")}
+                className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", active ? "text-gold" : "text-mute")}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {ICONS[i.icon]}
@@ -52,7 +52,7 @@ export function SideNav({ items }: { items: { href: string; label: string; icon:
                 href={i.href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
+                  "press flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
                   active ? "bg-gold/10 text-gold" : "text-mute hover:text-bone",
                 )}
               >

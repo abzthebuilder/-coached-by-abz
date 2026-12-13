@@ -6,13 +6,16 @@ import { CommunityLink } from "@/components/community-link";
 import { Logo } from "@/components/ui";
 import { CoachNav } from "@/components/coach-nav";
 import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
+import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
+import { tipCookie } from "@/lib/tips";
 
 export const dynamic = "force-dynamic";
 
 export default async function CoachLayout({ children }: { children: React.ReactNode }) {
   const coach = await requireCoach();
   await communityFor(coach); // makes sure the coach is in their own community
+  const showTip = !(await cookies()).has(tipCookie("coach-nav"));
   const [newLeads, unread] = await Promise.all([db.lead.count({ where: { coachId: coach.id, status: "NEW" } }), unreadCount(coach.id)]);
   const menu: MenuGroup[] = [
     {
@@ -61,12 +64,14 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">
-        <NavTip id="coach-nav">
-          <strong className="text-gold">Where everything is:</strong> your main pages are in the tabs{" "}
-          <span className="md:hidden">at the bottom</span>
-          <span className="hidden md:inline">at the top</span>. <strong>Chat</strong> is the client group chat. <strong>Menu</strong> has everything
-          else, like Invite, Settings and Log out.
-        </NavTip>
+        {showTip && (
+          <NavTip id="coach-nav">
+            <strong className="text-gold">Where everything is:</strong> your main pages are in the tabs{" "}
+            <span className="md:hidden">at the bottom</span>
+            <span className="hidden md:inline">at the top</span>. <strong>Chat</strong> is the client group chat. <strong>Menu</strong> has everything
+            else, like Invite, Settings and Log out.
+          </NavTip>
+        )}
         {children}
       </main>
       <CoachNav variant="bottom" newLeads={newLeads} />

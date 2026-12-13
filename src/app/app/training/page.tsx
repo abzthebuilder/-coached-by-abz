@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { fmtDay } from "@/lib/dates";
 import { activePlan } from "@/lib/progress";
 import { deleteWorkoutLogAction } from "@/app/actions/client";
-import { ButtonLink, Card, CardTitle, Empty, PageHeader } from "@/components/ui";
+import { ButtonLink, Card, CardTitle, Empty, PageHeader, plural } from "@/components/ui";
 
 export const metadata = { title: "Training" };
 
@@ -22,7 +22,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Your plan" title={plan?.name ?? "Training"}>
-        {plan ? `${plan.workoutsPerWeek} workouts a week` : "Your coach will assign your plan soon."}
+        {plan ? `${plural(plan.workoutsPerWeek, "workout")} a week` : "Your coach will assign your plan soon."}
       </PageHeader>
       {sp.logged && <div className="rounded-xl bg-gold/10 p-3 text-sm text-gold" role="status">Workout saved. Nice work.</div>}
       {plan?.notes && (

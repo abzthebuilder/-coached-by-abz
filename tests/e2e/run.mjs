@@ -833,8 +833,11 @@ try {
     await coach.goto("/coach/leads");
     const tip = coach.getByRole("note").filter({ hasText: "Where everything is" });
     await tip.waitFor();
+    const html = async () => (await coach.request.get("/coach/leads")).text();
+    assert.ok((await html()).includes("Where everything is"), "tip is in the page from the start, so nothing jumps");
     await tip.getByRole("button", { name: "Got it" }).click();
     await tip.waitFor({ state: "detached" });
+    assert.ok(!(await html()).includes("Where everything is"), "once dismissed, the server leaves it out");
     await coach.reload();
     await coach.getByRole("heading", { name: "Leads" }).waitFor();
     assert.equal(await tip.count(), 0, "tip stays dismissed");

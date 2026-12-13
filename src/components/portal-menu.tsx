@@ -78,7 +78,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
           ref.current?.showModal();
           setOpen(true);
         }}
-        className="flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-bone hover:text-gold"
+        className="press flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-bone hover:text-gold"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -90,7 +90,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
         aria-label="Menu"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === ref.current && close()}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-sm overscroll-contain border-l border-line bg-ink p-0 text-bone backdrop:bg-black/70"
+        className="drawer-right m-0 ml-auto h-dvh max-h-none w-full max-w-sm overscroll-contain border-l border-line bg-ink p-0 text-bone backdrop:bg-black/70"
       >
         <div className="flex h-full flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3">
@@ -118,7 +118,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
                           href={i.href}
                           onClick={close}
                           aria-current={here ? "page" : undefined}
-                          className={cx("flex items-center gap-3 rounded-xl px-2 py-2", here ? "bg-gold/10" : "hover:bg-char")}
+                          className={cx("flex items-center gap-3 rounded-xl px-2 py-2", here ? "bg-gold/10" : "hover:bg-char active:bg-char-2")}
                         >
                           <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", here ? "bg-gold text-ink" : "bg-char-2 text-gold")}>
                             <Icon name={i.icon} />
@@ -142,7 +142,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
                         {i.jump && (
                           <div className="mb-1 ml-14 flex flex-wrap gap-1.5">
                             {i.jump.map((j) => (
-                              <Link key={j.href} href={j.href} onClick={close} className="rounded-full border border-line px-2.5 py-1 text-xs text-mute hover:border-gold/60 hover:text-bone">
+                              <Link key={j.href} href={j.href} onClick={close} className="press rounded-full border border-line px-2.5 py-1 text-xs text-mute hover:border-gold/60 hover:text-bone">
                                 {j.label}
                               </Link>
                             ))}
@@ -158,7 +158,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
 
           <div className="safe-bottom border-t border-line/70 px-5 pt-3">
             <form action={logoutAction}>
-              <button className="flex min-h-11 w-full items-center justify-center rounded-xl border border-line bg-char-2 text-[15px] font-semibold text-bone hover:border-gold/60">
+              <button className="press flex min-h-11 w-full items-center justify-center rounded-xl border border-line bg-char-2 text-[15px] font-semibold text-bone hover:border-gold/60">
                 Log out
               </button>
             </form>

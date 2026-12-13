@@ -35,7 +35,7 @@ export function CardTitle({ eyebrow, title, action }: { eyebrow?: string; title:
 }
 
 const btn = {
-  base: "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors disabled:opacity-50",
+  base: "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold press disabled:opacity-50",
   gold: "bg-gold text-ink hover:bg-gold-bright active:bg-gold-dim",
   ghost: "border border-line bg-char-2 text-bone hover:border-gold/60",
   outline: "border border-gold/70 text-gold hover:bg-gold hover:text-ink",
@@ -92,6 +92,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       {hint && <p className="mt-1 text-xs text-faint">{hint}</p>}
     </div>
   );
+}
+
+const pluralRules = new Intl.PluralRules("en-GB");
+/** "1 set", "3 sets": never "1 sets". */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${pluralRules.select(n) === "one" ? one : many}`;
 }
 
 export function fmtNum(n: number | null | undefined, digits = 0): string {

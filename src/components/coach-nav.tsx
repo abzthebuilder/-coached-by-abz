@@ -18,7 +18,7 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
     return (
       <nav aria-label="Coach" className="hidden flex-1 justify-center gap-1 md:flex">
         {ITEMS.map((i) => (
-          <Link key={i.href} href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold", isActive(i.href) ? "bg-gold/10 text-gold" : "text-mute hover:text-bone")}>
+          <Link key={i.href} href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("press flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold", isActive(i.href) ? "bg-gold/10 text-gold" : "text-mute hover:text-bone")}>
             {i.label}
             {i.href === "/coach/leads" && newLeads > 0 && (
               <span className="rounded-full bg-gold px-1.5 text-[11px] text-ink" aria-label={`${newLeads} new`}>
@@ -34,7 +34,7 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
       <ul className="grid grid-cols-5">
         {ITEMS.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", isActive(i.href) ? "text-gold" : "text-mute")}>
+            <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", isActive(i.href) ? "text-gold" : "text-mute")}>
               {i.href === "/coach/leads" && newLeads > 0 && (
                 <span className="absolute right-[18%] top-2 min-w-5 rounded-full bg-gold px-1 text-center text-[10px] leading-5 text-ink" aria-label={`${newLeads} new`}>
                   {newLeads}

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { BottomNav, SideNav } from "@/components/portal-nav";
 import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
+import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
+import { tipCookie } from "@/lib/tips";
 import { Logo } from "@/components/ui";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
@@ -19,6 +21,7 @@ export default async function ClientLayout({ children }: { children: React.React
     include: { replies: { orderBy: { createdAt: "desc" }, take: 1 } },
   });
   const unread = await unreadCount(user.id);
+  const showTip = !(await cookies()).has(tipCookie("client-nav"));
   const unreadReply = !!latest?.replies[0] && latest.replies[0].authorId !== user.id;
   const items = [
     { href: "/app", label: "Today", icon: "today" as const },
@@ -73,11 +76,13 @@ export default async function ClientLayout({ children }: { children: React.React
           </div>
         </aside>
         <main className="min-w-0 flex-1 pb-28 pt-5 md:pb-12 md:pt-0">
-          <NavTip id="client-nav">
-            <strong className="text-gold">Finding your way around:</strong> the tabs <span className="md:hidden">at the bottom</span>
-            <span className="hidden md:inline">on the left</span> are your day-to-day. <strong>Chat</strong> is the group chat.
-            <strong> Menu</strong> has everything else, including your Account.
-          </NavTip>
+          {showTip && (
+            <NavTip id="client-nav">
+              <strong className="text-gold">Finding your way around:</strong> the tabs <span className="md:hidden">at the bottom</span>
+              <span className="hidden md:inline">on the left</span> are your day-to-day. <strong>Chat</strong> is the group chat.
+              <strong> Menu</strong> has everything else, including your Account.
+            </NavTip>
+          )}
           {children}
         </main>
       </div>
