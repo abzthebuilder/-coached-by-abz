@@ -181,6 +181,18 @@ try {
       await coach.getByText(`Invite emailed to ${clients[k].email}`).waitFor();
       const invite = mailsTo(clients[k].email).at(-1);
       assert.ok(invite && invite.subject.includes("ready to set up") && linkIn(invite) === link, "invite email has the link");
+      if (k === "A") {
+        // Copy link must put the whole invite link on the clipboard (not leave the website address there),
+        // and the link's preview must say it's the invite, so a wrong paste is obvious in WhatsApp.
+        await coach.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+        await coach.getByRole("button", { name: "Copy link" }).click();
+        await coach.getByRole("button", { name: "Copied ✓" }).waitFor();
+        assert.equal(await coach.evaluate(() => navigator.clipboard.readText()), link, "Copy link copies the full invite link");
+        const html = await (await fetch(link)).text();
+        assert.match(html, /property="og:title" content="You(&#x27;|')re invited to Coached by ABZ"/, "invite link previews as an invite");
+        assert.match(html, /name="robots" content="noindex, nofollow"/, "invite pages stay out of search engines");
+        assert.match(html, /property="og:image"/, "invite preview still has the picture");
+      }
       const ctx = await phone();
       const p = await ctx.newPage();
       await p.goto(link.replace(/^https?:\/\/[^/]+/, base));

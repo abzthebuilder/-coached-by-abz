@@ -565,7 +565,7 @@ async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof req
             : "No terms acceptance recorded."}
         </p>
         <p className="mb-3 text-sm text-mute">Forgot their password? Create a one-time reset link and send it to them.</p>
-        <LinkActionForm action={createResetLinkAction} submitLabel="Create reset link" name={profile.user.name}>
+        <LinkActionForm action={createResetLinkAction} submitLabel="Create reset link" name={profile.user.name} purpose="reset">
           <input type="hidden" name="clientId" value={profile.id} />
         </LinkActionForm>
       </Card>

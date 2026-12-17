@@ -1,8 +1,24 @@
+import type { Metadata } from "next";
 import { resetPasswordAction } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Field } from "@/components/ui";
 
-export const metadata = { title: "Reset password" };
+// Setting openGraph here replaces the site-wide one, so the picture is named again.
+const PREVIEW_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Coached by ABZ" };
+
+// Private, one-time page: its own link preview and kept out of search engines.
+export const metadata: Metadata = {
+  title: "Reset password",
+  robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: "Coached by ABZ",
+    images: [PREVIEW_IMAGE],
+    title: "Choose a new password",
+    description: "Your one-time link to choose a new Coached by ABZ password.",
+  },
+  twitter: { card: "summary_large_image", title: "Choose a new password", images: [PREVIEW_IMAGE.url] },
+};
 
 export default async function Reset({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

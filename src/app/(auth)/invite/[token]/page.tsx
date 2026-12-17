@@ -1,11 +1,29 @@
+import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { sha256 } from "@/lib/auth";
 import { acceptInviteAction } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Field } from "@/components/ui";
+import { ButtonLink, Field } from "@/components/ui";
 import { TimezoneInput } from "@/components/timezone-input";
 
-export const metadata = { title: "Set up your account" };
+// Setting openGraph here replaces the site-wide one, so the picture is named again.
+const PREVIEW_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Coached by ABZ" };
+
+// A private, one-time page: its own link preview (so it's obvious in WhatsApp that this is the invite,
+// not the website) and kept out of search engines.
+export const metadata: Metadata = {
+  title: "Set up your account",
+  description: "Your private link to set up your Coached by ABZ client portal.",
+  robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: "Coached by ABZ",
+    images: [PREVIEW_IMAGE],
+    title: "You're invited to Coached by ABZ",
+    description: "Tap to set up your private client portal. This link works once.",
+  },
+  twitter: { card: "summary_large_image", title: "You're invited to Coached by ABZ", images: [PREVIEW_IMAGE.url] },
+};
 
 export default async function Invite({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -16,6 +34,10 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
       <div>
         <h1 className="font-display text-4xl uppercase">Invite expired</h1>
         <p className="mt-3 text-mute">This link has expired or has already been used. Ask your coach to send a new one.</p>
+        <p className="mt-6 text-sm text-mute">Already set up your account?</p>
+        <ButtonLink href="/login" variant="ghost" className="mt-2 w-full">
+          Log in
+        </ButtonLink>
       </div>
     );
   return (
