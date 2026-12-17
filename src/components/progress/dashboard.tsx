@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { activePlan, liftHistory, loadDayPoints } from "@/lib/progress";
+import { activePlan, liftHistory, loadDayPoints, plannedPerWeek } from "@/lib/progress";
 import { weekSummary } from "@/lib/metrics";
 import { WeekSummary } from "./week-summary";
 import { TrendChart } from "./trend-chart";
@@ -39,7 +39,7 @@ export async function ProgressDashboard({
   photoDelete?: (fd: FormData) => Promise<void>;
 }) {
   const [points, plan] = await Promise.all([loadDayPoints(clientId, today), activePlan(clientId)]);
-  const week = weekSummary(points, today, plan?.workoutsPerWeek ?? 0);
+  const week = weekSummary(points, today, plannedPerWeek(plan, today));
 
   let body: ReactNode = null;
   if (tab === "trends") {

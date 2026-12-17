@@ -28,7 +28,10 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
     include: {
       user: { select: { name: true, email: true, timezone: true, createdAt: true } },
       targets: { orderBy: { effectiveDay: "asc" } },
-      plans: { orderBy: { createdAt: "asc" }, include: { workouts: { orderBy: { order: "asc" }, include: { exercises: { orderBy: { order: "asc" } } } } } },
+      plans: {
+        orderBy: { createdAt: "asc" },
+        include: { blocks: { orderBy: { order: "asc" }, include: { workouts: { orderBy: { order: "asc" }, include: { exercises: { orderBy: { order: "asc" } } } } } } },
+      },
       workoutLogs: { orderBy: [{ day: "asc" }, { createdAt: "asc" }], include: { sets: { orderBy: [{ exerciseKey: "asc" }, { setNumber: "asc" }] } } },
       dailyLogs: { orderBy: { day: "asc" } },
       checkIns: { orderBy: { createdAt: "asc" }, include: { replies: { orderBy: { createdAt: "asc" }, include: { author: { select: { name: true, role: true } } } } } },
@@ -71,10 +74,14 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
     trainingPlans: p.plans.map((pl) => ({
       name: pl.name,
       notes: pl.notes,
-      workoutsPerWeek: pl.workoutsPerWeek,
+      startDay: pl.startDay,
       active: pl.active,
       createdAt: pl.createdAt,
-      workouts: pl.workouts.map((w) => ({ name: w.name, notes: w.notes, exercises: w.exercises.map(({ name, sets, reps, notes }) => ({ name, sets, reps, notes })) })),
+      blocks: pl.blocks.map((b) => ({
+        name: b.name,
+        weeks: b.weeks,
+        workouts: b.workouts.map((w) => ({ name: w.name, focus: w.focus, days: w.days, notes: w.notes, exercises: w.exercises.map(({ name, sets, reps, notes }) => ({ name, sets, reps, notes })) })),
+      })),
     })),
     workoutLogs: p.workoutLogs.map((w) => ({ day: w.day, name: w.name, notes: w.notes, sets: w.sets.map(({ exerciseName, setNumber, weightKg, reps }) => ({ exercise: exerciseName, set: setNumber, weightKg, reps })) })),
     dailyLogs: p.dailyLogs.map(({ day, weightKg, calories, proteinG, carbsG, fatG, steps }) => ({ day, weightKg, calories, proteinG, carbsG, fatG, steps })),

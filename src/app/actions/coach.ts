@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { randomToken, requireCoach, requireCoachedClient, sha256 } from "@/lib/auth";
 import { isDay, todayIn } from "@/lib/dates";
 import { fail, InputError, reqNum, text } from "@/lib/parse";
+import { cleanDays, DAYS, MAX_BLOCK_WEEKS } from "@/lib/programme";
 import { calculateMacros } from "@/lib/macros";
 import { isSafeHttpUrl } from "@/lib/settings";
 import { deleteObject } from "@/lib/storage";
@@ -142,7 +143,7 @@ export async function saveTemplateAction(_: FormState, fd: FormData): Promise<Fo
       db.templateExercise.deleteMany({ where: { templateId: id } }),
       db.workoutTemplate.update({
         where: { id },
-        data: { name, notes: text(fd, "notes", 2000), exercises: { create: ex.map((e, i) => ({ ...e, order: i })) } },
+        data: { name, focus: text(fd, "focus", 120), notes: text(fd, "notes", 2000), exercises: { create: ex.map((e, i) => ({ ...e, order: i })) } },
       }),
     ]);
   } catch (e) {
@@ -160,10 +161,34 @@ export async function deleteTemplateAction(fd: FormData) {
 
 // ---------- Training plans ----------
 
+const planPath = (clientId: string, blockId?: string) => `/coach/clients/${clientId}?view=plan${blockId ? `&block=${blockId}` : ""}`;
+
 async function ownedPlan(planId: string, coachId: string) {
   const plan = await db.trainingPlan.findFirst({ where: { id: planId, client: { coachId } } });
   if (!plan) throw new InputError("Plan not found.");
   return plan;
+}
+
+async function ownedBlock(blockId: string, coachId: string) {
+  const block = await db.planBlock.findFirst({ where: { id: blockId, plan: { client: { coachId } } }, include: { plan: true } });
+  if (!block) throw new InputError("Block not found.");
+  return block;
+}
+
+const weeksField = (fd: FormData) => reqNum(fd, "weeks", "Weeks", { min: 1, max: MAX_BLOCK_WEEKS, int: true });
+
+function startField(fd: FormData, fallback: string): string {
+  const d = text(fd, "startDay", 10);
+  if (!d) return fallback;
+  if (!isDay(d)) throw new InputError("Choose the day week 1 starts.");
+  return d;
+}
+
+/** Numbers a plan's blocks 0, 1, 2… in their current order, so moves and removals leave no gaps. */
+async function renumberBlocks(planId: string) {
+  const blocks = await db.planBlock.findMany({ where: { planId }, orderBy: { order: "asc" }, select: { id: true } });
+  await db.$transaction(blocks.map((b, i) => db.planBlock.update({ where: { id: b.id }, data: { order: i } })));
+  return blocks.map((b) => b.id);
 }
 
 export async function createPlanAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -171,10 +196,13 @@ export async function createPlanAction(_: FormState, fd: FormData): Promise<Form
   try {
     const name = text(fd, "name", 120);
     if (!name) throw new InputError("Name the plan.");
-    const workoutsPerWeek = reqNum(fd, "workoutsPerWeek", "Workouts per week", { min: 1, max: 14, int: true });
+    const startDay = startField(fd, todayIn(profile.user.timezone));
+    const weeks = weeksField(fd);
     await db.$transaction([
       db.trainingPlan.updateMany({ where: { clientId: profile.id, active: true }, data: { active: false } }),
-      db.trainingPlan.create({ data: { clientId: profile.id, name, workoutsPerWeek, notes: text(fd, "notes", 2000) } }),
+      db.trainingPlan.create({
+        data: { clientId: profile.id, name, startDay, notes: text(fd, "notes", 2000), blocks: { create: { order: 0, name: text(fd, "blockName", 60), weeks } } },
+      }),
     ]);
   } catch (e) {
     return fail(e);
@@ -189,11 +217,7 @@ export async function updatePlanAction(_: FormState, fd: FormData): Promise<Form
     const plan = await ownedPlan(text(fd, "planId", 64), coach.id);
     await db.trainingPlan.update({
       where: { id: plan.id },
-      data: {
-        name: text(fd, "name", 120) || plan.name,
-        notes: text(fd, "notes", 2000),
-        workoutsPerWeek: reqNum(fd, "workoutsPerWeek", "Workouts per week", { min: 1, max: 14, int: true }),
-      },
+      data: { name: text(fd, "name", 120) || plan.name, notes: text(fd, "notes", 2000), startDay: startField(fd, plan.startDay) },
     });
     revalidatePath(`/coach/clients/${plan.clientId}`, "layout");
   } catch (e) {
@@ -202,11 +226,106 @@ export async function updatePlanAction(_: FormState, fd: FormData): Promise<Form
   return { ok: true, message: "Plan updated." };
 }
 
-export async function addWorkoutToPlanAction(fd: FormData) {
+export async function addBlockAction(fd: FormData) {
   const coach = await requireCoach();
   const plan = await ownedPlan(text(fd, "planId", 64), coach.id);
+  const order = await db.planBlock.count({ where: { planId: plan.id } });
+  const block = await db.planBlock.create({ data: { planId: plan.id, order, weeks: 4 } });
+  revalidatePath(`/coach/clients/${plan.clientId}`, "layout");
+  redirect(planPath(plan.clientId, block.id));
+}
+
+export async function saveBlockAction(_: FormState, fd: FormData): Promise<FormState> {
+  const coach = await requireCoach();
+  try {
+    const block = await ownedBlock(text(fd, "blockId", 64), coach.id);
+    await db.planBlock.update({ where: { id: block.id }, data: { name: text(fd, "name", 60), weeks: weeksField(fd) } });
+    revalidatePath(`/coach/clients/${block.plan.clientId}`, "layout");
+  } catch (e) {
+    return fail(e);
+  }
+  return { ok: true, message: "Block saved." };
+}
+
+/** Copies a block and all its workouts straight after it, so the next phase can be tweaked from it. */
+export async function copyBlockAction(fd: FormData) {
+  const coach = await requireCoach();
+  const block = await db.planBlock.findFirst({
+    where: { id: text(fd, "blockId", 64), plan: { client: { coachId: coach.id } } },
+    include: { plan: true, workouts: { orderBy: { order: "asc" }, include: { exercises: { orderBy: { order: "asc" } } } } },
+  });
+  if (!block) return;
+  const base = await db.planWorkout.count({ where: { planId: block.planId } });
+  const copy = await db.$transaction(async (tx) => {
+    await tx.planBlock.updateMany({ where: { planId: block.planId, order: { gt: block.order } }, data: { order: { increment: 1 } } });
+    return tx.planBlock.create({
+      data: {
+        planId: block.planId,
+        order: block.order + 1,
+        name: block.name ? `${block.name} (copy)`.slice(0, 60) : "",
+        weeks: block.weeks,
+        workouts: {
+          create: block.workouts.map((w, i) => ({
+            planId: block.planId,
+            order: base + i,
+            days: w.days,
+            name: w.name,
+            focus: w.focus,
+            notes: w.notes,
+            exercises: { create: w.exercises.map(({ name, sets, reps, notes, order }) => ({ name, sets, reps, notes, order })) },
+          })),
+        },
+      },
+    });
+  });
+  revalidatePath(`/coach/clients/${block.plan.clientId}`, "layout");
+  redirect(planPath(block.plan.clientId, copy.id));
+}
+
+export async function moveBlockAction(fd: FormData) {
+  const coach = await requireCoach();
+  const block = await db.planBlock.findFirst({ where: { id: text(fd, "blockId", 64), plan: { client: { coachId: coach.id } } }, include: { plan: true } });
+  if (!block) return;
+  const ids = await renumberBlocks(block.planId);
+  const i = ids.indexOf(block.id);
+  const j = i + (text(fd, "dir", 8) === "up" ? -1 : 1);
+  if (j >= 0 && j < ids.length) {
+    await db.$transaction([
+      db.planBlock.update({ where: { id: ids[i] }, data: { order: j } }),
+      db.planBlock.update({ where: { id: ids[j] }, data: { order: i } }),
+    ]);
+  }
+  revalidatePath(`/coach/clients/${block.plan.clientId}`, "layout");
+  redirect(planPath(block.plan.clientId, block.id));
+}
+
+/** Removes a block and its workouts. Logged workouts are kept (they just lose the link). A plan keeps at least one block. */
+export async function removeBlockAction(fd: FormData) {
+  const coach = await requireCoach();
+  const block = await db.planBlock.findFirst({ where: { id: text(fd, "blockId", 64), plan: { client: { coachId: coach.id } } }, include: { plan: true } });
+  if (!block) return;
+  if ((await db.planBlock.count({ where: { planId: block.planId } })) > 1) {
+    await db.planBlock.delete({ where: { id: block.id } });
+    await renumberBlocks(block.planId);
+  }
+  revalidatePath(`/coach/clients/${block.plan.clientId}`, "layout");
+  redirect(planPath(block.plan.clientId));
+}
+
+export async function addWorkoutToPlanAction(fd: FormData) {
+  const coach = await requireCoach();
+  const block = await db.planBlock.findFirst({
+    where: { id: text(fd, "blockId", 64), plan: { client: { coachId: coach.id } } },
+    include: { plan: true, workouts: { select: { days: true } } },
+  });
+  if (!block) return;
   const templateId = text(fd, "templateId", 64);
-  const order = await db.planWorkout.count({ where: { planId: plan.id } });
+  const order = await db.planWorkout.count({ where: { planId: block.planId } });
+  // Goes on the first free day of the week; the coach can change it.
+  const used = new Set(block.workouts.flatMap((w) => w.days));
+  const free = DAYS.find((d) => !used.has(d));
+  const base = { planId: block.planId, blockId: block.id, order, days: free ? [free] : [] };
+  let id: string;
   if (templateId) {
     const t = await db.workoutTemplate.findFirst({
       where: { id: templateId, coachId: coach.id },
@@ -214,19 +333,20 @@ export async function addWorkoutToPlanAction(fd: FormData) {
     });
     if (!t) return;
     // Templates are copied, so editing a template later doesn't change plans already assigned.
-    await db.planWorkout.create({
+    ({ id } = await db.planWorkout.create({
       data: {
-        planId: plan.id,
-        order,
+        ...base,
         name: t.name,
+        focus: t.focus,
         notes: t.notes,
         exercises: { create: t.exercises.map(({ name, sets, reps, notes, order }) => ({ name, sets, reps, notes, order })) },
       },
-    });
+    }));
   } else {
-    await db.planWorkout.create({ data: { planId: plan.id, order, name: `Workout ${order + 1}` } });
+    ({ id } = await db.planWorkout.create({ data: { ...base, name: `Workout ${block.workouts.length + 1}` } }));
   }
-  revalidatePath(`/coach/clients/${plan.clientId}`, "layout");
+  revalidatePath(`/coach/clients/${block.plan.clientId}`, "layout");
+  redirect(`${planPath(block.plan.clientId, block.id)}&open=${id}#w-${id}`);
 }
 
 export async function savePlanWorkoutAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -242,7 +362,13 @@ export async function savePlanWorkoutAction(_: FormState, fd: FormData): Promise
       db.planExercise.deleteMany({ where: { planWorkoutId: id } }),
       db.planWorkout.update({
         where: { id },
-        data: { name, notes: text(fd, "notes", 2000), exercises: { create: ex.map((e, i) => ({ ...e, order: i })) } },
+        data: {
+          name,
+          focus: text(fd, "focus", 120),
+          days: cleanDays(fd.getAll("days")),
+          notes: text(fd, "notes", 2000),
+          exercises: { create: ex.map((e, i) => ({ ...e, order: i })) },
+        },
       }),
     ]);
     revalidatePath(`/coach/clients/${pw.plan.clientId}`, "layout");
@@ -261,6 +387,7 @@ export async function removePlanWorkoutAction(fd: FormData) {
   if (!pw) return;
   await db.planWorkout.delete({ where: { id: pw.id } });
   revalidatePath(`/coach/clients/${pw.plan.clientId}`, "layout");
+  redirect(planPath(pw.plan.clientId, pw.blockId));
 }
 
 // ---------- Nutrition targets ----------

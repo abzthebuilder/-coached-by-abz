@@ -37,7 +37,8 @@ export default async function LogWorkout({ params }: { params: Promise<{ id: str
     <div>
       <Link href="/app/training" className="text-sm text-mute">← Training</Link>
       <PageHeader eyebrow={pw.plan.name} title={pw.name}>
-        {pw.notes && <p className="whitespace-pre-line">{pw.notes}</p>}
+        {pw.focus && <p>{pw.focus}</p>}
+        {pw.notes && <p className="mt-1 whitespace-pre-line">{pw.notes}</p>}
       </PageHeader>
       <WorkoutLogger
         planWorkoutId={pw.id}

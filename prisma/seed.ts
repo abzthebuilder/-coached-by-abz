@@ -32,6 +32,7 @@ async function main() {
     data: {
       coachId: coach.id,
       name: "Upper A",
+      focus: "Chest, back, shoulders",
       notes: "Warm up 5 min. Rest 2-3 min on compounds, 90s on accessories.",
       exercises: {
         create: [
@@ -47,6 +48,7 @@ async function main() {
     data: {
       coachId: coach.id,
       name: "Lower A",
+      focus: "Quads, hamstrings, glutes, calves",
       notes: "Brace before every rep.",
       exercises: {
         create: [
@@ -77,16 +79,38 @@ async function main() {
     await db.nutritionTarget.create({ data: { clientId: cp.id, calories: who.cal + 150, proteinG: 180, fatG: 75, carbsG: Math.floor((who.cal + 150 - 720 - 675) / 4), stepGoal: 8000, effectiveDay: start } });
     await db.nutritionTarget.create({ data: { clientId: cp.id, calories: who.cal, proteinG: 185, fatG: 70, carbsG: Math.floor((who.cal - 740 - 630) / 4), stepGoal: 9000, effectiveDay: add(today, -40) } });
 
-    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: "Upper / Lower", workoutsPerWeek: 4, notes: "Add weight when you hit the top of the rep range on every set." } });
-    const pws = [];
-    for (const [i, t] of [upper, lower].entries()) {
-      const ex = await db.templateExercise.findMany({ where: { templateId: t.id }, orderBy: { order: "asc" } });
-      pws.push(await db.planWorkout.create({ data: { planId: plan.id, order: i, name: t.name, notes: t.notes, exercises: { create: ex.map(({ name, sets, reps, notes, order }) => ({ name, sets, reps, notes, order })) } }, include: { exercises: true } }));
+    // A 12-week programme that started on a Monday four weeks ago, so they're in week 5 (block 2).
+    // Upper on days 1 and 4, Lower on days 2 and 5; each block drops the reps.
+    const planStart = add(today, -28 - ((new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7));
+    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: "12-week Upper / Lower", startDay: planStart, workoutsPerWeek: 4, notes: "Add weight when you hit the top of the rep range on every set." } });
+    const LOWER_REPS: Record<string, string>[] = [{}, { "5-6": "4-5", "6-8": "5-6", "8-10": "6-8", "8-12": "6-10", "10-12": "8-10", "12-15": "10-12" }, { "5-6": "2-3", "6-8": "3-5", "8-10": "5-6", "8-12": "6-8", "10-12": "8-10", "12-15": "10-12" }];
+    const blockWorkouts: { id: string; name: string; exercises: { name: string }[] }[][] = [];
+    for (const [bi, name] of ["Accumulation", "Strength", "Peak & test"].entries()) {
+      const block = await db.planBlock.create({ data: { planId: plan.id, order: bi, name, weeks: 4 } });
+      const made = [];
+      for (const [i, [t, days]] of ([[upper, [1, 4]], [lower, [2, 5]]] as const).entries()) {
+        const ex = await db.templateExercise.findMany({ where: { templateId: t.id }, orderBy: { order: "asc" } });
+        made.push(
+          await db.planWorkout.create({
+            data: {
+              planId: plan.id,
+              blockId: block.id,
+              order: bi * 2 + i,
+              days: [...days],
+              name: t.name,
+              focus: t.focus,
+              notes: t.notes,
+              exercises: { create: ex.map(({ name, sets, reps, notes, order }) => ({ name, sets: bi === 2 ? Math.max(2, sets - 1) : sets, reps: LOWER_REPS[bi][reps] ?? reps, notes, order })) },
+            },
+            include: { exercises: true },
+          }),
+        );
+      }
+      blockWorkouts.push(made);
     }
 
     const base: Record<string, number> = { "Bench Press": 70, "Chest-Supported Row": 50, "Seated DB Shoulder Press": 22, "Lat Pulldown": 55, "Back Squat": 90, "Romanian Deadlift": 80, "Leg Press": 160, "Standing Calf Raise": 60 };
     let w = who.startW;
-    let rot = 0;
     for (let i = 95; i >= 0; i--) {
       const day = add(today, -i);
       w += who.trend + (rnd() - 0.5) * 0.35;
@@ -108,12 +132,15 @@ async function main() {
       }
       const wd = new Date(day + "T00:00:00Z").getUTCDay();
       if ([1, 2, 4, 5].includes(wd) && rnd() < 0.85 && i > 0) {
-        const pw = pws[rot++ % 2];
+        // Before the programme: an older plan (no link). After: the block running that week.
+        const inPlan = day >= planStart;
+        const week = Math.floor((new Date(day + "T00:00:00Z").getTime() - new Date(planStart + "T00:00:00Z").getTime()) / (7 * 86400000));
+        const pw = blockWorkouts[inPlan ? Math.min(2, Math.floor(week / 4)) : 0][wd === 1 || wd === 4 ? 0 : 1];
         const prog = (95 - i) / 95;
         await db.workoutLog.create({
           data: {
             clientId: cp.id,
-            planWorkoutId: pw.id,
+            planWorkoutId: inPlan ? pw.id : null,
             name: pw.name,
             day,
             sets: {

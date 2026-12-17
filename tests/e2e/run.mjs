@@ -228,13 +228,49 @@ try {
   await step("Coach assigns a plan from a template, sets targets via macro calculator, adds a task", async () => {
     await coach.goto(`/coach/clients/${profA.id}?view=plan`);
     await coach.getByLabel("Plan name").fill("Test block");
-    await coach.getByLabel("Workouts per week").fill("3");
+    await coach.getByLabel("First block", { exact: true }).fill("Accumulation");
+    await coach.getByLabel("First block length").selectOption("4");
     await coach.getByRole("button", { name: "Create plan" }).click();
     await coach.getByText("New plan created").waitFor();
     await coach.reload();
     await coach.getByLabel("Template").selectOption({ label: "Upper A" });
     await coach.getByRole("button", { name: "Add", exact: true }).click();
-    await coach.getByText("Upper A").first().waitFor();
+    await coach.waitForURL(/open=/);
+
+    // Build the workout with the pickers: a new exercise from the list, sets and reps from wheels, days 1 and 4.
+    const pw0 = await db.planWorkout.findFirst({ where: { plan: { clientId: profA.id } } });
+    assert.deepEqual(pw0.days, [1], "a new workout goes on the first free day");
+    const editor = coach.locator(`#w-${pw0.id}`);
+    await editor.getByLabel("Focus (shown under the name)").fill("Chest, back, shoulders");
+    await editor.locator('label:has(input[name=days][value="4"])').click();
+    await editor.getByRole("button", { name: "+ Add exercise" }).click();
+    const picker = coach.getByRole("dialog", { name: "Choose exercise" });
+    await picker.getByLabel("Search exercises").fill("rdl");
+    await picker.getByRole("button", { name: "Romanian Deadlift", exact: true }).click();
+    await picker.waitFor({ state: "hidden" });
+    await editor.getByLabel("Sets for exercise 5").selectOption("4");
+    await editor.getByLabel("Reps for exercise 5").selectOption("6-8");
+    // A rep scheme that isn't in the list can still be typed.
+    await editor.getByLabel("Reps for exercise 4").selectOption("__other");
+    await editor.getByLabel("Reps for exercise 4, typed").fill("12 each side");
+    await editor.getByRole("button", { name: "Save workout" }).click();
+    await editor.getByText("Workout saved").waitFor();
+    const pw1 = await db.planWorkout.findUnique({ where: { id: pw0.id }, include: { exercises: { orderBy: { order: "asc" } } } });
+    assert.deepEqual(pw1.days, [1, 4]);
+    assert.equal(pw1.focus, "Chest, back, shoulders");
+    assert.deepEqual(pw1.exercises.slice(3).map((e) => [e.name, e.sets, e.reps]), [["Lat Pulldown", 3, "12 each side"], ["Romanian Deadlift", 4, "6-8"]]);
+
+    // Copy the block into a second phase and name it.
+    const firstBlock = new URL(coach.url()).searchParams.get("block");
+    await coach.getByRole("button", { name: "Copy to a new block" }).click();
+    await coach.waitForURL((u) => !!u.searchParams.get("block") && u.searchParams.get("block") !== firstBlock);
+    assert.equal(await coach.getByLabel("Block name").inputValue(), "Accumulation (copy)", "the form shows the new block, not the last one");
+    await coach.getByLabel("Block name").fill("Strength");
+    await coach.getByRole("button", { name: "Save block" }).click();
+    await coach.getByText("Block saved").waitFor();
+    const blocks = await db.planBlock.findMany({ where: { plan: { clientId: profA.id } }, orderBy: { order: "asc" }, include: { workouts: { include: { exercises: true } } } });
+    assert.deepEqual(blocks.map((b) => [b.name, b.weeks, b.workouts.length]), [["Accumulation", 4, 1], ["Strength", 4, 1]]);
+    assert.equal(blocks[1].workouts[0].exercises.length, 5, "the copy has every exercise");
 
     await coach.goto(`/coach/clients/${profA.id}?view=nutrition`);
     await coach.getByLabel("Calorie target (kcal)").fill("2410");
@@ -290,6 +326,26 @@ try {
     assert.ok(await A.getByText("60kg × 8, 62.5kg × 6").isVisible(), "last time shown");
     await A.goto("/app/progress?tab=lifts");
     assert.ok(await A.getByText("60kg × 8").first().isVisible() || (await A.getByText("62.5kg × 6").first().isVisible()));
+  });
+
+  await step("Client A's Training page: pick a block, week and day; today's session is ticked off", async () => {
+    await A.goto("/app/training");
+    await A.getByText("Week 1 of 8").waitFor();
+    const days = A.getByRole("group", { name: "Days" });
+    assert.match(await days.getByRole("button", { pressed: true }).innerText(), /^day 4\s+upper a$/i, "opens on the next session (day 1 is logged)");
+    await days.getByRole("button", { name: /Day 1/ }).click();
+    const session = A.locator("section[aria-live]");
+    await session.getByRole("heading", { name: "Upper A" }).waitFor();
+    assert.ok(await session.getByText("Done ✓").isVisible(), "day 1 done this week");
+    assert.ok(await session.getByText("Chest, back, shoulders").isVisible(), "focus shown");
+    assert.ok(await session.getByText("4 × 6-8").isVisible(), "sets × reps from the pickers");
+    assert.ok(await session.getByRole("link", { name: "Log Upper A again" }).isVisible());
+    await days.getByRole("button", { name: /Day 2/ }).click();
+    await session.getByRole("heading", { name: "Rest" }).waitFor();
+    await A.getByRole("group", { name: "Blocks" }).getByRole("button", { name: /Strength/ }).click();
+    assert.ok(await A.getByRole("group", { name: "Weeks" }).getByRole("button", { name: "Week 5" }).isVisible(), "block 2 shows weeks 5-8");
+    await days.getByRole("button", { name: /Day 4/ }).click();
+    await session.getByText(/Week 5 starts/).waitFor();
   });
 
   await step("Client A logs daily totals and a private photo; tapping the chart reads a day, unlogged days stay blank", async () => {

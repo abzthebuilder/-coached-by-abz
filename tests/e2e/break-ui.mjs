@@ -46,7 +46,7 @@ const pages = [
     `/coach/leads/${(await leadBy(A.user.email)).id}`, "/coach/check-ins",
     ...VIEWS.map((v) => `/coach/clients/${A.id}?view=${v}`),
     ...["overview", "plan", "nutrition", "logs", "check-ins", "profile"].map((v) => `/coach/clients/${J.id}?view=${v}`),
-    ...["overview", "logs", "check-ins", "tasks"].map((v) => `/coach/clients/${Ch.id}?view=${v}`),
+    ...["overview", "plan", "logs", "check-ins", "tasks"].map((v) => `/coach/clients/${Ch.id}?view=${v}`),
     `/coach/clients/${D.id}?view=overview`, `/coach/clients/${S.id}?view=overview`, `/coach/clients/${N.id}?view=overview`,
     "/coach/templates", `/coach/templates/${bigT.id}`, `/coach/templates/${emptyT.id}`,
     "/coach/community", "/coach/community?tab=reports", "/coach/community?tab=members", "/coach/settings", "#menu",

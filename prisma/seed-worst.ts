@@ -187,8 +187,18 @@ async function main() {
       coachNotes: "Works three 12-hour shifts a week, nights every third week. Two kids. Previous ACL tear (left), lower back flares after shifts. Responds well to clear instructions and short voice notes. Wants to deadlift bodyweight by summer.\n\nAdjust step goal on night weeks. Check RDL form video next check-in.",
     });
     await db.nutritionTarget.create({ data: { clientId: cp.id, calories: 4850, proteinG: 320, carbsG: 600, fatG: 140, stepGoal: 25000, effectiveDay: add(today, -365) } });
-    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: big.name, workoutsPerWeek: 6, notes: "Add 2.5kg when you hit the top of the rep range on every set. If you miss a session, carry on with the next one rather than doubling up. Deload in week 5: same exercises, half the sets, same weights." } });
-    const pw = await db.planWorkout.create({ data: { planId: plan.id, order: 0, name: big.name, notes: "Push day", exercises: { create: LONG_EXERCISES.map((e, i) => ({ ...e, order: i })) } }, include: { exercises: true } });
+    // Nine blocks with long names, the last one a year long; one workout every day plus a long optional one.
+    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: big.name, startDay: add(today, -365), workoutsPerWeek: 6, notes: "Add 2.5kg when you hit the top of the rep range on every set. If you miss a session, carry on with the next one rather than doubling up. Deload in week 5: same exercises, half the sets, same weights." } });
+    const blocks = [];
+    for (const [i, weeks] of [4, 1, 4, 1, 4, 1, 4, 1, 52].entries()) {
+      blocks.push(await db.planBlock.create({ data: { planId: plan.id, order: i, weeks, name: weeks === 1 ? "Deload" : `Hypertrophy accumulation phase ${i + 1} with extra volume`.slice(0, 60) } }));
+    }
+    const last = blocks[blocks.length - 1];
+    const pw = await db.planWorkout.create({
+      data: { planId: plan.id, blockId: last.id, order: 0, days: [1, 2, 3, 4, 5, 6, 7], name: big.name, focus: "Chest, front and side delts, triceps, upper back, rear delts, forearms and core", notes: "Push day", exercises: { create: LONG_EXERCISES.map((e, i) => ({ ...e, order: i })) } },
+      include: { exercises: true },
+    });
+    await db.planWorkout.create({ data: { planId: plan.id, blockId: last.id, order: 1, days: [], name: "Optional conditioning finisher: sled pushes, bike sprints and carries", exercises: { create: [{ order: 0, name: "Sled Push", sets: 10, reps: "20 metres there and back" }] } } });
     let w = 150.5;
     for (let i = 365; i >= 0; i--) {
       const day = add(today, -i);
@@ -269,8 +279,9 @@ async function main() {
   {
     const { cp } = await makeClient(coach.id, C.christopher, { startDay: add(today, -8), goal: "STRENGTH", checkInFrequency: "MONTHLY", checkInMonthDay: 28 });
     await db.nutritionTarget.create({ data: { clientId: cp.id, calories: 1, proteinG: 1, carbsG: 1, fatG: 1, stepGoal: 1, effectiveDay: add(today, -8) } });
-    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: "Full body", workoutsPerWeek: 1 } });
-    const pw = await db.planWorkout.create({ data: { planId: plan.id, order: 0, name: "Full body", exercises: { create: [{ order: 0, name: "Deadlift", sets: 1, reps: "1" }] } } });
+    // A one-week plan that has already finished.
+    const plan = await db.trainingPlan.create({ data: { clientId: cp.id, name: "Full body", startDay: add(today, -8), workoutsPerWeek: 1, blocks: { create: { order: 0, weeks: 1 } } }, include: { blocks: true } });
+    const pw = await db.planWorkout.create({ data: { planId: plan.id, blockId: plan.blocks[0].id, order: 0, days: [3], name: "Full body", exercises: { create: [{ order: 0, name: "Deadlift", sets: 1, reps: "1" }] } } });
     await db.dailyLog.create({ data: { clientId: cp.id, day: add(today, -1), weightKg: 80, steps: 1, calories: 1 } });
     await db.workoutLog.create({ data: { clientId: cp.id, planWorkoutId: pw.id, name: "Full body", day: add(today, -1), sets: { create: [{ exerciseName: "Deadlift", exerciseKey: "deadlift", setNumber: 1, weightKg: 1, reps: 1 }] } } });
     await db.checkIn.create({ data: { clientId: cp.id, type: "MONTHLY", day: add(today, -1), sleepQuality: 1, energy: 1, trainingRating: 1, nutritionRating: 1 } });

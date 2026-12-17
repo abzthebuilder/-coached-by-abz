@@ -33,7 +33,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
     tasksForToday(profile.id, today),
     loadDayPoints(profile.id, today, 7),
   ]);
-  const next = await nextWorkout(profile.id, plan);
+  const next = await nextWorkout(profile.id, plan, today);
   const todayLog = points[points.length - 1];
   const doneToday = await db.workoutLog.findFirst({ where: { clientId: profile.id, day: today } });
   const stepAvg = mean(points.map((p) => p.steps));
@@ -61,7 +61,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       <HomeScreenTip />
 
       <QuickActions
-        workoutHref={next ? `/app/training/log/${next.id}` : "/app/training/log/custom"}
+        workoutHref={next ? `/app/training/log/${next.workout.id}` : "/app/training/log/custom"}
         foodHref={`/app/nutrition/add?day=${today}&meal=${hour < 11 ? "BREAKFAST" : hour < 15 ? "LUNCH" : hour < 21 ? "DINNER" : "SNACKS"}`}
         today={today}
         stepsToday={todayLog?.steps ?? null}
@@ -69,11 +69,15 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
 
       {/* Next workout */}
       <Card>
-        <CardTitle eyebrow={doneToday ? "Done today ✓" : "Next workout"} title={next ? next.name : "No plan yet"} />
+        <CardTitle
+          eyebrow={[doneToday ? "Done today ✓" : next?.weekDone ? "Week done ✓ · Next up" : "Next workout", next && `Week ${next.week}${next.day ? ` · Day ${next.day}` : ""}`].filter(Boolean).join(" · ")}
+          title={next ? next.workout.name : "No plan yet"}
+        />
         {next ? (
           <>
+            {next.workout.focus && <p className="-mt-2 mb-2 text-sm text-mute">{next.workout.focus}</p>}
             <ul className="space-y-1 text-sm text-mute">
-              {next.exercises.slice(0, 5).map((e) => (
+              {next.workout.exercises.slice(0, 5).map((e) => (
                 <li key={e.id} className="flex justify-between gap-3">
                   <span className="text-bone">{e.name}</span>
                   <span className="tabular shrink-0">
@@ -81,10 +85,10 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                   </span>
                 </li>
               ))}
-              {next.exercises.length > 5 && <li>+{next.exercises.length - 5} more</li>}
+              {next.workout.exercises.length > 5 && <li>+{next.workout.exercises.length - 5} more</li>}
             </ul>
-            <ButtonLink href={`/app/training/log/${next.id}`} className="mt-4 w-full">
-              Start {next.name}
+            <ButtonLink href={`/app/training/log/${next.workout.id}`} className="mt-4 w-full">
+              Start {next.workout.name}
             </ButtonLink>
           </>
         ) : (

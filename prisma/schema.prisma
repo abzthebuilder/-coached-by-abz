@@ -172,6 +172,7 @@ model WorkoutTemplate {
   coachId   String
   coach     User               @relation(fields: [coachId], references: [id], onDelete: Cascade)
   name      String
+  focus     String             @default("") // e.g. "Chest, delts, triceps"
   notes     String             @default("")
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
@@ -195,23 +196,44 @@ model TrainingPlan {
   client         ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
   name           String
   notes          String        @default("")
-  workoutsPerWeek Int          @default(3)
+  workoutsPerWeek Int          @default(3) // kept in step with the current block's schedule
+  startDay       String // YYYY-MM-DD, the first day of week 1
   active         Boolean       @default(true)
   createdAt      DateTime      @default(now())
+  blocks         PlanBlock[]
   workouts       PlanWorkout[]
 
   @@index([clientId, active])
+}
+
+/// A run of weeks in a plan (e.g. "Accumulation", 4 weeks). Blocks follow each other in order.
+model PlanBlock {
+  id       String        @id @default(cuid())
+  planId   String
+  plan     TrainingPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  order    Int
+  name     String        @default("")
+  weeks    Int           @default(4)
+  workouts PlanWorkout[]
+
+  @@index([planId])
 }
 
 model PlanWorkout {
   id        String         @id @default(cuid())
   planId    String
   plan      TrainingPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  blockId   String
+  block     PlanBlock      @relation(fields: [blockId], references: [id], onDelete: Cascade)
   order     Int
+  days      Int[]          @default([]) // days of the week (1-7) it is done on; empty = optional, any day
   name      String
+  focus     String         @default("")
   notes     String         @default("")
   exercises PlanExercise[]
   logs      WorkoutLog[]
+
+  @@index([blockId])
 }
 
 model PlanExercise {

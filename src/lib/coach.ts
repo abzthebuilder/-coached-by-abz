@@ -52,3 +52,19 @@ export async function roster(coachId: string): Promise<RosterRow[]> {
     !r.active ? 9 : r.lastCheckIn && !r.lastCheckIn.replied ? 0 : r.status.state === "overdue" ? 1 : r.status.state === "due_today" ? 2 : 3;
   return rows.sort((a, b) => rank(a) - rank(b) || a.status.daysUntil - b.status.daysUntil || a.name.localeCompare(b.name));
 }
+
+/** Exercise names this coach has typed that aren't in the built-in list, for the picker's "Yours" group. */
+export async function coachExerciseNames(coachId: string): Promise<string[]> {
+  const { EXERCISE_GROUPS } = await import("@/content/exercises");
+  const builtIn = new Set(EXERCISE_GROUPS.flatMap((g) => g.names.map((n) => n.toLowerCase())));
+  const [t, p] = await Promise.all([
+    db.templateExercise.findMany({ where: { template: { coachId } }, distinct: ["name"], select: { name: true }, take: 400 }),
+    db.planExercise.findMany({ where: { planWorkout: { plan: { client: { coachId } } } }, distinct: ["name"], select: { name: true }, take: 400 }),
+  ]);
+  const seen = new Map<string, string>();
+  for (const { name } of [...t, ...p]) {
+    const k = name.trim().toLowerCase();
+    if (k && !builtIn.has(k) && !seen.has(k)) seen.set(k, name.trim());
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}

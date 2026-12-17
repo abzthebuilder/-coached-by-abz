@@ -3,12 +3,19 @@ import { requireCoachedClient } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { addDays, dueLabel, fmtDay, relativeDay, startOfWeek, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { MEALS } from "@/lib/food-math";
-import { activePlan, currentTarget, loadDayPoints } from "@/lib/progress";
+import { activePlan, currentTarget, loadDayPoints, plannedPerWeek } from "@/lib/progress";
 import { adherence, type Adherence } from "@/lib/metrics";
 import { statusForProfile } from "@/lib/checkins";
+import { coachExerciseNames } from "@/lib/coach";
+import { blockLabel, blockSpan, DAYS, daysLabel, programmeNow, workoutsOnDay } from "@/lib/programme";
 import {
+  addBlockAction,
   addTaskAction,
   addWorkoutToPlanAction,
+  copyBlockAction,
+  moveBlockAction,
+  removeBlockAction,
+  saveBlockAction,
   archiveTaskAction,
   coachReplyAction,
   createPlanAction,
@@ -40,7 +47,7 @@ export default async function ClientDetail({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ view?: string; tab?: string; checkin?: string }>;
+  searchParams: Promise<{ view?: string; tab?: string; checkin?: string; block?: string; open?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -70,7 +77,7 @@ export default async function ClientDetail({
       <TabNav label="Client sections" items={VIEWS.map((v) => ({ href: `${base}?view=${v}`, label: VIEW_LABEL[v], current: view === v }))} />
 
       {view === "overview" && <Overview profileId={profile.id} goal={profile.goal} today={today} base={base} tab={sp.tab} checkinId={sp.checkin} />}
-      {view === "plan" && <PlanView clientId={profile.id} coachId={profile.coachId} />}
+      {view === "plan" && <PlanView clientId={profile.id} coachId={profile.coachId} today={today} blockId={sp.block} openId={sp.open} />}
       {view === "nutrition" && <NutritionView clientId={profile.id} notes={profile.nutritionNotes} today={today} />}
       {view === "tasks" && <TasksView clientId={profile.id} today={today} />}
       {view === "logs" && <LogsView clientId={profile.id} today={today} />}
@@ -129,7 +136,7 @@ async function Overview({
   checkinId?: string;
 }) {
   const [points, plan, target] = await Promise.all([loadDayPoints(profileId, today, 30), activePlan(profileId), currentTarget(profileId, today)]);
-  const wpw = plan?.workoutsPerWeek ?? 0;
+  const wpw = plannedPerWeek(plan, today);
   const include = { replies: { orderBy: { createdAt: "asc" as const }, include: { author: { select: { name: true, role: true } } } } };
   const checkIn =
     (checkinId && (await db.checkIn.findFirst({ where: { id: checkinId, clientId: profileId }, include }))) ||
@@ -193,37 +200,192 @@ async function Overview({
   );
 }
 
-async function PlanView({ clientId, coachId }: { clientId: string; coachId: string }) {
-  const [plan, templates] = await Promise.all([
+const WEEK_CHOICES = Array.from({ length: 16 }, (_, i) => i + 1);
+
+function WeeksSelect({ value, id }: { value: number; id?: string }) {
+  return (
+    <select id={id} name="weeks" className="field tabular" defaultValue={value}>
+      {[...new Set([...WEEK_CHOICES, value])].sort((a, b) => a - b).map((n) => (
+        <option key={n} value={n}>
+          {plural(n, "week")}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+async function PlanView({ clientId, coachId, today, blockId, openId }: { clientId: string; coachId: string; today: string; blockId?: string; openId?: string }) {
+  const [plan, templates, yours] = await Promise.all([
     activePlan(clientId),
     db.workoutTemplate.findMany({ where: { coachId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    coachExerciseNames(coachId),
   ]);
+  const now = plan ? programmeNow(plan, today) : null;
+  const picked = plan ? plan.blocks.findIndex((b) => b.id === blockId) : -1;
+  const bi = picked >= 0 ? picked : (now?.blockIndex ?? 0);
+  const block = plan?.blocks[bi];
+  const span = plan && block ? blockSpan(plan.blocks, bi) : null;
+  const planBase = `/coach/clients/${clientId}?view=plan`;
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="space-y-4">
-        {plan ? (
+      <div className="min-w-0 space-y-4">
+        {plan && now ? (
           <>
-            <Card>
-              <CardTitle eyebrow="Active plan" title={plan.name} />
+            <Card key={plan.id}>
+              <CardTitle
+                eyebrow={`Active plan · ${plural(now.total, "week")}`}
+                title={plan.name}
+              />
+              <p className="-mt-1 mb-3 text-sm text-mute">
+                {!now.started
+                  ? `Starts ${fmtDay(plan.startDay, { weekday: true })}.`
+                  : now.finished
+                    ? `Finished ${fmtDay(addDays(plan.startDay, now.total * 7 - 1), { weekday: true })}. They keep repeating the last block until you set a new plan.`
+                    : `Week ${now.week} of ${now.total} now, in ${blockLabel(now.blockIndex, plan.blocks[now.blockIndex].name)}.`}
+              </p>
               <ActionForm action={updatePlanAction} className="space-y-3">
                 <input type="hidden" name="planId" value={plan.id} />
-                <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3 max-sm:grid-cols-1">
+                <div className="grid grid-cols-[minmax(0,1fr)_11rem] gap-3 max-sm:grid-cols-1">
                   <Field label="Plan name"><GrowingText className="field" name="name" defaultValue={plan.name} /></Field>
-                  <Field label="Workouts / week"><input className="field tabular" name="workoutsPerWeek" inputMode="numeric" defaultValue={plan.workoutsPerWeek} /></Field>
+                  <Field label="Week 1 starts"><input type="date" className="field" name="startDay" defaultValue={plan.startDay} required /></Field>
                 </div>
                 <Field label="Plan notes (shown to client)"><textarea className="field min-h-20" name="notes" defaultValue={plan.notes} /></Field>
                 <SubmitButton variant="ghost" className="w-full">Save plan details</SubmitButton>
               </ActionForm>
             </Card>
-            {plan.workouts.map((w) => (
-              <Card key={w.id}>
-                <details>
+
+            <Card>
+              <CardTitle eyebrow="Phases of the plan, in order" title="Blocks" />
+              <nav aria-label="Blocks" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+                {plan.blocks.map((b, i) => {
+                  const sp = blockSpan(plan.blocks, i);
+                  return (
+                    <Link
+                      key={b.id}
+                      href={`${planBase}&block=${b.id}`}
+                      scroll={false}
+                      aria-current={i === bi ? "page" : undefined}
+                      className={cx(
+                        "press flex min-h-16 w-44 shrink-0 flex-col justify-center rounded-xl border px-3 py-2",
+                        i === bi ? "border-gold bg-gold text-ink" : "border-line bg-ink text-bone hover:border-gold/60",
+                      )}
+                    >
+                      <span className={cx("text-[11px] font-semibold uppercase tracking-[0.16em]", i === bi ? "text-ink/70" : "text-gold")}>
+                        Block {i + 1}{i === now.blockIndex && !now.finished ? " · Now" : ""}
+                      </span>
+                      <span className="font-display text-lg uppercase leading-tight [overflow-wrap:anywhere]">{b.name || "Untitled"}</span>
+                      <span className={cx("text-xs", i === bi ? "text-ink/70" : "text-mute")}>
+                        {sp.first === sp.last ? `Week ${sp.first}` : `Weeks ${sp.first}-${sp.last}`}
+                      </span>
+                    </Link>
+                  );
+                })}
+                <form action={addBlockAction} className="shrink-0">
+                  <input type="hidden" name="planId" value={plan.id} />
+                  <SubmitButton variant="ghost" className="min-h-16 w-32 border-dashed">+ Add block</SubmitButton>
+                </form>
+              </nav>
+            </Card>
+
+            {block && span && (
+              // Keyed so switching blocks starts the form fresh instead of keeping the last block's text.
+              <Card key={block.id}>
+                <CardTitle
+                  eyebrow={`${blockLabel(bi, "")} · ${span.first === span.last ? `week ${span.first}` : `weeks ${span.first}-${span.last}`}`}
+                  title={block.name || "Untitled block"}
+                />
+                <ActionForm action={saveBlockAction} className="space-y-3">
+                  <input type="hidden" name="blockId" value={block.id} />
+                  <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-[minmax(0,1fr)_9rem]">
+                    <Field label="Block name">
+                      <GrowingText className="field" name="name" defaultValue={block.name} placeholder="e.g. Accumulation" maxLength={60} />
+                    </Field>
+                    <Field label="Block length"><WeeksSelect value={block.weeks} /></Field>
+                  </div>
+                  <SubmitButton variant="ghost" className="w-full">Save block</SubmitButton>
+                </ActionForm>
+
+                <h3 className="label mt-5">Their week in this block</h3>
+                <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                  {DAYS.map((d) => {
+                    const ws = workoutsOnDay(block, d);
+                    return (
+                      <li key={d} className="flex min-h-10 items-baseline gap-3 border-b border-line/60 py-2 text-sm">
+                        <span className="w-12 shrink-0 font-semibold text-gold">Day {d}</span>
+                        <span className={cx("min-w-0 [overflow-wrap:anywhere]", ws.length ? "text-bone" : "text-faint")}>
+                          {ws.length ? ws.map((w) => w.name).join(" + ") : "Rest"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                  {block.workouts.some((w) => w.days.length === 0) && (
+                    <li className="flex min-h-10 items-baseline gap-3 border-b border-line/60 py-2 text-sm">
+                      <span className="w-12 shrink-0 font-semibold text-gold">Any</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">
+                        {block.workouts.filter((w) => w.days.length === 0).map((w) => w.name).join(" + ")} <span className="text-faint">(optional)</span>
+                      </span>
+                    </li>
+                  )}
+                </ul>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <form action={copyBlockAction}>
+                    <input type="hidden" name="blockId" value={block.id} />
+                    <SubmitButton variant="outline" className="min-h-11 px-4 text-sm">Copy to a new block</SubmitButton>
+                  </form>
+                  {plan.blocks.length > 1 && (
+                    <>
+                      <form action={moveBlockAction}>
+                        <input type="hidden" name="blockId" value={block.id} />
+                        <input type="hidden" name="dir" value="up" />
+                        <button disabled={bi === 0} className="min-h-11 rounded-xl px-3 text-sm text-mute disabled:opacity-40">← Earlier</button>
+                      </form>
+                      <form action={moveBlockAction}>
+                        <input type="hidden" name="blockId" value={block.id} />
+                        <input type="hidden" name="dir" value="down" />
+                        <button disabled={bi === plan.blocks.length - 1} className="min-h-11 rounded-xl px-3 text-sm text-mute disabled:opacity-40">Later →</button>
+                      </form>
+                    </>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-faint">Copy makes the next phase from this one: same workouts and days, ready to change the sets and reps.</p>
+                {plan.blocks.length > 1 && (
+                  <details className="mt-3">
+                    <summary className="min-h-11 cursor-pointer py-2 text-right text-sm text-warn">Remove this block…</summary>
+                    <form action={removeBlockAction} className="rounded-xl border border-warn/40 p-3 text-sm">
+                      <input type="hidden" name="blockId" value={block.id} />
+                      <p className="text-mute">
+                        Removes {block.name ? `“${block.name}”` : "this block"} and its {plural(block.workouts.length, "workout")}. Workouts they&apos;ve already logged stay in their history.
+                      </p>
+                      <SubmitButton variant="danger" className="mt-3 w-full">Yes, remove the block</SubmitButton>
+                    </form>
+                  </details>
+                )}
+              </Card>
+            )}
+
+            {block?.workouts.map((w) => (
+              <Card key={w.id} id={`w-${w.id}`} className="scroll-mt-4">
+                <details open={openId === w.id}>
                   <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="min-w-0 flex-1 basis-48 font-display text-xl uppercase [overflow-wrap:anywhere]">{w.name}</span>
+                    <span className="min-w-0 flex-1 basis-48">
+                      <span className="eyebrow block">{daysLabel(w.days)}</span>
+                      <span className="font-display text-xl uppercase [overflow-wrap:anywhere]">{w.name}</span>
+                      {w.focus && <span className="block text-sm text-mute">{w.focus}</span>}
+                    </span>
                     <span className="shrink-0 text-sm text-mute">{plural(w.exercises.length, "exercise")} · Edit</span>
                   </summary>
                   <div className="mt-3">
-                    <ExerciseEditor action={savePlanWorkoutAction} id={w.id} name={w.name} notes={w.notes} exercises={w.exercises.map(({ name, sets, reps, notes }) => ({ name, sets, reps, notes }))} />
+                    <ExerciseEditor
+                      action={savePlanWorkoutAction}
+                      id={w.id}
+                      name={w.name}
+                      focus={w.focus}
+                      notes={w.notes}
+                      days={w.days}
+                      yours={yours}
+                      exercises={w.exercises.map(({ name, sets, reps, notes }) => ({ name, sets, reps, notes }))}
+                    />
                     <form action={removePlanWorkoutAction} className="mt-2 text-right">
                       <input type="hidden" name="id" value={w.id} />
                       <button className="min-h-10 text-sm text-warn">Remove from plan</button>
@@ -232,18 +394,27 @@ async function PlanView({ clientId, coachId }: { clientId: string; coachId: stri
                 </details>
               </Card>
             ))}
-            <Card>
-              <CardTitle title="Add a workout" />
-              <form action={addWorkoutToPlanAction} className="flex gap-2">
-                <input type="hidden" name="planId" value={plan.id} />
-                <select name="templateId" className="field" aria-label="Template">
-                  <option value="">Blank workout</option>
-                  {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-                <SubmitButton className="shrink-0">Add</SubmitButton>
-              </form>
-              {templates.length === 0 && <p className="mt-2 text-xs text-faint">Tip: build reusable workouts in <Link href="/coach/templates" className="text-gold">Templates</Link>.</p>}
-            </Card>
+            {block && (
+              <Card>
+                <CardTitle title={`Add a workout to ${block.name || `block ${bi + 1}`}`} />
+                <form action={addWorkoutToPlanAction} className="flex gap-2">
+                  <input type="hidden" name="blockId" value={block.id} />
+                  <select name="templateId" className="field" aria-label="Template">
+                    <option value="">Blank workout</option>
+                    {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                  <SubmitButton className="shrink-0">Add</SubmitButton>
+                </form>
+                <p className="mt-2 text-xs text-faint">
+                  It goes on the first free day. Open it to change the days, exercises, sets and reps.
+                  {templates.length === 0 && (
+                    <>
+                      {" "}Build reusable workouts in <Link href="/coach/templates" className="text-gold">Templates</Link>.
+                    </>
+                  )}
+                </p>
+              </Card>
+            )}
           </>
         ) : (
           <Empty>No training plan assigned yet. Create one to get started.</Empty>
@@ -254,11 +425,15 @@ async function PlanView({ clientId, coachId }: { clientId: string; coachId: stri
         <ActionForm action={createPlanAction} className="space-y-3">
           <input type="hidden" name="clientId" value={clientId} />
           <Field label="Plan name"><input className="field" name="name" placeholder="e.g. 12-week strength block" required /></Field>
-          <Field label="Workouts per week"><input className="field tabular" name="workoutsPerWeek" inputMode="numeric" defaultValue={3} /></Field>
+          <Field label="Week 1 starts"><input type="date" className="field" name="startDay" defaultValue={today} required /></Field>
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-[minmax(0,1fr)_9rem] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_9rem]">
+            <Field label="First block"><GrowingText className="field" name="blockName" placeholder="e.g. Accumulation" maxLength={60} /></Field>
+            <Field label="First block length"><WeeksSelect value={4} /></Field>
+          </div>
           <Field label="Notes"><textarea className="field min-h-16" name="notes" /></Field>
           <SubmitButton className="w-full">Create plan</SubmitButton>
         </ActionForm>
-        <p className="mt-2 text-xs text-faint">Old plans and their logs are kept. Lift history carries over.</p>
+        <p className="mt-2 text-xs text-faint">Add more blocks after (e.g. Strength, then Peak). Old plans and their logs are kept. Lift history carries over.</p>
       </Card>
     </div>
   );

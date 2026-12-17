@@ -1,15 +1,18 @@
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { fmtDay } from "@/lib/dates";
-import { activePlan } from "@/lib/progress";
+import { fmtDay, todayIn } from "@/lib/dates";
+import { activePlan, planLogs, plannedPerWeek } from "@/lib/progress";
+import { totalWeeks } from "@/lib/programme";
+import { ProgrammeView } from "@/components/programme-view";
 import { deleteWorkoutLogAction } from "@/app/actions/client";
 import { ButtonLink, Card, CardTitle, Empty, PageHeader, plural } from "@/components/ui";
 
 export const metadata = { title: "Training" };
 
 export default async function Training({ searchParams }: { searchParams: Promise<{ logged?: string }> }) {
-  const { profile } = await requireClient();
+  const { user, profile } = await requireClient();
   const sp = await searchParams;
+  const today = todayIn(user.timezone);
   const [plan, logs] = await Promise.all([
     activePlan(profile.id),
     db.workoutLog.findMany({
@@ -19,43 +22,43 @@ export default async function Training({ searchParams }: { searchParams: Promise
       include: { sets: { orderBy: [{ exerciseKey: "asc" }, { setNumber: "asc" }] } },
     }),
   ]);
+  const done = plan ? await planLogs(profile.id, plan) : [];
+  const perWeek = plannedPerWeek(plan, today);
+  const weeks = plan ? totalWeeks(plan.blocks) : 0;
   return (
     <div className="space-y-4">
-      <PageHeader eyebrow="Your plan" title={plan?.name ?? "Training"}>
-        {plan ? `${plural(plan.workoutsPerWeek, "workout")} a week` : "Your coach will assign your plan soon."}
+      <PageHeader eyebrow="Your programme" title={plan?.name ?? "Training"}>
+        {plan
+          ? [plural(weeks, "week"), perWeek > 0 && `${plural(perWeek, "session")} a week`].filter(Boolean).join(" · ")
+          : "Your coach will assign your plan soon."}
       </PageHeader>
       {sp.logged && <div className="rounded-xl bg-gold/10 p-3 text-sm text-gold" role="status">Workout saved. Nice work.</div>}
+      {plan && plan.blocks.length > 0 && (
+        <ProgrammeView
+          startDay={plan.startDay}
+          today={today}
+          logs={done}
+          blocks={plan.blocks.map((b) => ({
+            id: b.id,
+            name: b.name,
+            weeks: b.weeks,
+            workouts: b.workouts.map((w) => ({
+              id: w.id,
+              name: w.name,
+              focus: w.focus,
+              notes: w.notes,
+              days: w.days,
+              exercises: w.exercises.map(({ id, name, sets, reps, notes }) => ({ id, name, sets, reps, notes })),
+            })),
+          }))}
+        />
+      )}
       {plan?.notes && (
         <Card>
           <div className="eyebrow mb-1">Coach notes</div>
           <p className="whitespace-pre-line text-sm text-mute">{plan.notes}</p>
         </Card>
       )}
-      {plan?.workouts.map((w) => (
-        <Card key={w.id}>
-          <CardTitle title={w.name} />
-          {w.notes && <p className="mb-3 whitespace-pre-line text-sm text-mute">{w.notes}</p>}
-          <ol className="divide-y divide-line/60">
-            {w.exercises.map((e, i) => (
-              <li key={e.id} className="py-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold">
-                    <span className="mr-2 text-faint">{i + 1}</span>
-                    {e.name}
-                  </span>
-                  <span className="tabular shrink-0 font-display text-lg text-gold">
-                    {e.sets} × {e.reps}
-                  </span>
-                </div>
-                {e.notes && <p className="mt-1 text-sm text-mute">{e.notes}</p>}
-              </li>
-            ))}
-          </ol>
-          <ButtonLink href={`/app/training/log/${w.id}`} className="mt-3 w-full">
-            Log {w.name}
-          </ButtonLink>
-        </Card>
-      ))}
       <ButtonLink href="/app/training/log/custom" variant="ghost" className="w-full">
         Log an extra session
       </ButtonLink>
