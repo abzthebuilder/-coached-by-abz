@@ -2,7 +2,7 @@
 // Retention periods and the 18+ rule are business choices: change them here if you decide differently.
 
 export const PRIVACY_CONTACT = "ablofe1@gmail.com";
-export const PRIVACY_UPDATED = "27 November 2026";
+export const PRIVACY_UPDATED = "20 December 2026";
 
 export type PrivacySection = { heading: string; paragraphs?: string[]; bullets?: string[] };
 
@@ -21,14 +21,14 @@ export const privacySections: PrivacySection[] = [
       "When you become a client: your name, email address and timezone, plus a password. Your password is stored scrambled (hashed), so I can never see it.",
       "What you log in the app: body weight, body measurements, your food diary, calories and macros, steps, workouts (exercises, weights and reps), check-in answers (sleep, energy, how training and nutrition went, wins, struggles and questions) and progress photos.",
       "If you join the community chat (optional): the name you choose, your messages and photos, reactions and any messages you report.",
-      "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you.",
+      "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also record your sex, age, height and, if you know it, your body-fat percentage.",
       "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
     ],
   },
   {
     heading: "Your health information",
     paragraphs: [
-      "Anything you tell me about injuries or your health when you apply, body weight, measurements, progress photos and parts of your check-ins count as health information, which UK data protection law treats as extra sensitive.",
+      "Anything you tell me about injuries or your health when you apply, body weight, body-fat percentage, measurements, progress photos and parts of your check-ins count as health information, which UK data protection law treats as extra sensitive.",
       "I only use it with your explicit consent, which you give when you apply and when you create your account. You can withdraw that consent at any time by emailing me. I'll then stop using it and delete it, although I won't be able to keep coaching you without it.",
     ],
   },

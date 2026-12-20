@@ -68,6 +68,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
       healthConsentAt: p.healthConsentAt,
       termsAcceptedAt: p.termsAcceptedAt,
       nutritionPlan: p.nutritionNotes,
+      bodyStats: { sex: p.sex, birthYear: p.birthYear, heightCm: p.heightCm, bodyFatPct: p.bodyFatPct, activityLevel: p.activityLevel },
       coachNotes: p.coachNotes,
     },
     nutritionTargets: p.targets.map(({ calories, proteinG, carbsG, fatG, stepGoal, effectiveDay }) => ({ effectiveDay, calories, proteinG, carbsG, fatG, stepGoal })),

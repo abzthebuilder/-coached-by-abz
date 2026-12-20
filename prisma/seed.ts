@@ -71,7 +71,17 @@ async function main() {
         role: "CLIENT",
         timezone: TZ,
         passwordHash: await bcrypt.hash(creds.password, 10),
-        clientProfile: { create: { coachId: coach.id, startDay: start, goal: who.goal, checkInWeekday: 0, nutritionNotes: "3-4 meals a day, protein in every meal. 2-3L water. Plan weekends ahead." } },
+        clientProfile: {
+          create: {
+            coachId: coach.id,
+            startDay: start,
+            goal: who.goal,
+            checkInWeekday: 0,
+            nutritionNotes: "3-4 meals a day, protein in every meal. 2-3L water. Plan weekends ahead.",
+            // Alex's details are filled in for the maintenance calculator; Sam's are left for the coach.
+            ...(key === "alex" ? { sex: "MALE" as const, birthYear: Number(today.slice(0, 4)) - 34, heightCm: 183 } : {}),
+          },
+        },
       },
       include: { clientProfile: true },
     });

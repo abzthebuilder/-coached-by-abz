@@ -28,6 +28,20 @@ enum TokenKind {
   RESET
 }
 
+enum Sex {
+  MALE
+  FEMALE
+}
+
+/// Everyday activity for the maintenance-calorie estimate (multiplier on BMR).
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  VERY_ACTIVE
+  EXTRA_ACTIVE
+}
+
 enum TaskFrequency {
   ONCE
   DAILY
@@ -133,6 +147,12 @@ model ClientProfile {
   healthConsentAt   DateTime? // when the client agreed to health data + photo processing (UK GDPR explicit consent)
   termsAcceptedAt   DateTime? // when the client accepted the terms and health disclaimer
   lastReminderDueDay String? // check-in due date we last emailed a reminder for (prevents duplicates)
+  // Body stats for the maintenance calculator (coach-entered, all optional).
+  sex               Sex?
+  birthYear         Int?
+  heightCm          Float?
+  bodyFatPct        Float?
+  activityLevel     ActivityLevel?
   active            Boolean          @default(true)
   createdAt         DateTime         @default(now())
 

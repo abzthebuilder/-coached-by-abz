@@ -285,6 +285,32 @@ try {
     const t = await db.nutritionTarget.findFirst({ where: { clientId: profA.id } });
     assert.deepEqual([t.calories, t.proteinG, t.carbsG, t.fatG, t.stepGoal], [2410, 185, 260, 70, 9000]);
 
+    // Maintenance & goal: formula → fat-loss target → fills the macro calculator (not saved, so targets stay 2410).
+    await coach.getByRole("group", { name: "Sex", exact: true }).getByRole("button", { name: "Male", exact: true }).click();
+    await coach.getByLabel("Age", { exact: true }).fill("30");
+    await coach.getByLabel("Height in cm").fill("180");
+    await coach.getByLabel("Weight (kg)").fill("80");
+    await coach.getByRole("radio", { name: /Moderately active/ }).click();
+    await coach.getByRole("button", { name: /From the formula/ }).getByText("2,760").waitFor();
+    await coach.getByRole("group", { name: "Goal", exact: true }).getByRole("button", { name: "Fat loss" }).click();
+    await coach.getByRole("group", { name: "Pace", exact: true }).getByRole("button", { name: /^Steady/ }).click();
+    await coach.getByText("−410 kcal a day", { exact: false }).waitFor();
+    await coach.getByRole("button", { name: "Use these numbers" }).click();
+    await coach.getByText("Their details are saved.").waitFor();
+    await coach.getByText("Filled in from Maintenance & goal", { exact: false }).waitFor();
+    assert.deepEqual(
+      [await coach.getByLabel("Calorie target (kcal)").inputValue(), await coach.getByLabel("Protein (g)").inputValue(), await coach.getByLabel("Fat (g)").inputValue()],
+      ["2350", "160", "64"],
+      "2,760 − 15% = 2,350 kcal; 2.0 g/kg protein and 0.8 g/kg fat on 80 kg",
+    );
+    const body = await db.clientProfile.findUnique({ where: { id: profA.id } });
+    assert.deepEqual([body.sex, body.heightCm, body.activityLevel, body.bodyFatPct], ["MALE", 180, "MODERATE", null]);
+    assert.ok(Math.abs(new Date().getFullYear() - 30 - body.birthYear) <= 1, "age stored as a birth year");
+    await coach.reload();
+    assert.equal(await coach.getByLabel("Age", { exact: true }).inputValue(), "30", "their details are remembered");
+    assert.equal(await coach.getByRole("radio", { name: /Moderately active/ }).getAttribute("aria-checked"), "true");
+    assert.equal((await db.nutritionTarget.findFirst({ where: { clientId: profA.id }, orderBy: { createdAt: "desc" } })).calories, 2410, "nothing saved until Review");
+
     await coach.goto(`/coach/clients/${profA.id}?view=tasks`);
     await coach.getByLabel("Task").fill("Walk after dinner");
     await coach.getByRole("button", { name: "Assign task" }).click();

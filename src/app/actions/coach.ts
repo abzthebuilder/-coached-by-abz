@@ -10,7 +10,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { randomToken, requireCoach, requireCoachedClient, sha256 } from "@/lib/auth";
 import { isDay, todayIn } from "@/lib/dates";
-import { fail, InputError, reqNum, text } from "@/lib/parse";
+import { fail, InputError, num, reqNum, text } from "@/lib/parse";
+import { ACTIVITY, type ActivityKey, type Sex } from "@/lib/energy";
 import { cleanDays, DAYS, MAX_BLOCK_WEEKS } from "@/lib/programme";
 import { calculateMacros } from "@/lib/macros";
 import { isSafeHttpUrl } from "@/lib/settings";
@@ -413,6 +414,35 @@ export async function saveTargetsAction(_: FormState, fd: FormData): Promise<For
   }
   revalidatePath(`/coach/clients/${profile.id}`, "layout");
   return { ok: true, message: "Targets saved to the client's profile." };
+}
+
+/** Saves the body stats behind the maintenance calculator. Blank fields are cleared. */
+export async function saveBodyStatsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { profile } = await requireCoachedClient(text(fd, "clientId", 64));
+  try {
+    const sex = text(fd, "sex", 10);
+    const activity = text(fd, "activityLevel", 20);
+    const age = num(fd, "age", "Age", { min: 13, max: 100, int: true });
+    const heightCm = num(fd, "heightCm", "Height", { min: 120, max: 230 });
+    const bodyFatPct = num(fd, "bodyFatPct", "Body fat", { min: 3, max: 60 });
+    if (sex && sex !== "MALE" && sex !== "FEMALE") throw new InputError("Choose male or female for the formula.");
+    if (activity && !ACTIVITY.some((a) => a.key === activity)) throw new InputError("Choose an activity level.");
+    const year = Number(todayIn(profile.user.timezone).slice(0, 4));
+    await db.clientProfile.update({
+      where: { id: profile.id },
+      data: {
+        sex: sex ? (sex as Sex) : null,
+        birthYear: age === null ? null : year - age,
+        heightCm,
+        bodyFatPct,
+        activityLevel: activity ? (activity as ActivityKey) : null,
+      },
+    });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath(`/coach/clients/${profile.id}`, "layout");
+  return { ok: true, message: "Their details are saved." };
 }
 
 export async function saveNutritionNotesAction(_: FormState, fd: FormData): Promise<FormState> {

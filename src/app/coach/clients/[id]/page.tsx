@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoachedClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { addDays, dueLabel, fmtDay, relativeDay, startOfWeek, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
+import { addDays, dueLabel, fmtDay, relativeDay, relativeDayInline, startOfWeek, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { MEALS } from "@/lib/food-math";
 import { activePlan, currentTarget, loadDayPoints, plannedPerWeek } from "@/lib/progress";
 import { adherence, type Adherence } from "@/lib/metrics";
@@ -29,7 +29,8 @@ import {
 } from "@/app/actions/coach";
 import { ProgressDashboard, asTab } from "@/components/progress/dashboard";
 import { CheckInSummary, ReplyThread } from "@/components/checkin-view";
-import { MacroCalculator } from "@/components/macro-calculator";
+import { NutritionPlanner } from "@/components/nutrition-planner";
+import { maintenanceFromLogs } from "@/lib/energy";
 import { LeadAnswers } from "@/components/lead-answers";
 import { ExerciseEditor } from "@/components/exercise-editor";
 import { GrowingText } from "@/components/growing-text";
@@ -78,7 +79,7 @@ export default async function ClientDetail({
 
       {view === "overview" && <Overview profileId={profile.id} goal={profile.goal} today={today} base={base} tab={sp.tab} checkinId={sp.checkin} />}
       {view === "plan" && <PlanView clientId={profile.id} coachId={profile.coachId} today={today} blockId={sp.block} openId={sp.open} />}
-      {view === "nutrition" && <NutritionView clientId={profile.id} notes={profile.nutritionNotes} today={today} />}
+      {view === "nutrition" && <NutritionView profile={profile} today={today} />}
       {view === "tasks" && <TasksView clientId={profile.id} today={today} />}
       {view === "logs" && <LogsView clientId={profile.id} today={today} />}
       {view === "check-ins" && <CheckInsView clientId={profile.id} base={base} />}
@@ -439,17 +440,64 @@ async function PlanView({ clientId, coachId, today, blockId, openId }: { clientI
   );
 }
 
-async function NutritionView({ clientId, notes, today }: { clientId: string; notes: string; today: string }) {
-  const [target, history] = await Promise.all([
+type BodyProfile = {
+  id: string;
+  nutritionNotes: string;
+  goal: string;
+  sex: "MALE" | "FEMALE" | null;
+  birthYear: number | null;
+  heightCm: number | null;
+  bodyFatPct: number | null;
+  activityLevel: "SEDENTARY" | "LIGHT" | "MODERATE" | "VERY_ACTIVE" | "EXTRA_ACTIVE" | null;
+};
+
+async function NutritionView({ profile, today }: { profile: BodyProfile; today: string }) {
+  const clientId = profile.id;
+  const notes = profile.nutritionNotes;
+  const [target, history, points, plan] = await Promise.all([
     currentTarget(clientId, today),
     db.nutritionTarget.findMany({ where: { clientId }, orderBy: [{ effectiveDay: "desc" }, { createdAt: "desc" }], take: 20 }),
+    loadDayPoints(clientId, today, 35),
+    activePlan(clientId),
   ]);
+
+  // Weight: a 7-day average when they weigh in often, else their latest weigh-in.
+  const weeks = points.filter((p) => p.day >= addDays(today, -6) && p.weightKg !== null).map((p) => p.weightKg!);
+  const lastLog =
+    [...points].reverse().find((p) => p.weightKg !== null) ??
+    (await db.dailyLog.findFirst({ where: { clientId, weightKg: { not: null } }, orderBy: { day: "desc" }, select: { day: true, weightKg: true } }));
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const weight =
+    weeks.length >= 3
+      ? { kg: round1(weeks.reduce((a, b) => a + b, 0) / weeks.length), note: `Average of their last ${weeks.length} weigh-ins this week.` }
+      : lastLog?.weightKg
+        ? {
+            kg: round1(lastLog.weightKg),
+            note: `Their latest weigh-in, ${relativeDayInline(lastLog.day, today)}${lastLog.day < addDays(today, -14) ? ". Check it's still right." : "."}`,
+          }
+        : null;
+
+  // Steps: the last 14 full days (today isn't over yet).
+  const stepLogs = points.filter((p) => p.day >= addDays(today, -14) && p.day < today && p.steps).map((p) => p.steps!);
+  const avgSteps = stepLogs.length >= 5 ? Math.round(stepLogs.reduce((a, b) => a + b, 0) / stepLogs.length) : null;
+  const age = profile.birthYear ? Number(today.slice(0, 4)) - profile.birthYear : null;
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <Card>
-        <CardTitle eyebrow="Coach only" title="Macro calculator" />
-        <MacroCalculator clientId={clientId} current={target} today={today} />
-      </Card>
+      <NutritionPlanner
+        key={clientId}
+        energy={{
+          clientId,
+          stats: { sex: profile.sex, age, heightCm: profile.heightCm, bodyFatPct: profile.bodyFatPct, activityLevel: profile.activityLevel },
+          weight,
+          avgSteps,
+          stepDays: stepLogs.length,
+          sessions: plannedPerWeek(plan, today),
+          logs: maintenanceFromLogs(points, today),
+          goal: profile.goal,
+        }}
+        macro={{ clientId, current: target, today }}
+      />
       <div className="space-y-4">
         <Card>
           <CardTitle eyebrow="Shown on their Nutrition page" title="Nutrition plan" />
@@ -467,16 +515,16 @@ async function NutritionView({ clientId, notes, today }: { clientId: string; not
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase text-faint">
-                  <th className="py-1 font-medium">From</th><th className="py-1 text-right font-medium">Kcal</th><th className="py-1 text-right font-medium">P/C/F</th><th className="py-1 text-right font-medium">Steps</th>
+                  <th className="py-1 font-medium">From</th><th className="py-1 pl-3 text-right font-medium">Kcal</th><th className="py-1 pl-3 text-right font-medium">P/C/F</th><th className="py-1 pl-3 text-right font-medium">Steps</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60">
                 {history.map((h) => (
                   <tr key={h.id}>
                     <td className="py-2">{fmtDay(h.effectiveDay, { year: true })}</td>
-                    <td className="tabular py-2 text-right">{fmtNum(h.calories)}</td>
-                    <td className="tabular py-2 text-right">{h.proteinG}/{h.carbsG}/{h.fatG}</td>
-                    <td className="tabular py-2 text-right">{fmtNum(h.stepGoal)}</td>
+                    <td className="tabular py-2 pl-3 text-right">{fmtNum(h.calories)}</td>
+                    <td className="tabular py-2 pl-3 text-right">{h.proteinG}/{h.carbsG}/{h.fatG}</td>
+                    <td className="tabular py-2 pl-3 text-right">{fmtNum(h.stepGoal)}</td>
                   </tr>
                 ))}
               </tbody>

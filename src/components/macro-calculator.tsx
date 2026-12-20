@@ -8,7 +8,18 @@ import { Button, Field, cx, fmtNum } from "./ui";
 type T = { calories: number; proteinG: number; carbsG: number; fatG: number; stepGoal: number } | null;
 
 /** Coach-only. Calories, protein and fat in → carbs out. Review, then save to the client. */
-export function MacroCalculator({ clientId, current, today }: { clientId: string; current: T; today: string }) {
+export function MacroCalculator({
+  clientId,
+  current,
+  today,
+  prefill,
+}: {
+  clientId: string;
+  current: T;
+  today: string;
+  /** From the maintenance calculator. A new object each time "Use these numbers" is tapped. */
+  prefill?: { calories: number; proteinG: number; fatG: number } | null;
+}) {
   const [calories, setCalories] = useState(String(current?.calories ?? ""));
   const [protein, setProtein] = useState(String(current?.proteinG ?? ""));
   const [fat, setFat] = useState(String(current?.fatG ?? ""));
@@ -16,6 +27,16 @@ export function MacroCalculator({ clientId, current, today }: { clientId: string
   const [from, setFrom] = useState(today);
   const [reviewing, setReviewing] = useState(false);
   const { state, onSubmit, pending } = useKeepAction(saveTargetsAction);
+  const [seen, setSeen] = useState(prefill);
+  if (prefill !== seen) {
+    setSeen(prefill);
+    if (prefill) {
+      setCalories(String(prefill.calories));
+      setProtein(String(prefill.proteinG));
+      setFat(String(prefill.fatG));
+      setReviewing(false);
+    }
+  }
 
   const r = calculateMacros({ calories: Number(calories), proteinG: Number(protein), fatG: Number(fat) });
   const ready = calories !== "" && protein !== "" && fat !== "" && steps !== "" && r.errors.length === 0;
@@ -31,7 +52,12 @@ export function MacroCalculator({ clientId, current, today }: { clientId: string
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      {prefill && (
+        <p className="rounded-xl bg-gold/10 px-3.5 py-2.5 text-sm text-gold" role="status">
+          Filled in from Maintenance &amp; goal. Check the step goal, then review and save.
+        </p>
+      )}
+      <div className="grid grid-cols-2 items-end gap-3">
         <Field label="Calorie target (kcal)">
           <input className="field tabular" inputMode="numeric" value={calories} onChange={(e) => { setCalories(num(e.target.value)); setReviewing(false); }} />
         </Field>

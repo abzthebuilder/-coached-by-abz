@@ -184,6 +184,12 @@ async function main() {
       startDay: add(today, -365),
       goal: "FAT_LOSS",
       nutritionNotes: LONG_ABOUT,
+      // Every body stat at the edge of what the form accepts.
+      sex: "FEMALE",
+      birthYear: Number(today.slice(0, 4)) - 100,
+      heightCm: 229.9,
+      bodyFatPct: 60,
+      activityLevel: "EXTRA_ACTIVE",
       coachNotes: "Works three 12-hour shifts a week, nights every third week. Two kids. Previous ACL tear (left), lower back flares after shifts. Responds well to clear instructions and short voice notes. Wants to deadlift bodyweight by summer.\n\nAdjust step goal on night weeks. Check RDL form video next check-in.",
     });
     await db.nutritionTarget.create({ data: { clientId: cp.id, calories: 4850, proteinG: 320, carbsG: 600, fatG: 140, stepGoal: 25000, effectiveDay: add(today, -365) } });
