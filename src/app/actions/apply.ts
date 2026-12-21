@@ -12,6 +12,8 @@ import { sendPush } from "@/lib/push";
 import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT, labelFor } from "@/content/apply";
 import { PROGRAM_CHOICES, programName } from "@/content/programs";
 import type { FormState } from "@/components/form";
+import { readBodyAnswers } from "@/lib/energy";
+import { todayIn } from "@/lib/dates";
 
 const oneOf = (fd: FormData, name: string, list: readonly { key: string }[], message: string) => {
   const v = text(fd, name, 40);
@@ -47,6 +49,8 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
     if (daysPerWeek === null) throw new InputError("Choose how many days a week you can train.");
     const about = text(fd, "about", 3000);
     if (about.length < 10) throw new InputError("Tell me a little about your goals.");
+    const body = readBodyAnswers((n) => text(fd, n, 10));
+    if (!body.ok) throw new InputError(body.message);
     const program = oneOf(fd, "program", PROGRAM_CHOICES, "Choose a programme, or Not sure yet.");
     const budget = oneOf(fd, "budget", BUDGET, "Choose how much you're willing to invest.");
     if (fd.get("terms") !== "on") throw new InputError("Please confirm you're 18 or over and agree to the terms.");
@@ -73,6 +77,9 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
         heardFrom,
         program,
         budget,
+        sex: body.sex,
+        birthYear: Number(todayIn(coach.timezone).slice(0, 4)) - body.age,
+        heightCm: body.heightCm,
         consentAt: new Date(),
       },
     });

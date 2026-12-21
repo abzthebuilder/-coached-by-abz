@@ -163,18 +163,18 @@ export function EnergyCalculator({
               </div>
               {imperial ? (
                 <div className="grid grid-cols-2 gap-1.5">
-                  <label className="flex items-center rounded-xl border border-line bg-ink pr-2 focus-within:outline focus-within:outline-2 focus-within:outline-gold">
-                    <input className="tabular min-w-0 flex-1 bg-transparent py-3 pl-3 text-[16px] outline-none" inputMode="numeric" aria-label="Height, feet" value={ft} onChange={(e) => setFt(digits(e.target.value).slice(0, 1))} />
+                  <label className="unit-box pr-2">
+                    <input className="tabular min-w-0 flex-1 inner-input bg-transparent py-3 pl-3 text-[16px]" inputMode="numeric" aria-label="Height, feet" value={ft} onChange={(e) => setFt(digits(e.target.value).slice(0, 1))} />
                     <span className="text-sm text-mute">ft</span>
                   </label>
-                  <label className="flex items-center rounded-xl border border-line bg-ink pr-2 focus-within:outline focus-within:outline-2 focus-within:outline-gold">
-                    <input className="tabular min-w-0 flex-1 bg-transparent py-3 pl-3 text-[16px] outline-none" inputMode="numeric" aria-label="Height, inches" value={inch} onChange={(e) => setInch(digits(e.target.value).slice(0, 2))} />
+                  <label className="unit-box pr-2">
+                    <input className="tabular min-w-0 flex-1 inner-input bg-transparent py-3 pl-3 text-[16px]" inputMode="numeric" aria-label="Height, inches" value={inch} onChange={(e) => setInch(digits(e.target.value).slice(0, 2))} />
                     <span className="text-sm text-mute">in</span>
                   </label>
                 </div>
               ) : (
-                <label className="flex items-center rounded-xl border border-line bg-ink pr-3 focus-within:outline focus-within:outline-2 focus-within:outline-gold">
-                  <input className="tabular min-w-0 flex-1 bg-transparent py-3 pl-3.5 text-[16px] outline-none" inputMode="numeric" aria-label="Height in cm" value={cm} onChange={(e) => setCm(digits(e.target.value).slice(0, 3))} />
+                <label className="unit-box pr-3">
+                  <input className="tabular min-w-0 flex-1 inner-input bg-transparent py-3 pl-3.5 text-[16px]" inputMode="numeric" aria-label="Height in cm" value={cm} onChange={(e) => setCm(digits(e.target.value).slice(0, 3))} />
                   <span className="text-sm text-mute">cm</span>
                 </label>
               )}

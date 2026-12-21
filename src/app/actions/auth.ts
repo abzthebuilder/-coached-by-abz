@@ -93,7 +93,15 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
         role: "CLIENT",
         timezone: tz,
         clientProfile: {
-          create: { coachId: invite.coachId, startDay: todayIn(tz), healthConsentAt: new Date(), termsAcceptedAt: new Date(), ...(goal ? { goal } : {}) },
+          create: {
+            coachId: invite.coachId,
+            startDay: todayIn(tz),
+            healthConsentAt: new Date(),
+            termsAcceptedAt: new Date(),
+            ...(goal ? { goal } : {}),
+            // Age, sex and height from their application, ready for the maintenance calculator.
+            ...(lead ? { sex: lead.sex, birthYear: lead.birthYear, heightCm: lead.heightCm } : {}),
+          },
         },
       },
       include: { clientProfile: true },

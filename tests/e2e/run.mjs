@@ -50,6 +50,23 @@ async function finishApplication(page, who) {
   await nextQ(page);
   await page.getByLabel("Tell me about your goals").fill(who.about ?? "Want to get in better shape");
   await nextQ(page);
+  await page.getByRole("heading", { name: "A few details about you" }).waitFor();
+  if (who.underageFirst) {
+    // Under 18: stopped on this screen with a clear reason.
+    await page.getByLabel("Age", { exact: true }).fill("16");
+    await nextQ(page);
+    await page.getByText("Coaching is for people aged 18 and over.").waitFor();
+  }
+  await page.getByLabel("Age", { exact: true }).fill(String(who.age ?? 30));
+  await pickChip(page, "sex", who.sex ?? "MALE");
+  if (who.heightCm) {
+    await page.getByRole("button", { name: "Use cm" }).click();
+    await page.getByLabel("Height in cm").fill(String(who.heightCm));
+  } else {
+    await page.getByLabel("Feet", { exact: true }).fill(String(who.ft ?? 5));
+    await page.getByLabel("Inches", { exact: true }).fill(String(who.inches ?? 10));
+  }
+  await nextQ(page);
   await pickChip(page, "experience", "returning");
   await nextQ(page);
   await pickChip(page, "daysPerWeek", "4");
@@ -540,7 +557,7 @@ try {
   });
 
   await step("Visitor applies on the site; coach reviews, accepts and invites; they sign up with their application attached", async () => {
-    const C = { name: `Charlie Lead ${run}`, email: `charlie.${run}@test.coachedbyabz.com`, password: "charlie-password-123", instagram: "charlie lifts!", about: `Want to add size before summer ${run}`, injuries: "Old knee injury, fine now" };
+    const C = { name: `Charlie Lead ${run}`, email: `charlie.${run}@test.coachedbyabz.com`, password: "charlie-password-123", instagram: "charlie lifts!", about: `Want to add size before summer ${run}`, injuries: "Old knee injury, fine now", age: 29, sex: "FEMALE", ft: 5, inches: 6, underageFirst: true };
     clients.C = C;
     const v = await (await phone()).newPage();
     await v.goto("/");
@@ -548,12 +565,12 @@ try {
     await v.waitForURL(/\/apply$/);
     assert.equal(await v.getByText("Health check").count(), 0, "no health questions on the form");
     // One question at a time: you can't skip a required one, Enter moves on, Back keeps answers.
-    await v.getByText("Step 1 of 13").waitFor();
+    await v.getByText("Step 1 of 14").waitFor();
     await nextQ(v);
     await v.getByText("Enter your name.").waitFor();
     await v.getByLabel("What's your name?").fill(C.name);
     await v.getByLabel("What's your name?").press("Enter");
-    await v.getByText("Step 2 of 13").waitFor();
+    await v.getByText("Step 2 of 14").waitFor();
     await v.getByLabel("What's your email?").fill("not-an-email");
     await nextQ(v);
     await v.getByText("Enter a valid email address.").waitFor();
@@ -562,7 +579,7 @@ try {
     await v.getByLabel("What's your Instagram?").fill(C.instagram);
     await nextQ(v);
     await v.getByText("Check your Instagram username.").waitFor();
-    assert.ok(await v.getByText("Step 3 of 13").isVisible(), "stays on the Instagram question");
+    assert.ok(await v.getByText("Step 3 of 14").isVisible(), "stays on the Instagram question");
     await v.getByRole("button", { name: "Back" }).click();
     assert.equal(await v.getByLabel("What's your email?").inputValue(), C.email, "answers kept when going back");
     await v.getByRole("button", { name: "Back" }).click();
@@ -577,13 +594,14 @@ try {
     await v.locator('input[name="budget"]').evaluateAll((els) => els.forEach((el) => (el.checked = false)));
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByText("Choose how much you're willing to invest.").waitFor();
-    await v.getByText("Step 11 of 13").waitFor();
+    await v.getByText("Step 12 of 14").waitFor();
     await pickChip(v, "budget", "1000-2500");
     await nextQ(v);
     await nextQ(v);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
     const lead = await db.lead.findFirst({ where: { email: C.email } });
+    assert.deepEqual([lead.sex, lead.heightCm, lead.birthYear], ["FEMALE", 167.6, Number(todayLondon().slice(0, 4)) - 29], "age, sex and height stored (5 ft 6 in = 167.6 cm)");
     assert.ok(lead && lead.status === "NEW" && lead.injuries === C.injuries && lead.instagram === "charlie_lifts" && lead.budget === "1000-2500" && lead.program === "transformation" && Object.keys(lead.health).length === 0 && lead.consentAt, "application stored");
     leadId = lead.id;
     const note = mailsTo(COACH_EMAIL).at(-1);
@@ -596,7 +614,7 @@ try {
     await v.waitForURL(/\/apply\?program=elite$/);
     await v.getByText("You're applying for").waitFor();
     await v.getByText("ABZ Elite", { exact: true }).waitFor();
-    await v.getByText("Step 1 of 12").waitFor();
+    await v.getByText("Step 1 of 13").waitFor();
     await fillApplication(v, D);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
@@ -639,6 +657,7 @@ try {
     
     await coach.getByRole("link", { name: new RegExp(C.name) }).click();
     await coach.getByText("Old knee injury, fine now").waitFor();
+    await coach.getByText("168 cm (5 ft 6 in)").waitFor();
     await coach.getByText("£1,000 – £2,500").waitFor();
     await coach.getByText("Fits up to Elite (£2,499)").waitFor();
     await coach.getByText("or 3 × £833.00 with Klarna", { exact: true }).waitFor();
@@ -672,6 +691,7 @@ try {
     const prof = await db.clientProfile.findFirst({ where: { user: { email: C.email } }, include: { lead: true } });
     assert.equal(prof.goal, "MUSCLE_GAIN", "goal taken from the application");
     assert.equal(prof.lead?.id, leadId, "application linked to the client");
+    assert.deepEqual([prof.sex, prof.heightCm, prof.birthYear], ["FEMALE", 167.6, lead.birthYear], "age, sex and height copied to their profile");
     clients.C.page = p;
     clients.C.profileId = prof.id;
 

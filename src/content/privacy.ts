@@ -2,7 +2,7 @@
 // Retention periods and the 18+ rule are business choices: change them here if you decide differently.
 
 export const PRIVACY_CONTACT = "ablofe1@gmail.com";
-export const PRIVACY_UPDATED = "20 December 2026";
+export const PRIVACY_UPDATED = "21 December 2026";
 
 export type PrivacySection = { heading: string; paragraphs?: string[]; bullets?: string[] };
 
@@ -17,11 +17,11 @@ export const privacySections: PrivacySection[] = [
   {
     heading: "What I collect",
     bullets: [
-      "When you apply: what you enter in the application form, such as your name, email, Instagram username (if you give it), goals, training history and anything you tell me about injuries.",
+      "When you apply: what you enter in the application form, such as your name, email, Instagram username (if you give it), age, sex, height, goals, training history and anything you tell me about injuries.",
       "When you become a client: your name, email address and timezone, plus a password. Your password is stored scrambled (hashed), so I can never see it.",
       "What you log in the app: body weight, body measurements, your food diary, calories and macros, steps, workouts (exercises, weights and reps), check-in answers (sleep, energy, how training and nutrition went, wins, struggles and questions) and progress photos.",
       "If you join the community chat (optional): the name you choose, your messages and photos, reactions and any messages you report.",
-      "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also record your sex, age, height and, if you know it, your body-fat percentage.",
+      "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also use your sex, age and height and, if you know it, your body-fat percentage.",
       "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
     ],
   },

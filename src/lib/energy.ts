@@ -147,3 +147,55 @@ export function maintenanceFromLogs(points: { day: string; calories: number | nu
   }
   return { ok: true, kcal, avgIntake: round10(avgIntake), kgPerWeek: slope * 7, calorieDays, weighIns, fromDay, toDay, solid: calorieDays >= 21 && weighIns >= 10 };
 }
+
+// ---------- Height and age, shared by the application form, the server and the coach's screens ----------
+
+export const HEIGHT_CM = { min: 120, max: 230 } as const;
+export const AGE = { min: 18, max: 100 } as const;
+
+export function ftInToCm(ft: number, inches: number): number {
+  return Math.round((ft * 12 + inches) * 2.54 * 10) / 10;
+}
+
+export function cmToFtIn(cm: number): { ft: number; inches: number } {
+  const total = Math.round(cm / 2.54);
+  return { ft: Math.floor(total / 12), inches: total % 12 };
+}
+
+/** "180 cm (5 ft 11 in)". */
+export function fmtHeight(cm: number): string {
+  const { ft, inches } = cmToFtIn(cm);
+  return `${Math.round(cm)} cm (${ft} ft ${inches} in)`;
+}
+
+/** Age now from a stored birth year (approximate: we only keep the year). */
+export function ageFrom(birthYear: number, today: string): number {
+  return Number(today.slice(0, 4)) - birthYear;
+}
+
+/**
+ * Reads "age", "sex" and height (either "heightCm", or "heightFt" + "heightIn") from the application form.
+ * Returns a message for the first problem, so the form and the server say the same thing.
+ */
+export function readBodyAnswers(get: (name: string) => string): { ok: true; sex: Sex; age: number; heightCm: number } | { ok: false; message: string } {
+  // Same order as on the form: age, sex, height.
+  const ageRaw = get("age").trim();
+  const age = Number(ageRaw);
+  if (!ageRaw || !Number.isInteger(age)) return { ok: false, message: "Enter your age in years." };
+  if (age < AGE.min) return { ok: false, message: "Coaching is for people aged 18 and over." };
+  if (age > AGE.max) return { ok: false, message: "Check your age." };
+  const sex = get("sex");
+  if (sex !== "MALE" && sex !== "FEMALE") return { ok: false, message: "Choose male or female." };
+  const cmRaw = get("heightCm").trim();
+  const ftRaw = get("heightFt").trim();
+  let heightCm: number;
+  if (cmRaw) heightCm = Number(cmRaw);
+  else if (ftRaw) {
+    const inRaw = get("heightIn").trim();
+    const inches = inRaw ? Number(inRaw) : 0;
+    if (!Number.isFinite(inches) || inches < 0 || inches >= 12) return { ok: false, message: "Inches should be 0 to 11." };
+    heightCm = ftInToCm(Number(ftRaw), inches);
+  } else return { ok: false, message: "Enter your height." };
+  if (!Number.isFinite(heightCm) || heightCm < HEIGHT_CM.min || heightCm > HEIGHT_CM.max) return { ok: false, message: "Check your height." };
+  return { ok: true, sex, age, heightCm: Math.round(heightCm * 10) / 10 };
+}

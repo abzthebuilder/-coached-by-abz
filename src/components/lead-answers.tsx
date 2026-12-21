@@ -3,6 +3,7 @@ import { BUDGET, EXPERIENCE, GOALS, HEALTH_QUESTIONS, TRAINS_AT, labelFor } from
 import { fmtDay } from "@/lib/dates";
 import { budgetFit, programFit } from "@/content/packages";
 import { programName } from "@/content/programs";
+import { ageFrom, fmtHeight } from "@/lib/energy";
 import { cx } from "./ui";
 
 export function healthYeses(lead: Pick<Lead, "health">) {
@@ -41,6 +42,9 @@ export function LeadAnswers({ lead }: { lead: Lead }) {
               {wants?.warning && <span className="block text-xs text-warn">{wants.warning}</span>}
             </>,
           )}
+        {lead.birthYear !== null && row("Age", ageFrom(lead.birthYear, new Date().toISOString().slice(0, 10)))}
+        {lead.sex && row("Sex", lead.sex === "MALE" ? "Male" : "Female")}
+        {lead.heightCm !== null && row("Height", fmtHeight(lead.heightCm))}
         {row("Main goal", labelFor(GOALS, lead.goal))}
         {row("Experience", labelFor(EXPERIENCE, lead.experience))}
         {row("Days a week", lead.daysPerWeek)}

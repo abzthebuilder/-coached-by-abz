@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { submitApplicationAction } from "@/app/actions/apply";
 import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
 import { PROGRAM_CHOICES, programByKey } from "@/content/programs";
+import { cmToFtIn, ftInToCm, readBodyAnswers } from "@/lib/energy";
 import { ChoiceChips } from "./choice-chips";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 
@@ -38,6 +39,77 @@ function Question({ id, label, hint, children }: { id: string; label: string; hi
       </label>
       {hint && <p className="-mt-3 mb-5 text-mute">{hint}</p>}
       {children}
+    </div>
+  );
+}
+
+const digitsOnly = (v: string, max: number) => v.replace(/[^0-9]/g, "").slice(0, max);
+const UNIT_INPUT = "inner-input tabular min-w-0 flex-1 bg-transparent py-3 pl-3.5 text-[16px]";
+const UNIT_BOX = "unit-box pr-3";
+
+/** Age, sex and height on one screen. Height in feet and inches or cm, whichever they know. */
+function AboutYou() {
+  const [unit, setUnit] = useState<"ft" | "cm">("ft");
+  const [ft, setFt] = useState("");
+  const [inch, setInch] = useState("");
+  const [cm, setCm] = useState("");
+  function switchUnit() {
+    if (unit === "ft" && ft) setCm(String(Math.round(ftInToCm(Number(ft), Number(inch || 0)))));
+    if (unit === "cm" && cm) {
+      const v = cmToFtIn(Number(cm));
+      setFt(String(v.ft));
+      setInch(String(v.inches));
+    }
+    setUnit(unit === "ft" ? "cm" : "ft");
+  }
+  return (
+    <div>
+      <h2 className={BIG}>A few details about you</h2>
+      <p className="-mt-3 mb-5 text-mute">So I can work out your starting calories.</p>
+      <div className="space-y-5">
+        <div>
+          <label htmlFor="ap-age" className="label">
+            Age
+          </label>
+          <input id="ap-age" className="field tabular max-w-32" name="age" inputMode="numeric" autoComplete="off" maxLength={3} />
+        </div>
+        <ChoiceChips
+          name="sex"
+          legend="Sex"
+          options={[
+            { value: "MALE", label: "Male" },
+            { value: "FEMALE", label: "Female" },
+          ]}
+          required={false}
+        />
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="label" id="ap-height">
+              Height
+            </span>
+            <button type="button" onClick={switchUnit} className="min-h-11 px-1 text-sm font-semibold text-gold underline underline-offset-4">
+              {unit === "ft" ? "Use cm" : "Use feet and inches"}
+            </button>
+          </div>
+          {unit === "ft" ? (
+            <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="ap-height">
+              <label className={UNIT_BOX}>
+                <input className={UNIT_INPUT} name="heightFt" inputMode="numeric" aria-label="Feet" value={ft} onChange={(e) => setFt(digitsOnly(e.target.value, 1))} />
+                <span className="text-mute">ft</span>
+              </label>
+              <label className={UNIT_BOX}>
+                <input className={UNIT_INPUT} name="heightIn" inputMode="numeric" aria-label="Inches" value={inch} onChange={(e) => setInch(digitsOnly(e.target.value, 2))} />
+                <span className="text-mute">in</span>
+              </label>
+            </div>
+          ) : (
+            <label className={UNIT_BOX}>
+              <input className={UNIT_INPUT} name="heightCm" inputMode="numeric" aria-label="Height in cm" value={cm} onChange={(e) => setCm(digitsOnly(e.target.value, 3))} />
+              <span className="text-mute">cm</span>
+            </label>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -93,6 +165,15 @@ const ALL_STEPS: Step[] = [
         <textarea id="ap-about" className="field min-h-36" name="about" required minLength={10} maxLength={3000} />
       </Question>
     ),
+  },
+  {
+    key: "you",
+    check: (form) => {
+      const fd = new FormData(form);
+      const r = readBodyAnswers((n) => String(fd.get(n) ?? ""));
+      return r.ok ? null : r.message;
+    },
+    body: <AboutYou />,
   },
   {
     key: "experience",
@@ -302,7 +383,7 @@ export function ApplyForm({ program }: { program?: string }) {
           <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
         </div>
       </div>
-      <form ref={form} method="post" noValidate onSubmit={submit} onKeyDown={onKeyDown} className="relative">
+      <form ref={form} method="post" noValidate onSubmit={submit} onKeyDown={onKeyDown} onInput={() => error && setError("")} className="relative">
         {/* Hidden from people; spam bots fill it in. */}
         <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
           <label>

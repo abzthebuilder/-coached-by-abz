@@ -105,7 +105,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
     measurements: p.measurements.map(({ day, chestCm, waistCm, hipsCm, armCm, thighCm, neckCm, notes }) => ({ day, chestCm, waistCm, hipsCm, armCm, thighCm, neckCm, notes })),
     progressPhotos: photos,
     application: p.lead
-      ? (({ name, email, phone, instagram, goal, experience, daysPerWeek, trainsAt, about, injuries, health, healthDetails, heardFrom, program, budget, consentAt, createdAt }) => ({
+      ? (({ name, email, phone, instagram, goal, experience, daysPerWeek, trainsAt, about, injuries, health, healthDetails, heardFrom, program, budget, sex, birthYear, heightCm, consentAt, createdAt }) => ({
           appliedAt: createdAt,
           name,
           email,
@@ -122,6 +122,9 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
           heardFrom,
           programme: program,
           willingToInvest: budget,
+          sex,
+          birthYear,
+          heightCm,
           consentAt,
         }))(p.lead)
       : null,

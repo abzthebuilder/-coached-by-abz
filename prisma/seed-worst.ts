@@ -274,7 +274,7 @@ async function main() {
       await db.foodEntry.create({ data: { clientId: cp.id, day: today, meal: i < 3 ? "BREAKFAST" : "SNACKS", name: f.name, brand: f.brand, amount: f.amount, unit: "g", kcal: f.kcal, proteinG: f.p, carbsG: f.c, fatG: f.f } });
     await db.communityMember.create({ data: { userId: user.id, coachId: coach.id, displayName: "Aleksandra Wiśniewska-Kowalcz", notify: "all" } });
     await db.lead.create({
-      data: { coachId: coach.id, clientId: cp.id, status: "ACCEPTED", name: C.aleksandra.name, email: C.aleksandra.email, instagram: "aleksandra.wisniewska.fit", goal: "fat", experience: "returning", daysPerWeek: 3, trainsAt: "gym", about: LONG_ABOUT, injuries: LONG_INJURIES, health: {}, heardFrom: "Instagram", program: "transformation", budget: "1000-2500", consentAt: ago(370), invitedAt: ago(366), createdAt: ago(370) },
+      data: { coachId: coach.id, clientId: cp.id, status: "ACCEPTED", name: C.aleksandra.name, email: C.aleksandra.email, instagram: "aleksandra.wisniewska.fit", goal: "fat", experience: "returning", daysPerWeek: 3, trainsAt: "gym", about: LONG_ABOUT, injuries: LONG_INJURIES, health: {}, heardFrom: "Instagram", program: "transformation", budget: "1000-2500", sex: "FEMALE", birthYear: Number(today.slice(0, 4)) - 100, heightCm: 229.9, consentAt: ago(370), invitedAt: ago(366), createdAt: ago(370) },
     });
   }
 
@@ -330,7 +330,7 @@ async function main() {
   // ---------- leads ----------
   const lead = (data: Record<string, unknown>) =>
     db.lead.create({ data: { coachId: coach.id, goal: "muscle", experience: "beginner", trainsAt: "gym", about: "Want to get in shape.", health: {}, consentAt: new Date(), ...data } as never });
-  await lead({ name: "Bartholomew Fitzgerald-Hargreaves", email: "bartholomew.fitzgerald@northwind-industries-holdings.example.com", instagram: "bartholomew.fitzgerald.lifts", goal: "fat", experience: "returning", daysPerWeek: 3, about: LONG_ABOUT, injuries: LONG_INJURIES, heardFrom: "A friend", program: "elite", budget: "0-500" });
+  await lead({ name: "Bartholomew Fitzgerald-Hargreaves", email: "bartholomew.fitzgerald@northwind-industries-holdings.example.com", instagram: "bartholomew.fitzgerald.lifts", goal: "fat", experience: "returning", daysPerWeek: 3, about: LONG_ABOUT, injuries: LONG_INJURIES, heardFrom: "A friend", program: "elite", budget: "0-500", sex: "MALE", birthYear: Number(today.slice(0, 4)) - 18, heightCm: 120 });
   await lead({ name: "Jo", email: "jo.k@b.co", about: "Help", program: "unsure", budget: "500-1000" });
   await lead({ name: "王秀英", email: "xiuying@example.com", program: "foundation", budget: "1000-2500", daysPerWeek: 7 });
   await lead({ name: "Older application", email: "older@example.com", program: "", budget: "", createdAt: ago(330), status: "CONTACTED", phone: "+44 7700 900123" });

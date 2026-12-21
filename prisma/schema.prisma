@@ -470,6 +470,9 @@ model Lead {
   heardFrom     String         @default("")
   program       String         @default("") // the programme they're interested in (a key from PROGRAM_CHOICES)
   budget        String         @default("") // how much they're willing to invest (a key from BUDGET)
+  sex           Sex?
+  birthYear     Int? // from the age they gave when applying
+  heightCm      Float?
   consentAt     DateTime // agreed to terms, privacy and use of health answers
   coachNotes    String         @default("")
   invitedAt     DateTime?

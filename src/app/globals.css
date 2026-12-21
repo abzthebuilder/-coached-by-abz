@@ -189,6 +189,23 @@ select.field.field-tight {
   outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
+/* An input inside a box that shows the focus ring itself (e.g. a number with a "cm" label beside it). */
+.inner-input:focus,
+.inner-input:focus-visible {
+  outline: none;
+}
+.unit-box {
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-ink);
+}
+.unit-box:focus-within {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+  border-color: transparent;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

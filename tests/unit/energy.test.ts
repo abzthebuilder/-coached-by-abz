@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bmr, defaultPhase, goalTarget, maintenance, maintenanceFromLogs, referenceWeight, suggestActivity } from "@/lib/energy";
+import { ageFrom, bmr, cmToFtIn, defaultPhase, fmtHeight, ftInToCm, goalTarget, maintenance, maintenanceFromLogs, readBodyAnswers, referenceWeight, suggestActivity } from "@/lib/energy";
 import { addDays } from "@/lib/dates";
 
 describe("bmr and maintenance", () => {
@@ -103,5 +103,33 @@ describe("maintenanceFromLogs", () => {
   });
   it("rejects numbers that can't be right", () => {
     expect(maintenanceFromLogs(days(28, (i) => ({ calories: 500, weightKg: 80 - 0.04 * i })), today).ok).toBe(false);
+  });
+});
+
+describe("height and age from the application form", () => {
+  const read = (v: Record<string, string>) => readBodyAnswers((n) => v[n] ?? "");
+  it("converts feet and inches both ways", () => {
+    expect(ftInToCm(5, 10)).toBe(177.8);
+    expect(ftInToCm(6, 0)).toBe(182.9);
+    expect(cmToFtIn(177.8)).toEqual({ ft: 5, inches: 10 });
+    expect(cmToFtIn(183)).toEqual({ ft: 6, inches: 0 });
+    expect(fmtHeight(167.6)).toBe("168 cm (5 ft 6 in)");
+    expect(ageFrom(1992, "2026-12-21")).toBe(34);
+  });
+  it("accepts cm or feet and inches", () => {
+    expect(read({ age: "29", sex: "FEMALE", heightCm: "168" })).toEqual({ ok: true, sex: "FEMALE", age: 29, heightCm: 168 });
+    expect(read({ age: "40", sex: "MALE", heightFt: "5", heightIn: "11" })).toEqual({ ok: true, sex: "MALE", age: 40, heightCm: 180.3 });
+    expect(read({ age: "40", sex: "MALE", heightFt: "6" })).toMatchObject({ ok: true, heightCm: 182.9 });
+  });
+  it("says what's wrong, in the order the form asks", () => {
+    expect(read({})).toEqual({ ok: false, message: "Enter your age in years." });
+    expect(read({ age: "16", sex: "MALE", heightCm: "170" })).toEqual({ ok: false, message: "Coaching is for people aged 18 and over." });
+    expect(read({ age: "30.5", sex: "MALE", heightCm: "170" })).toMatchObject({ ok: false, message: "Enter your age in years." });
+    expect(read({ age: "130", sex: "MALE", heightCm: "170" })).toMatchObject({ ok: false, message: "Check your age." });
+    expect(read({ age: "30", sex: "OTHER", heightCm: "170" })).toMatchObject({ ok: false, message: "Choose male or female." });
+    expect(read({ age: "30", sex: "MALE" })).toMatchObject({ ok: false, message: "Enter your height." });
+    expect(read({ age: "30", sex: "MALE", heightCm: "17" })).toMatchObject({ ok: false, message: "Check your height." });
+    expect(read({ age: "30", sex: "MALE", heightFt: "5", heightIn: "14" })).toMatchObject({ ok: false, message: "Inches should be 0 to 11." });
+    expect(read({ age: "30", sex: "MALE", heightFt: "9", heightIn: "0" })).toMatchObject({ ok: false, message: "Check your height." });
   });
 });
