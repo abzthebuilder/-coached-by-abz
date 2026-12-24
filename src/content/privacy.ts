@@ -2,7 +2,7 @@
 // Retention periods and the 18+ rule are business choices: change them here if you decide differently.
 
 export const PRIVACY_CONTACT = "ablofe1@gmail.com";
-export const PRIVACY_UPDATED = "21 December 2026";
+export const PRIVACY_UPDATED = "24 December 2026";
 
 export type PrivacySection = { heading: string; paragraphs?: string[]; bullets?: string[] };
 
@@ -20,6 +20,7 @@ export const privacySections: PrivacySection[] = [
       "When you apply: what you enter in the application form, such as your name, email, Instagram username (if you give it), age, sex, height, goals, training history and anything you tell me about injuries.",
       "When you become a client: your name, email address and timezone, plus a password. Your password is stored scrambled (hashed), so I can never see it.",
       "What you log in the app: body weight, body measurements, your food diary, calories and macros, steps, workouts (exercises, weights and reps), check-in answers (sleep, energy, how training and nutrition went, wins, struggles and questions) and progress photos.",
+      "If you use photo logging (optional): the food photo and any note you add are sent to Anthropic to work out what the food is, then discarded. The app keeps only the foods you choose to add to your diary, plus a count of the photos you've used in the last two days so it can apply the daily limit.",
       "If you join the community chat (optional): the name you choose, your messages and photos, reactions and any messages you report.",
       "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also use your sex, age and height and, if you know it, your body-fat percentage.",
       "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
@@ -45,12 +46,13 @@ export const privacySections: PrivacySection[] = [
     heading: "Who can see it",
     paragraphs: [
       "Only you and me. Other clients can't see anything about you, unless you join the community chat, where members see your chosen name and what you post.",
-      "I use two service providers, who handle information only so they can provide their service to me:",
+      "I use these service providers, who handle information only so they can provide their service to me:",
     ],
     bullets: [
       "Railway hosts the app and its database. Your information, including your progress photos, is stored on Railway's servers in Amsterdam, the Netherlands. Railway is a US company, so in limited cases (such as technical support) information may be accessed from outside the UK. Where that happens it's protected by Railway's data processing terms.",
       "If I use Tally (an online forms service) for applications instead of the form on this site, Tally stores what you enter.",
       "Open Food Facts, a free public food database, is used when you search for a food or scan a barcode. Only the words you search for or the barcode number are sent, never your name or anything else about you. Barcode scanning happens on your phone: the camera picture is never uploaded.",
+      "Anthropic, the company behind the Claude AI, works out what food is in a photo when you use photo logging. Only the photo and any note you add are sent, never your name or anything else about you. Your phone shrinks the photo and removes hidden details such as location before it's sent, and the app doesn't store it. Anthropic may keep it for up to 30 days (for example, to check for misuse) and then deletes it. Under its commercial terms it doesn't use it to train its AI. Anthropic is a US company, and the photo is protected by its data processing terms. Photo logging is optional: you can always search or scan a barcode instead.",
       "Resend sends the app's emails, such as invites, password resets, check-in reminders and reply notifications. These emails never contain your health information, only a link to log in. Resend is a US company, and your email address is protected by its data processing terms.",
     ],
   },
