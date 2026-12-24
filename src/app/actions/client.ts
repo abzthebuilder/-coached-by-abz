@@ -14,8 +14,7 @@ import { siteUrl } from "@/lib/request-url";
 import { after } from "next/server";
 import { sendPush } from "@/lib/push";
 import { entryNutrition, recomputeDiaryTotals, resolveFood } from "@/lib/food";
-import { isBarcode, isMeal, nutritionFor } from "@/lib/food-math";
-import { PHOTO_MAX_ITEMS } from "@/lib/food-photo";
+import { isBarcode, isMeal } from "@/lib/food-math";
 import { z } from "zod";
 
 // Every action here derives the client from the session. None of them accept a client id,
@@ -327,58 +326,6 @@ export async function quickAddAction(_: FormState, fd: FormData): Promise<FormSt
         fatG: m("fatG", "Fat"),
       },
     });
-    await recomputeDiaryTotals(profile.id, day);
-  } catch (e) {
-    return fail(e);
-  }
-  revalidatePath("/app", "layout");
-  return { ok: true, message: "Added." };
-}
-
-const PhotoEntries = z
-  .array(
-    z.object({
-      name: z.string(),
-      ref: z.string().nullable(),
-      unit: z.enum(["g", "ml"]),
-      amount: z.number(),
-      per100: z.object({ kcal: z.number(), proteinG: z.number(), carbsG: z.number(), fatG: z.number() }),
-    }),
-  )
-  .min(1)
-  .max(PHOTO_MAX_ITEMS);
-
-/**
- * Adds the foods the client checked after taking a photo. Common foods (and any swapped in from search)
- * use their stored values; the rest use the photo estimate (it's the client's own diary, as with a quick add).
- */
-export async function addPhotoFoodsAction(_: FormState, fd: FormData): Promise<FormState> {
-  const { user, profile } = await requireClient();
-  try {
-    const day = logDay(fd, todayIn(user.timezone));
-    const meal = mealFrom(fd);
-    let parsed: z.infer<typeof PhotoEntries>;
-    try {
-      parsed = PhotoEntries.parse(JSON.parse(String(fd.get("items") ?? "")));
-    } catch {
-      throw new InputError("Nothing to add. Take the photo again.");
-    }
-    const rows = [];
-    for (const it of parsed) {
-      const name = it.name.replace(/\s+/g, " ").trim().slice(0, 120) || "Food from photo";
-      if (!Number.isFinite(it.amount) || it.amount < 1 || it.amount > 2000)
-        throw new InputError(`Enter an amount from 1 to 2000 ${it.unit} for ${name}.`);
-      const amount = Math.round(it.amount * 10) / 10;
-      const food = it.ref ? await resolveFood(it.ref.slice(0, 40), profile.id) : null;
-      if (food) {
-        rows.push({ foodId: food.id, name: food.name, brand: food.brand, amount, unit: food.unit, ...entryNutrition(food, amount) });
-        continue;
-      }
-      const lim = (n: number, max: number) => (Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0);
-      const per100 = { kcal: lim(it.per100.kcal, 900), proteinG: lim(it.per100.proteinG, 100), carbsG: lim(it.per100.carbsG, 100), fatG: lim(it.per100.fatG, 100) };
-      rows.push({ name, amount, unit: it.unit, ...nutritionFor(per100, amount) });
-    }
-    await db.foodEntry.createMany({ data: rows.map((r) => ({ clientId: profile.id, day, meal, ...r })) });
     await recomputeDiaryTotals(profile.id, day);
   } catch (e) {
     return fail(e);

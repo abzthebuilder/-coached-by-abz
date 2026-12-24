@@ -166,7 +166,6 @@ model ClientProfile {
   tasks        Task[]
   foods        Food[]
   foodEntries  FoodEntry[]
-  photoScans   FoodPhotoScan[]
   lead         Lead?
 
   @@index([coachId])
@@ -281,16 +280,6 @@ model WorkoutLog {
   sets          SetLog[]
 
   @@index([clientId, day])
-}
-
-// One row per food photo analysed, kept briefly to apply the daily limit. The photo itself is never stored.
-model FoodPhotoScan {
-  id        String        @id @default(cuid())
-  clientId  String
-  client    ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  createdAt DateTime      @default(now())
-
-  @@index([clientId, createdAt])
 }
 
 model SetLog {

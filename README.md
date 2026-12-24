@@ -82,8 +82,8 @@ notifications to a file instead of sending (tests).
 
 ## Food diary
 
-Clients log food by meal on **Nutrition**: take a photo, search, scan a barcode with the phone camera,
-create a food from a label, or quick-add calories. The day's calories and macros are worked out from the diary
+Clients log food by meal on **Nutrition**: search, scan a barcode with the phone camera, create a food
+from a label, or quick-add calories. The day's calories and macros are worked out from the diary
 (on the server, from stored food data), so Today, charts and adherence use them automatically.
 Clients who use another app can still type daily totals instead. The coach sees the diary on a
 client's **Logs** tab.
@@ -94,17 +94,6 @@ client's **Logs** tab.
 - Barcode reading runs on the phone; the reader (`zxing-wasm`) is copied to `/public/vendor` at build time
   and served from this site.
 - Optional env: `OFF_BASE_URL`, `OFF_SEARCH_URL` (used by tests to point at `tests/e2e/off-stub.mjs`).
-
-### Food photos (optional)
-
-With `ANTHROPIC_API_KEY` set, the add-food screen gets a **Photo** tab. The client takes a photo, Claude
-(`claude-opus-5-6`, via `@anthropic-ai/sdk`) lists each food with an estimated amount and values per 100 g,
-and the client checks the grams before adding everything to the meal. Foods that match the common-food list
-use its values. The browser shrinks the photo to 1280 px and re-saves it as JPEG (dropping location data);
-the server passes it on and never stores it. Each client can analyse 30 photos in 24 hours
-(`PHOTO_LIMIT_PER_DAY` in `src/lib/food-photo.ts`). Without the key, the tab doesn't appear.
-Code: `src/lib/food-photo-ai.ts`, `src/app/api/food/photo/route.ts`, `src/components/food/photo-log.tsx`.
-`ANTHROPIC_BASE_URL` points it at the test stub.
 
 ## Emails (optional)
 
@@ -148,7 +137,6 @@ npm test                         # unit tests: macro maths, check-in schedule, w
 npm run db:seed                  # demo coach + 2 demo clients (dev only)
 # e2e expects: node tests/e2e/off-stub.mjs 4010, and the server started with
 # OFF_BASE_URL=http://localhost:4010 OFF_SEARCH_URL=http://localhost:4010 EMAIL_DEV_LOG=<file> PUSH_DEV_LOG=<file> DISABLE_REMINDERS=1
-# ANTHROPIC_BASE_URL=http://localhost:4010 ANTHROPIC_API_KEY=test-key   (the stub also stands in for Claude)
 BASE_URL=http://localhost:3000 NODE_PATH=$(npm root -g) npm run test:e2e
 ```
 

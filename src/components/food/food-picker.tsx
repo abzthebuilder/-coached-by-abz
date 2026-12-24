@@ -13,32 +13,14 @@ const BarcodeScanner = dynamic(() => import("./barcode-scanner").then((m) => m.B
   loading: () => <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-black text-sm text-mute">Starting camera…</div>,
 });
 
-// Photo logging loads only for clients who open the Photo tab.
-const PhotoLog = dynamic(() => import("./photo-log").then((m) => m.PhotoLog), {
-  ssr: false,
-  loading: () => <div className="h-28 animate-pulse rounded-2xl bg-char-2 motion-reduce:animate-none" />,
-});
-
-type Tab = "photo" | "search" | "scan" | "create" | "quick";
+type Tab = "search" | "scan" | "create" | "quick";
 const n0 = (v: number) => Math.round(v).toLocaleString("en-GB");
 const n1 = (v: number) => (Math.round(v * 10) / 10).toLocaleString("en-GB");
 /** "1 bar (60 g)" stays as it is; "1 slice" becomes "1 slice = 38 g". */
 const servingText = (h: FoodHit) =>
   h.servingLabel && /\d\s*(g|gr|grams?|ml|millilitres?)\b/i.test(h.servingLabel) ? h.servingLabel : `${h.servingLabel || "1 serving"} = ${n1(h.servingG ?? 0)} ${h.unit}`;
 
-export function FoodPicker({
-  day,
-  meal,
-  mealName,
-  recent,
-  photo = false,
-}: {
-  day: string;
-  meal: MealKey;
-  mealName: string;
-  recent: FoodHit[];
-  photo?: boolean;
-}) {
+export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal: MealKey; mealName: string; recent: FoodHit[] }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("search");
   const [q, setQ] = useState("");
@@ -110,7 +92,6 @@ export function FoodPicker({
 
   const list = hits ?? recent;
   const tabs: [Tab, string][] = [
-    ...(photo ? ([["photo", "Photo"]] as [Tab, string][]) : []),
     ["search", "Search"],
     ["scan", "Scan"],
     ["create", "Create"],
@@ -119,7 +100,7 @@ export function FoodPicker({
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Ways to add food" className={cx("grid gap-1 rounded-xl bg-char-2 p-1", photo ? "grid-cols-5" : "grid-cols-4")}>
+      <div role="tablist" aria-label="Ways to add food" className="grid grid-cols-4 gap-1 rounded-xl bg-char-2 p-1">
         {tabs.map(([t, label]) => (
           <button
             key={t}
@@ -129,7 +110,7 @@ export function FoodPicker({
               setTab(t);
               setNote("");
             }}
-            className={cx("min-h-11 rounded-lg px-0.5 text-sm font-semibold leading-tight", tab === t ? "bg-gold text-ink" : "text-mute")}
+            className={cx("min-h-11 rounded-lg text-sm font-semibold", tab === t ? "bg-gold text-ink" : "text-mute")}
           >
             {label}
           </button>
@@ -225,7 +206,6 @@ export function FoodPicker({
         </div>
       )}
 
-      {tab === "photo" && <PhotoLog day={day} meal={meal} mealName={mealName} onDone={done} />}
       {tab === "create" && <CreateFood barcode={barcode} onCreated={setPicked} />}
       {tab === "quick" && <QuickAdd day={day} meal={meal} mealName={mealName} onDone={done} />}
     </div>

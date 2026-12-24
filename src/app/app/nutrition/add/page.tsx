@@ -4,7 +4,6 @@ import { addDays, fmtDay, isDay, todayIn } from "@/lib/dates";
 import { recentFoods } from "@/lib/food";
 import { isMeal, mealLabel, type MealKey } from "@/lib/food-math";
 import { FoodPicker } from "@/components/food/food-picker";
-import { photoLoggingEnabled } from "@/lib/food-photo-ai";
 import { PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Add food" };
@@ -22,7 +21,7 @@ export default async function AddFood({ searchParams }: { searchParams: Promise<
         ← Food diary
       </Link>
       <PageHeader eyebrow={day === today ? "Today" : fmtDay(day, { weekday: true })} title={`Add to ${mealLabel(meal)}`} />
-      <FoodPicker day={day} meal={meal} mealName={mealLabel(meal).toLowerCase()} recent={recent} photo={photoLoggingEnabled()} />
+      <FoodPicker day={day} meal={meal} mealName={mealLabel(meal).toLowerCase()} recent={recent} />
     </div>
   );
 }
