@@ -18,7 +18,7 @@ export function SiteHeader({ links }: { links: SiteLinks }) {
     <header className="sticky top-0 z-40 border-b border-line/60 bg-ink/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" aria-label="Coached by ABZ home">
-          <Logo serif className="text-[1.625rem]" />
+          <Logo site className="text-[1.625rem]" />
         </Link>
         <nav className="hidden items-center gap-7 text-sm md:flex">
           {NAV.map((n) => (
@@ -81,7 +81,7 @@ export function SiteFooter({ links }: { links: SiteLinks }) {
     <footer className="border-t border-line/60 bg-char">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.6fr_1fr] md:py-16">
         <div>
-          <Logo serif className="text-3xl" />
+          <Logo site className="text-3xl" />
           <p className="mt-3 max-w-sm text-sm text-mute">
             Online coaching to help you build muscle, lose fat, get stronger and feel more confident.
           </p>

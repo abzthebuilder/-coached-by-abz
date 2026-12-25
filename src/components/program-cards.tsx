@@ -20,7 +20,7 @@ export function ProgramCards({ links }: { links: SiteLinks }) {
           >
             <div>
               {p.badge && <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{p.badge}</div>}
-              <h3 id={`programme-${p.key}`} className="heading mt-3 text-[2.75rem] leading-none sm:text-6xl">
+              <h3 id={`programme-${p.key}`} className="heading mt-3 text-[2.5rem] leading-none min-[360px]:text-[2.75rem] sm:text-6xl">
                 <span className="sr-only">ABZ </span>
                 {p.name}
               </h3>

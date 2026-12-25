@@ -22,7 +22,7 @@ export default async function Coaching() {
         <GymPhoto photo={photos.gym} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[560px]" />
         <div className="reveal md:py-4">
           <h2 className={H2}>What you get</h2>
-          <p className="heading mt-4 text-2xl italic text-gold sm:text-[1.75rem]">{services.online.tagline}</p>
+          <p className="mt-4 text-lg font-medium text-gold sm:text-xl">{services.online.tagline}</p>
           <PointList points={services.online.points} className="mt-8" />
           <a
             href="#programmes"

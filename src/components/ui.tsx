@@ -5,12 +5,13 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-export function Logo({ className, serif }: { className?: string; serif?: boolean }) {
-  if (serif)
+/** `site`: the public site and login pages, in their headline font. */
+export function Logo({ className, site }: { className?: string; site?: boolean }) {
+  if (site)
     return (
       <span className={cx("heading leading-none", className)}>
         <span className="text-bone">Coached by </span>
-        <span className="font-semibold tracking-wide text-gold">ABZ</span>
+        <span className="text-gold">ABZ</span>
       </span>
     );
   return (

@@ -128,14 +128,17 @@ body {
   letter-spacing: 0.01em;
 }
 
-/* Public site headings: an elegant serif in normal capitalisation (see src/app/fonts.ts). */
+/* Public site headings: Anton in capitals, like ABZ's Instagram (see src/app/fonts.ts).
+   Anton has no bold or italic, so headings stay upright at one weight; only an italic span
+   inside a heading (the gold "Get stronger." on the home page) is slanted. */
 .heading {
-  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.04;
+  font-family: var(--font-heading), Anton, "Arial Narrow", Impact, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
   text-wrap: balance;
-  font-variant-numeric: lining-nums; /* full-height figures: "12 months", "01" */
 }
 
 .tabular {

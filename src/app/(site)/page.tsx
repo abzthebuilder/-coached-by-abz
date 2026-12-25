@@ -20,7 +20,7 @@ export default async function Home() {
         <div className="relative mx-auto max-w-6xl px-4 md:flex md:min-h-[min(calc(100dvh-4rem),50rem)] md:items-center">
           <div className="-mt-24 pb-16 md:mt-0 md:max-w-[25rem] md:py-20 lg:max-w-[34rem]">
             <div className="eyebrow mb-4">{hero.eyebrow}</div>
-            <h1 className="heading text-[3.5rem] leading-[0.95] sm:text-7xl lg:text-[6.25rem]">
+            <h1 className="heading text-[3.125rem] leading-[0.92]! min-[375px]:text-[3.5rem] sm:text-7xl md:text-[4.25rem] lg:text-[5.75rem]">
               {hero.title.map((t, i) => (
                 <span key={t} className={i === hero.title.length - 1 ? "block italic text-gold" : "block"}>
                   {t}
@@ -74,7 +74,7 @@ export default async function Home() {
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:gap-16 md:py-28">
         <div className="reveal md:py-4">
           <h2 className={H2}>{services.online.title}</h2>
-          <p className="heading mt-4 text-2xl italic text-gold sm:text-[1.75rem]">{services.online.tagline}</p>
+          <p className="mt-4 text-lg font-medium text-gold sm:text-xl">{services.online.tagline}</p>
           <PointList points={services.online.points} className="mt-8" />
           <a
             href="#programmes"

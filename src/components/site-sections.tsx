@@ -72,7 +72,7 @@ export function Columns({ items, className, headingAs: Heading = "h3" }: { items
     <ul className={cx("grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-8", className)}>
       {items.map((it) => (
         <li key={it.title} className="border-t border-gold/50 pt-4">
-          <Heading className="heading text-2xl sm:text-[1.75rem]">{it.title}</Heading>
+          <Heading className="heading text-xl min-[360px]:text-2xl sm:text-[1.75rem]">{it.title}</Heading>
           <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-mute">{it.body}</p>
         </li>
       ))}

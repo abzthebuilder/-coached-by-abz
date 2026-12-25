@@ -1,10 +1,10 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { Anton } from "next/font/google";
 
-/** Elegant serif for headings on the public site and login pages (the client app and coach dashboard keep Oswald). */
-export const serif = Cormorant_Garamond({
+/** Bold headline font for the public site and login pages, the same as ABZ's Instagram.
+ *  The client app and coach dashboard keep Oswald. */
+export const headingFont = Anton({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  weight: "400",
+  variable: "--font-heading",
   display: "swap",
 });
