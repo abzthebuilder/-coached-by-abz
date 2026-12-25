@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { serif } from "../fonts";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_55%)] px-4">
+    <div className={`site ${serif.variable} flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_55%)] px-4`}>
       <div className="mx-auto flex h-16 w-full max-w-md items-center">
         <Link href="/" aria-label="Back to Coached by ABZ">
-          <Logo className="text-xl" />
+          <Logo serif className="text-[1.625rem]" />
         </Link>
       </div>
       <main className="mx-auto w-full max-w-md flex-1 pb-10 pt-6">{children}</main>

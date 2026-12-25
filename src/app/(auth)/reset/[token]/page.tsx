@@ -24,7 +24,7 @@ export default async function Reset({ params }: { params: Promise<{ token: strin
   const { token } = await params;
   return (
     <div>
-      <h1 className="font-display text-5xl uppercase leading-none">New password</h1>
+      <h1 className="heading text-5xl sm:text-6xl">New password</h1>
       <ActionForm action={resetPasswordAction} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
         <Field label="New password" hint="At least 10 characters.">

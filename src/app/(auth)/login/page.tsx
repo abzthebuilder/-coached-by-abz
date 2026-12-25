@@ -13,7 +13,7 @@ export default async function Login() {
   return (
     <div>
       <div className="eyebrow mb-2">Client portal</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Log in</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Log in</h1>
       <p className="mt-3 text-mute">Your training, targets, check-ins and progress, all in one place.</p>
       <ActionForm action={loginAction} className="mt-8 space-y-4">
         <Field label="Email">

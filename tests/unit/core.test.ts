@@ -166,8 +166,8 @@ describe("email settings check", () => {
 describe("application budget vs packages", () => {
   it("says which package a budget fits", async () => {
     const { budgetFit } = await import("@/content/packages");
-    expect(budgetFit("0-500")).toEqual({ below: true, label: "Below your prices (from £799)" });
-    expect(budgetFit("500-1000")).toEqual({ below: false, label: "Fits Foundation (£799)", klarna: "or 3 × £266.33 with Klarna" });
+    expect(budgetFit("0-500")).toEqual({ below: true, label: "Below your prices (from £1,499)" });
+    expect(budgetFit("500-1000")).toEqual({ below: true, label: "Below your prices (from £1,499)" });
     expect(budgetFit("1000-2500")).toEqual({ below: false, label: "Fits up to Elite (£2,499)", klarna: "or 3 × £833.00 with Klarna" });
     expect(budgetFit("")).toBeNull();
   });
@@ -175,8 +175,18 @@ describe("application budget vs packages", () => {
   it("flags a budget below the programme they picked", async () => {
     const { programFit } = await import("@/content/packages");
     expect(programFit("elite", "0-500")).toEqual({ price: "£2,499 · or 3 × £833.00 with Klarna", warning: "Their budget (£0 – £500) is below Elite." });
-    expect(programFit("foundation", "500-1000")).toEqual({ price: "£799 · or 3 × £266.33 with Klarna", warning: undefined });
+    expect(programFit("transformation", "1000-2500")).toEqual({ price: "£1,499 · or 3 × £499.67 with Klarna", warning: undefined });
+    // A programme no longer offered (older applications) has no price to compare.
+    expect(programFit("foundation", "500-1000")).toBeNull();
     expect(programFit("unsure", "500-1000")).toBeNull();
+  });
+
+  it("names programmes no longer offered on older applications", async () => {
+    const { programName, programShortName, PROGRAM_CHOICES } = await import("@/content/programs");
+    expect(programName("foundation")).toBe("ABZ Foundation (no longer offered)");
+    expect(programShortName("transformation")).toBe("Transformation");
+    expect(programShortName("")).toBeNull();
+    expect(PROGRAM_CHOICES.map((c) => c.key)).toEqual(["transformation", "elite", "unsure"]);
   });
 
   it("works out Klarna pay-in-3 like your price list", async () => {

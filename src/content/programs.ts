@@ -2,7 +2,7 @@
 // which only coach pages use. Edit the wording here.
 
 export type Program = {
-  key: "foundation" | "transformation" | "elite";
+  key: "transformation" | "elite";
   name: string;
   months: number;
   badge?: string;
@@ -13,32 +13,21 @@ export type Program = {
 
 export const PROGRAMS: Program[] = [
   {
-    key: "foundation",
-    name: "Foundation",
-    months: 3,
-    features: [
-      "Personalised training programme",
-      "Personalised calorie & protein targets",
-      "Nutrition guidance",
-      "Monthly progress check-ins",
-      "24/7 messaging access",
-      "Progress tracking & adjustments",
-      "Exercise demonstration resources",
-    ],
-  },
-  {
     key: "transformation",
     name: "Transformation",
     months: 6,
     badge: "Most popular",
-    includes: "Foundation",
     features: [
+      "Personalised training programme",
+      "Personalised calorie & protein targets",
+      "Weekly progress check-ins",
+      "1 private 1:1 coaching call every week",
       "Individual technique reviews",
       "Nutrition & lifestyle coaching",
-      "Weekly progress check-ins",
-      "2 private 1:1 coaching calls per month",
+      "Progress tracking & adjustments",
       "Advanced progression planning",
       "Habit & mindset support",
+      "Exercise demonstration resources",
       "24/7 messaging access",
     ],
   },
@@ -52,12 +41,14 @@ export const PROGRAMS: Program[] = [
       "Priority messaging access",
       "Advanced coaching support",
       "Detailed monthly reviews",
-      "1 private 1:1 coaching call every week",
       "Extra resources & tools",
       "Long-term progression planning",
     ],
   },
 ];
+
+/** Programmes you no longer offer, so older applications still show what was asked for. */
+const RETIRED: Record<string, string> = { foundation: "Foundation" };
 
 /** Answers to "Which programme are you interested in?" on the application form. */
 export const PROGRAM_CHOICES = [
@@ -67,8 +58,16 @@ export const PROGRAM_CHOICES = [
 
 export const programByKey = (key: string | undefined | null) => PROGRAMS.find((p) => p.key === key) ?? null;
 
+/** Short name for the coach's lead list, including programmes no longer offered. */
+export function programShortName(key: string | undefined | null): string | null {
+  if (!key) return null;
+  const p = programByKey(key);
+  if (p) return p.name;
+  return RETIRED[key] ? `${RETIRED[key]} (no longer offered)` : null;
+}
+
 export function programName(key: string) {
   if (key === "unsure") return "Not sure yet";
-  const p = programByKey(key);
-  return p ? `ABZ ${p.name}` : "";
+  const short = programShortName(key);
+  return short ? `ABZ ${short}` : "";
 }

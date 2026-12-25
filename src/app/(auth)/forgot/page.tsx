@@ -11,7 +11,7 @@ export default function Forgot() {
   return (
     <div>
       <div className="eyebrow mb-2">Client portal</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Forgot password</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Forgot password</h1>
       {emailEnabled() ? (
         <>
           <p className="mt-3 text-mute">Enter the email you log in with and I&apos;ll send you a link to choose a new password.</p>

@@ -13,7 +13,7 @@ export type Photo = { file: string; alt: string; position?: string };
 export const photos: Record<"hero" | "about" | "online" | "gym" | "banner", Photo> = {
   hero: { file: "hero.jpg", alt: "ABZ doing cable curls in the gym", position: "50% 40%" },
   about: { file: "about.jpg", alt: "ABZ at 15, skinny and just starting out, next to ABZ today" },
-  online: { file: "online.jpg", alt: "ABZ loading a plate in the gym", position: "50% 35%" },
+  online: { file: "seafront.jpg", alt: "ABZ standing on a seafront path on a sunny day", position: "50% 30%" },
   gym: { file: "gym.jpg", alt: "ABZ in the gym", position: "50% 15%" },
   banner: { file: "banner.jpg", alt: "ABZ facing the gym mirror before a session", position: "50% 38%" },
 };
@@ -65,8 +65,9 @@ export const services = {
     points: [
       "A training plan built for your goal, your equipment and how many days you can train",
       "Calorie, protein, carb and fat targets, plus a daily step goal",
-      "Your own app to log workouts, food (with barcode scanning) and steps",
-      "Weekly or monthly check-ins with a personal reply from me",
+      "Weekly 1:1 calls with me",
+      "Weekly check-ins with a personal reply from me",
+      "Access to my premium app to log workouts, food (with barcode scanning) and steps",
       "Your plan adjusted as you progress, so you don't stall",
       "Access to the private client community: a group chat with me and other clients to share wins, ask questions and stay motivated",
     ],
@@ -94,5 +95,5 @@ export const faqs = [
     q: "Is there a community?",
     a: "Yes. Clients can join a private group chat in the app with me and other clients, to share wins, ask questions and keep each other going. It's for clients only and it's optional. Your logs, photos and check-ins always stay private.",
   },
-  { q: "How do check-ins work?", a: "You fill in a short form in the app every week or month covering weight, sleep, energy, training, nutrition, wins and struggles. I reply personally." },
+  { q: "How do check-ins work?", a: "You fill in a short form in the app every week covering weight, sleep, energy, training, nutrition, wins and struggles. I reply personally." },
 ];

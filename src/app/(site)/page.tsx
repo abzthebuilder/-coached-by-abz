@@ -13,14 +13,14 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-8 md:grid-cols-2 md:items-center md:pt-16">
           <div>
             <div className="eyebrow mb-4">{hero.eyebrow}</div>
-            <h1 className="font-display text-[3.25rem] uppercase leading-[0.95] sm:text-7xl">
+            <h1 className="heading text-[3.25rem] leading-[0.98] sm:text-7xl md:text-8xl">
               {hero.title.map((t, i) => (
-                <span key={t} className={i === hero.title.length - 1 ? "block text-gold" : "block"}>
+                <span key={t} className={i === hero.title.length - 1 ? "block italic text-gold" : "block"}>
                   {t}
                 </span>
               ))}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-mute">{hero.lead}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-mute">{hero.lead}</p>
             <CtaButtons links={links} className="mt-7" />
           </div>
           <GymPhoto photo={photos.hero} priority className="aspect-[4/5] md:aspect-[4/5]" />
@@ -32,7 +32,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-line/60 md:grid-cols-4">
           {outcomes.map((o) => (
             <div key={o.title} className="bg-char p-5">
-              <h2 className="font-display text-2xl uppercase text-gold">{o.title}</h2>
+              <h2 className="heading text-[1.75rem] text-gold">{o.title}</h2>
               <p className="mt-2 text-sm text-mute">{o.body}</p>
             </div>
           ))}
@@ -42,12 +42,12 @@ export default async function Home() {
       {/* Who it's for */}
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="eyebrow mb-2">Who I coach</div>
-        <h2 className="font-display text-4xl uppercase leading-none">Wherever you&apos;re starting from</h2>
+        <h2 className="heading text-[2.625rem] sm:text-5xl">Wherever you&apos;re starting from</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {audiences.map((a, i) => (
             <div key={a.title} className="rounded-2xl border border-line/70 bg-char p-5">
-              <div className="font-display text-sm text-gold">0{i + 1}</div>
-              <h3 className="mt-1 font-display text-2xl uppercase">{a.title}</h3>
+              <div className="heading italic text-lg text-gold">0{i + 1}</div>
+              <h3 className="mt-1 heading text-[1.75rem]">{a.title}</h3>
               <p className="mt-2 text-mute">{a.body}</p>
             </div>
           ))}
@@ -60,7 +60,7 @@ export default async function Home() {
           <GymPhoto photo={photos.about} className="aspect-square" />
           <div>
             <div className="eyebrow mb-2">{story.eyebrow}</div>
-            <h2 className="font-display text-4xl uppercase leading-none">{story.title}</h2>
+            <h2 className="heading text-[2.625rem] sm:text-5xl">{story.title}</h2>
             <p className="mt-5 text-mute">{story.paragraphs[0]}</p>
             <p className="mt-4 text-mute">{story.paragraphs[1]}</p>
             <Link href="/about" className="mt-5 inline-block font-semibold text-gold underline-offset-4 hover:underline">
@@ -73,10 +73,10 @@ export default async function Home() {
       {/* Online coaching */}
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="eyebrow mb-2">How I can help</div>
-        <h2 className="font-display text-4xl uppercase leading-none">{services.online.title}</h2>
-        <p className="mt-2 text-lg text-gold">{services.online.tagline}</p>
+        <h2 className="heading text-[2.625rem] sm:text-5xl">{services.online.title}</h2>
+        <p className="heading mt-3 text-2xl italic text-gold">{services.online.tagline}</p>
         <article className="mt-8 grid overflow-hidden rounded-2xl border border-line/70 bg-char md:grid-cols-2">
-          <GymPhoto photo={photos.online} optional className="aspect-[4/3] rounded-none md:aspect-auto md:min-h-[420px]" />
+          <GymPhoto photo={photos.online} optional className="aspect-[4/5] rounded-none md:aspect-auto md:min-h-[560px]" />
           <div className="flex flex-col p-5 md:p-8">
             <ul className="flex-1 space-y-3">
               {services.online.points.map((p) => (
@@ -102,11 +102,11 @@ export default async function Home() {
       <section className="border-y border-line/60 bg-char">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="eyebrow mb-2">What to expect</div>
-          <h2 className="font-display text-4xl uppercase leading-none">Coaching that keeps you on track</h2>
+          <h2 className="heading text-[2.625rem] sm:text-5xl">Coaching that keeps you on track</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {expectations.map((e) => (
               <div key={e.title} className="rounded-2xl bg-char-2 p-5">
-                <h3 className="font-display text-xl uppercase text-gold">{e.title}</h3>
+                <h3 className="heading text-2xl text-gold">{e.title}</h3>
                 <p className="mt-2 text-sm text-mute">{e.body}</p>
               </div>
             ))}
@@ -124,12 +124,12 @@ export default async function Home() {
       {/* Getting started */}
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="eyebrow mb-2">How to get started</div>
-        <h2 className="font-display text-4xl uppercase leading-none">Three simple steps</h2>
+        <h2 className="heading text-[2.625rem] sm:text-5xl">Three simple steps</h2>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {steps.map((s) => (
             <li key={s.n} className="rounded-2xl border border-line/70 bg-char p-5">
-              <div className="font-display text-4xl text-gold">{s.n}</div>
-              <h3 className="mt-2 font-display text-2xl uppercase">{s.title}</h3>
+              <div className="heading italic text-5xl text-gold">{s.n}</div>
+              <h3 className="mt-2 heading text-[1.75rem]">{s.title}</h3>
               <p className="mt-2 text-mute">{s.body}</p>
             </li>
           ))}

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { fmtDay } from "@/lib/dates";
 import { BUDGET, GOALS, labelFor } from "@/content/apply";
 import { budgetFit } from "@/content/packages";
-import { programByKey } from "@/content/programs";
+import { programShortName } from "@/content/programs";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
 import { Badge, Card, Empty, PageHeader, TabNav, cx, plural } from "@/components/ui";
@@ -123,10 +123,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                           .filter(Boolean)
                           .join(" · ")}
                       </div>
-                      {(l.budget || programByKey(l.program)) && (
+                      {(l.budget || programShortName(l.program)) && (
                         <div className="mt-0.5 text-sm font-semibold">
-                          {programByKey(l.program) && <span className="text-gold">{programByKey(l.program)!.name}</span>}
-                          {programByKey(l.program) && l.budget && <span className="text-mute"> · </span>}
+                          {programShortName(l.program) && <span className="text-gold">{programShortName(l.program)}</span>}
+                          {programShortName(l.program) && l.budget && <span className="text-mute"> · </span>}
                           {l.budget && labelFor(BUDGET, l.budget)}
                         </div>
                       )}

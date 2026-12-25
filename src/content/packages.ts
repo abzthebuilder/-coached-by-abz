@@ -3,13 +3,13 @@
 import { BUDGET } from "./apply";
 import { PROGRAMS, programByKey } from "./programs";
 
-const PRICES: Record<string, number> = { foundation: 799, transformation: 1499, elite: 2499 };
+const PRICES: Record<string, number> = { transformation: 1499, elite: 2499 };
 
 export const PACKAGES = PROGRAMS.map((p) => ({ key: p.key, name: p.name, months: p.months, price: PRICES[p.key] }));
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
-/** Klarna "pay in 3": three equal payments, e.g. £799 → "3 × £266.33". */
+/** Klarna "pay in 3": three equal payments, e.g. £1,499 → "3 × £499.67". */
 export const payIn3 = (price: number) =>
   `3 × £${(Math.round((price * 100) / 3) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 

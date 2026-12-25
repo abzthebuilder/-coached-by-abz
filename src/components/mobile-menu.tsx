@@ -29,7 +29,7 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
               key={i.href}
               href={i.href}
               onClick={() => setOpen(false)}
-              className="block border-b border-line/60 py-4 font-display text-xl uppercase last:border-0"
+              className="block border-b border-line/60 py-4 heading text-2xl last:border-0"
             >
               {i.label}
             </Link>

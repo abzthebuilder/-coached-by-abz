@@ -11,10 +11,10 @@ function Check() {
   );
 }
 
-/** Your three programmes with what's included. No prices: each button opens the application with that programme chosen. */
+/** Your programmes with what's included. No prices: each button opens the application with that programme chosen. */
 export function ProgramCards({ links }: { links: SiteLinks }) {
   return (
-    <div className="grid gap-8 pt-3 md:grid-cols-3 md:gap-5">
+    <div className="grid gap-8 pt-3 md:grid-cols-2 md:gap-6">
       {PROGRAMS.map((p) => (
         <article
           key={p.key}
@@ -31,7 +31,7 @@ export function ProgramCards({ links }: { links: SiteLinks }) {
           )}
           <div className="text-center">
             <div className="text-sm uppercase tracking-[0.3em] text-bone">ABZ</div>
-            <h3 id={`programme-${p.key}`} className="font-display text-4xl uppercase leading-none">
+            <h3 id={`programme-${p.key}`} className="heading text-[2.625rem] leading-none sm:text-5xl">
               <span className="sr-only">ABZ </span>
               {p.name}
             </h3>
@@ -76,12 +76,12 @@ export function ProgramsSection({ links, className }: { links: SiteLinks; classN
   return (
     <section id="programmes" aria-labelledby="programmes-title" className={cx("scroll-mt-24", className)}>
       <div className="eyebrow mb-2">Programmes</div>
-      <h2 id="programmes-title" className="font-display text-4xl uppercase leading-none">
+      <h2 id="programmes-title" className="heading text-[2.625rem] sm:text-5xl">
         Choose your programme
       </h2>
       <p className="mt-3 max-w-2xl text-lg text-mute">
-        Every programme includes your own coaching app, a plan built for you and check-ins with me. Pick the one that fits your goals and
-        apply. I&apos;ll go through everything with you personally before you start.
+        Every programme includes my premium coaching app, a plan built for you, and weekly check-ins and 1:1 calls with me. Pick the one
+        that fits your goals and apply. I&apos;ll go through everything with you personally before you start.
       </p>
       <div className="mt-8">
         <ProgramCards links={links} />

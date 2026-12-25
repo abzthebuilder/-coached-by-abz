@@ -32,7 +32,7 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
   if (!valid)
     return (
       <div>
-        <h1 className="font-display text-4xl uppercase">Invite expired</h1>
+        <h1 className="heading text-[2.625rem] sm:text-5xl">Invite expired</h1>
         <p className="mt-3 text-mute">This link has expired or has already been used. Ask your coach to send a new one.</p>
         <p className="mt-6 text-sm text-mute">Already set up your account?</p>
         <ButtonLink href="/login" variant="ghost" className="mt-2 w-full">
@@ -43,7 +43,7 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
   return (
     <div>
       <div className="eyebrow mb-2">Welcome to the team</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Set up your account</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Set up your account</h1>
       <p className="mt-3 text-mute">
         Create a password for <span className="text-bone">{invite.email}</span>. You&apos;ll use it to log in to your portal.
       </p>

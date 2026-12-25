@@ -10,7 +10,7 @@ export default async function Coaching() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="eyebrow mb-2">Coaching</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Online coaching</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Online coaching</h1>
       <p className="mt-4 max-w-2xl text-lg text-mute">
         A plan built for you, a coach who keeps you accountable and an app that shows you it&apos;s working. All on your
         own schedule, wherever you train.
@@ -20,8 +20,8 @@ export default async function Coaching() {
         <section key={s.title} className={hasPhoto(photo) ? "mt-12 grid gap-6 md:grid-cols-2 md:items-center" : "mt-12 max-w-2xl"}>
           <GymPhoto photo={photo} optional className={i % 2 ? "aspect-[4/3] md:order-2" : "aspect-[4/3]"} />
           <div>
-            <h2 className="font-display text-4xl uppercase">What you get</h2>
-            <p className="mt-1 text-lg text-gold">{s.tagline}</p>
+            <h2 className="heading text-[2.625rem] sm:text-5xl">What you get</h2>
+            <p className="heading mt-2 text-2xl italic text-gold">{s.tagline}</p>
             <ul className="mt-5 space-y-3">
               {s.points.map((p) => (
                 <li key={p} className="flex gap-3 text-mute">
@@ -43,11 +43,11 @@ export default async function Coaching() {
       <ProgramsSection links={links} className="mt-16" />
 
       <section className="mt-16">
-        <h2 className="font-display text-3xl uppercase">Who it&apos;s for</h2>
+        <h2 className="heading text-4xl sm:text-[2.75rem]">Who it&apos;s for</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           {audiences.map((a) => (
             <div key={a.title} className="rounded-2xl border border-line/70 bg-char p-5">
-              <h3 className="font-display text-xl uppercase text-gold">{a.title}</h3>
+              <h3 className="heading text-2xl text-gold">{a.title}</h3>
               <p className="mt-2 text-sm text-mute">{a.body}</p>
             </div>
           ))}
@@ -55,11 +55,11 @@ export default async function Coaching() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-3xl uppercase">What you can expect</h2>
+        <h2 className="heading text-4xl sm:text-[2.75rem]">What you can expect</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {expectations.map((e) => (
             <div key={e.title} className="rounded-2xl bg-char p-5">
-              <h3 className="font-display text-xl uppercase text-gold">{e.title}</h3>
+              <h3 className="heading text-2xl text-gold">{e.title}</h3>
               <p className="mt-2 text-sm text-mute">{e.body}</p>
             </div>
           ))}
@@ -67,7 +67,7 @@ export default async function Coaching() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-3xl uppercase">Questions</h2>
+        <h2 className="heading text-4xl sm:text-[2.75rem]">Questions</h2>
         <div className="mt-5 divide-y divide-line/60 rounded-2xl border border-line/70 bg-char">
           {faqs.map((f) => (
             <details key={f.q} className="group p-5">

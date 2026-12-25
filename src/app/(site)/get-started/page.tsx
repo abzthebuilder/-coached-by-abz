@@ -9,7 +9,7 @@ export default async function GetStarted() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="eyebrow mb-2">Get started</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Ready when you are</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Ready when you are</h1>
       <p className="mt-4 text-lg text-mute">
         Online coaching starts with a short application so I can understand your goals, your training history and your
         schedule. I&apos;ll get back to you personally.
@@ -18,9 +18,9 @@ export default async function GetStarted() {
       <ol className="mt-10 space-y-4">
         {steps.map((s) => (
           <li key={s.n} className="flex gap-4 rounded-2xl border border-line/70 bg-char p-5">
-            <div className="font-display text-4xl text-gold">{s.n}</div>
+            <div className="heading italic text-5xl text-gold">{s.n}</div>
             <div>
-              <h2 className="font-display text-2xl uppercase">{s.title}</h2>
+              <h2 className="heading text-[1.75rem]">{s.title}</h2>
               <p className="mt-1 text-mute">{s.body}</p>
             </div>
           </li>

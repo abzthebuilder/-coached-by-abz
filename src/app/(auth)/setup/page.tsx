@@ -14,7 +14,7 @@ export default async function Setup() {
   return (
     <div>
       <div className="eyebrow mb-2">One-time setup</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Create the coach account</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Create the coach account</h1>
       <p className="mt-3 text-mute">This page closes for good once the coach account exists.</p>
       <ActionForm action={createFirstCoachAction} className="mt-8 space-y-4">
         <TimezoneInput />

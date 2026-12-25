@@ -9,7 +9,7 @@ import { ChoiceChips } from "./choice-chips";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 
 const opts = (list: readonly { key: string; label: string }[]) => list.map((x) => ({ value: x.key, label: x.label }));
-const BIG = "mb-5 block font-display text-3xl uppercase leading-tight";
+const BIG = "mb-5 block heading text-[2rem] leading-tight";
 
 type Step = {
   key: string;
@@ -365,7 +365,7 @@ export function ApplyForm({ program }: { program?: string }) {
         <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-gold/10 p-4">
           <div>
             <div className="eyebrow">You&apos;re applying for</div>
-            <div className="font-display text-2xl uppercase leading-tight">ABZ {chosen.name}</div>
+            <div className="heading text-[1.75rem] leading-tight">ABZ {chosen.name}</div>
             <div className="text-sm text-mute">{chosen.months} months</div>
           </div>
           <a href="/coaching#programmes" className="flex min-h-11 items-center px-2 text-sm font-semibold text-gold underline underline-offset-4">

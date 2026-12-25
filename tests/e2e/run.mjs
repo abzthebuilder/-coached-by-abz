@@ -159,10 +159,16 @@ try {
     }
     // Programmes: shown with what's included, no prices; each opens the application with it chosen.
     await p.goto("/coaching");
-    for (const name of ["Foundation", "Transformation", "Elite"]) await p.getByRole("heading", { name: `ABZ ${name}`, exact: true }).waitFor();
+    for (const name of ["Transformation", "Elite"]) await p.getByRole("heading", { name: `ABZ ${name}`, exact: true }).waitFor();
+    assert.equal(await p.getByRole("heading", { name: "ABZ Foundation" }).count(), 0, "3-month programme removed");
+    assert.equal(await p.locator('a[href^="/apply?program="]').count(), 2, "two programmes");
     await p.getByText("Most popular", { exact: true }).waitFor();
     await p.getByText("Best results package", { exact: true }).waitFor();
-    await p.getByText("2 private 1:1 coaching calls per month").waitFor();
+    await p.getByText("1 private 1:1 coaching call every week").waitFor();
+    // What you get: weekly only, with 1:1 calls and the app.
+    for (const t of ["Weekly 1:1 calls with me", "Weekly check-ins with a personal reply from me"]) await p.getByText(t, { exact: true }).waitFor();
+    await p.getByText(/^Access to my premium app/).waitFor();
+    assert.ok(!/monthly check-ins|weekly or monthly|every week or month/i.test(await p.locator("main").innerText()), "no monthly check-ins on /coaching");
     assert.equal(await p.getByRole("link", { name: "Apply for Transformation" }).getAttribute("href"), "/apply?program=transformation");
     await p.goto("/");
     await p.getByRole("link", { name: "Choose your programme" }).click();

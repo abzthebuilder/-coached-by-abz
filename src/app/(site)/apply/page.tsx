@@ -12,7 +12,7 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="eyebrow mb-2">Application sent</div>
-        <h1 className="font-display text-5xl uppercase leading-none">Thanks for applying</h1>
+        <h1 className="heading text-5xl sm:text-6xl">Thanks for applying</h1>
         <p className="mx-auto mt-5 max-w-md text-lg text-mute">
           I&apos;ll read your application and get back to you personally by email{" "}
           <span className="whitespace-nowrap">(or on Instagram, if you gave your username)</span>.
@@ -26,7 +26,7 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <div className="eyebrow mb-2">Online coaching</div>
-      <h1 className="font-display text-5xl uppercase leading-none">Apply</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Apply</h1>
       <p className="mt-4 text-lg text-mute">
         A few quick questions about you and your goals, one at a time. It takes about two minutes, and I read every application personally.
       </p>
