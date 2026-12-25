@@ -8,7 +8,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const links = await getSiteLinks();
   return (
     <div className={`site ${serif.variable}`}>
-      <SiteHeader />
+      <SiteHeader links={links} />
       <main>{children}</main>
       <SiteFooter links={links} />
     </div>

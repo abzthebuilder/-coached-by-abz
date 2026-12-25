@@ -135,6 +135,7 @@ body {
   letter-spacing: -0.01em;
   line-height: 1.04;
   text-wrap: balance;
+  font-variant-numeric: lining-nums; /* full-height figures: "12 months", "01" */
 }
 
 .tabular {
@@ -203,6 +204,54 @@ select.field.field-tight {
   height: 1px;
   background: currentColor;
   opacity: 0.7;
+}
+
+/* Public site and login pages only (the client app and coach dashboard are untouched):
+   warmer greys to sit with the gold, readable small print, and crisp edges instead of rounded cards. */
+.site {
+  --color-line: #2f2b25;
+  --color-mute: #b4aea3;
+  --color-faint: #918b80;
+  --radius-xl: 0.1875rem;
+  --radius-2xl: 0.1875rem;
+}
+.site .field,
+.site .unit-box {
+  border-radius: 0.1875rem;
+}
+.site a,
+.site summary {
+  transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+/* The hero photo melts into the page: from below on a phone, from the left on a bigger screen. */
+.hero-fade {
+  background: linear-gradient(to top, var(--color-ink) 2%, rgb(10 10 10 / 0.72) 22%, transparent 52%);
+}
+@media (min-width: 48rem) {
+  .hero-fade {
+    background: linear-gradient(to right, var(--color-ink) 0%, rgb(10 10 10 / 0.6) 22%, transparent 48%),
+      linear-gradient(to top, var(--color-ink) 0%, transparent 18%);
+  }
+}
+
+/* Sections ease in as they're scrolled to. Browsers without scroll timelines, and anyone who has
+   asked for less motion, simply see everything straight away. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+  }
 }
 
 .safe-bottom {

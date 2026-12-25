@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "12mb" },
   },
   poweredByHeader: false,
+  // 90 is used for ABZ's own photos on the public site, so they stay sharp.
+  images: { qualities: [75, 90] },
   async headers() {
     return [
       {

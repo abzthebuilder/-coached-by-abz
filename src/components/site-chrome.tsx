@@ -13,38 +13,65 @@ const NAV = [
   { href: "/get-started", label: "Get started" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ links }: { links: SiteLinks }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-ink/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" aria-label="Coached by ABZ home">
           <Logo serif className="text-[1.625rem]" />
         </Link>
-        <nav className="hidden items-center gap-6 text-sm md:flex">
+        <nav className="hidden items-center gap-7 text-sm md:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="text-mute hover:text-bone">
               {n.label}
             </Link>
           ))}
-          <ButtonLink href="/login" variant="outline" className="min-h-10 px-4 text-sm">
+          <Link href="/login" className="text-mute hover:text-bone">
             Client Login
-          </ButtonLink>
+          </Link>
+          <ApplyLink links={links} className="min-h-10! px-5 text-sm" />
         </nav>
-        <MobileMenu items={[...NAV, { href: "/login", label: "Client Login" }]} />
+        <div className="flex items-center gap-2 md:hidden">
+          <ApplyLink links={links} className="min-h-11! px-4 text-sm max-[359px]:hidden" />
+          <MobileMenu items={[...NAV, { href: "/login", label: "Client Login" }]} />
+        </div>
       </div>
     </header>
   );
 }
 
-export function CtaButtons({ links, className, stacked }: { links: SiteLinks; className?: string; stacked?: boolean }) {
+/** The short "Apply" button in the header. */
+function ApplyLink({ links, className }: { links: SiteLinks; className?: string }) {
   return (
-    <div className={cx("flex flex-col gap-3", !stacked && "sm:flex-row sm:flex-wrap", className)}>
-      <ButtonLink href={links.applyUrl} external={links.applyExternal} variant="gold">
+    <ButtonLink href={links.applyUrl} external={links.applyExternal} variant="outline" aria-label="Apply for Online Coaching" className={className}>
+      Apply
+    </ButtonLink>
+  );
+}
+
+/** The gold Apply button, with an optional quieter link beside it. One gold button per screen keeps it the obvious next step. */
+export function CtaButtons({
+  links,
+  className,
+  secondary,
+}: {
+  links: SiteLinks;
+  className?: string;
+  secondary?: { href: string; label: string };
+}) {
+  return (
+    <div className={cx("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6", className)}>
+      <ButtonLink href={links.applyUrl} external={links.applyExternal} variant="gold" className="min-h-14 px-8">
         Apply for Online Coaching
       </ButtonLink>
-      <ButtonLink href="/login" variant="ghost">
-        Client Login
-      </ButtonLink>
+      {secondary && (
+        <Link
+          href={secondary.href}
+          className="inline-flex min-h-11 items-center justify-center font-semibold text-bone underline decoration-gold/60 underline-offset-8 hover:text-gold"
+        >
+          {secondary.label}
+        </Link>
+      )}
     </div>
   );
 }
@@ -52,7 +79,7 @@ export function CtaButtons({ links, className, stacked }: { links: SiteLinks; cl
 export function SiteFooter({ links }: { links: SiteLinks }) {
   return (
     <footer className="border-t border-line/60 bg-char">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.2fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.6fr_1fr] md:py-16">
         <div>
           <Logo serif className="text-3xl" />
           <p className="mt-3 max-w-sm text-sm text-mute">
@@ -94,7 +121,23 @@ export function SiteFooter({ links }: { links: SiteLinks }) {
             </div>
           )}
         </div>
-        <CtaButtons links={links} stacked />
+        <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-6 text-[15px]">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="flex min-h-11 items-center text-mute hover:text-bone">
+              {n.label}
+            </Link>
+          ))}
+          <Link href="/login" className="flex min-h-11 items-center text-mute hover:text-bone">
+            Client Login
+          </Link>
+          <Link
+            href={links.applyUrl}
+            {...(links.applyExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="col-span-2 flex min-h-11 items-center font-semibold text-gold hover:text-gold-bright"
+          >
+            Apply for Online Coaching
+          </Link>
+        </nav>
       </div>
       <div className="border-t border-line/60 py-5 text-center text-xs text-faint">
         © {new Date().getFullYear()} Coached by ABZ ·{" "}
@@ -134,7 +177,7 @@ export function GymPhoto({
   const exists = hasPhoto(photo);
   if (!exists && optional) return null;
   return (
-    <div className={cx("relative overflow-hidden rounded-2xl bg-char-2", className)}>
+    <div className={cx("relative overflow-hidden bg-char-2", className)}>
       {exists ? (
         <Image
           src={`/images/${photo.file}`}
@@ -142,6 +185,7 @@ export function GymPhoto({
           fill
           priority={priority}
           sizes={sizes}
+          quality={90}
           className="object-cover"
           style={photo.position ? { objectPosition: photo.position } : undefined}
         />

@@ -1,5 +1,7 @@
 import { ProgramsSection } from "@/components/program-cards";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
+import { Columns, H2, PointList, Rows } from "@/components/site-sections";
+import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
 import { audiences, expectations, faqs, photos, services } from "@/content/site";
 
@@ -8,80 +10,61 @@ export const metadata = { title: "Coaching" };
 export default async function Coaching() {
   const links = await getSiteLinks();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="eyebrow mb-2">Coaching</div>
-      <h1 className="heading text-5xl sm:text-6xl">Online coaching</h1>
-      <p className="mt-4 max-w-2xl text-lg text-mute">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:pb-24 md:pt-20">
+      <div className="eyebrow mb-4">Coaching</div>
+      <h1 className="heading text-[3.5rem] sm:text-7xl">Online coaching</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mute">
         A plan built for you, a coach who keeps you accountable and an app that shows you it&apos;s working. All on your
         own schedule, wherever you train.
       </p>
 
-      {[{ s: services.online, photo: photos.gym, cta: { href: "#programmes", label: "Choose your programme" } }].map(({ s, photo, cta }, i) => (
-        <section key={s.title} className={hasPhoto(photo) ? "mt-12 grid gap-6 md:grid-cols-2 md:items-center" : "mt-12 max-w-2xl"}>
-          <GymPhoto photo={photo} optional className={i % 2 ? "aspect-[4/3] md:order-2" : "aspect-[4/3]"} />
-          <div>
-            <h2 className="heading text-[2.625rem] sm:text-5xl">What you get</h2>
-            <p className="heading mt-2 text-2xl italic text-gold">{s.tagline}</p>
-            <ul className="mt-5 space-y-3">
-              {s.points.map((p) => (
-                <li key={p} className="flex gap-3 text-mute">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={cta.href}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gold px-5 font-semibold text-ink hover:bg-gold-bright sm:w-auto"
-            >
-              {cta.label}
-            </a>
-          </div>
-        </section>
-      ))}
-
-      <ProgramsSection links={links} className="mt-16" />
-
-      <section className="mt-16">
-        <h2 className="heading text-4xl sm:text-[2.75rem]">Who it&apos;s for</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {audiences.map((a) => (
-            <div key={a.title} className="rounded-2xl border border-line/70 bg-char p-5">
-              <h3 className="heading text-2xl text-gold">{a.title}</h3>
-              <p className="mt-2 text-sm text-mute">{a.body}</p>
-            </div>
-          ))}
+      <section className={cx("mt-14 md:mt-20", hasPhoto(photos.gym) ? "grid gap-10 md:grid-cols-2 md:gap-16" : "max-w-2xl")}>
+        <GymPhoto photo={photos.gym} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[560px]" />
+        <div className="reveal md:py-4">
+          <h2 className={H2}>What you get</h2>
+          <p className="heading mt-4 text-2xl italic text-gold sm:text-[1.75rem]">{services.online.tagline}</p>
+          <PointList points={services.online.points} className="mt-8" />
+          <a
+            href="#programmes"
+            className="mt-6 inline-flex min-h-11 items-center font-semibold text-bone underline decoration-gold/60 underline-offset-8 hover:text-gold"
+          >
+            Choose your programme
+          </a>
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="heading text-4xl sm:text-[2.75rem]">What you can expect</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {expectations.map((e) => (
-            <div key={e.title} className="rounded-2xl bg-char p-5">
-              <h3 className="heading text-2xl text-gold">{e.title}</h3>
-              <p className="mt-2 text-sm text-mute">{e.body}</p>
-            </div>
-          ))}
+      <ProgramsSection links={links} className="mt-20 md:mt-28" />
+
+      <section className="mt-20 grid gap-8 md:mt-28 md:grid-cols-[1fr_1.35fr] md:gap-16">
+        <h2 className={H2}>Who it&apos;s for</h2>
+        <div className="reveal">
+          <Rows items={audiences} />
         </div>
       </section>
 
-      <section className="mt-16">
-        <h2 className="heading text-4xl sm:text-[2.75rem]">Questions</h2>
-        <div className="mt-5 divide-y divide-line/60 rounded-2xl border border-line/70 bg-char">
+      <section className="mt-20 md:mt-28">
+        <h2 className={H2}>What you can expect</h2>
+        <Columns items={expectations} className="reveal mt-10 lg:grid-cols-4" />
+      </section>
+
+      <section className="mt-20 grid gap-8 md:mt-28 md:grid-cols-[1fr_1.35fr] md:gap-16">
+        <h2 className={H2}>Questions</h2>
+        <div className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (
-            <details key={f.q} className="group p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            <details key={f.q} className="group">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium hover:text-gold [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span aria-hidden className="text-gold transition group-open:rotate-45">+</span>
+                <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-gold transition-transform duration-200 group-open:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <path d="M8 2v12M2 8h12" />
+                </svg>
               </summary>
-              <p className="mt-3 text-mute">{f.a}</p>
+              <p className="max-w-xl pb-6 leading-relaxed text-mute">{f.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <CtaButtons links={links} className="mt-12" />
+      <CtaButtons links={links} className="mt-14" />
     </div>
   );
 }

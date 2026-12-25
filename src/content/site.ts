@@ -11,7 +11,7 @@ export const social = {
 export type Photo = { file: string; alt: string; position?: string };
 
 export const photos: Record<"hero" | "about" | "online" | "gym" | "banner", Photo> = {
-  hero: { file: "hero.jpg", alt: "ABZ doing cable curls in the gym", position: "50% 40%" },
+  hero: { file: "hero.jpg", alt: "ABZ doing cable curls in the gym", position: "50% 28%" },
   about: { file: "about.jpg", alt: "ABZ at 15, skinny and just starting out, next to ABZ today" },
   online: { file: "seafront.jpg", alt: "ABZ standing on a seafront path on a sunny day", position: "50% 30%" },
   gym: { file: "gym.jpg", alt: "ABZ in the gym", position: "50% 15%" },

@@ -24,8 +24,8 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
     );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="eyebrow mb-2">Online coaching</div>
+    <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 md:pt-20">
+      <div className="eyebrow mb-4">Online coaching</div>
       <h1 className="heading text-5xl sm:text-6xl">Apply</h1>
       <p className="mt-4 text-lg text-mute">
         A few quick questions about you and your goals, one at a time. It takes about two minutes, and I read every application personally.
