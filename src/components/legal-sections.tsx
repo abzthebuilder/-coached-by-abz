@@ -22,9 +22,9 @@ export function LegalSections({ sections }: { sections: Section[] }) {
     <div className="space-y-10">
       {sections.map((s) => (
         <section key={s.heading}>
-          <h2 className="font-display text-2xl uppercase text-gold">{s.heading}</h2>
+          <h2 className="text-xl font-semibold text-bone">{s.heading}</h2>
           {s.paragraphs?.map((p) => (
-            <p key={p} className="mt-3 text-mute">
+            <p key={p} className="mt-3 leading-relaxed text-mute">
               {withEmail(p)}
             </p>
           ))}

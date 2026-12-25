@@ -13,8 +13,8 @@ const BIG = "mb-5 block heading text-[2rem] leading-tight";
 
 type Step = {
   key: string;
-  /** Shown when a required answer is missing or invalid. */
-  need?: string;
+  /** Shown when a required answer is missing or invalid. One message, or one per field when a screen has several. */
+  need?: string | Record<string, string>;
   /** Extra check: returns a message if the answer can't be accepted. */
   check?: (form: HTMLFormElement) => string | null;
   body: ReactNode;
@@ -116,39 +116,42 @@ function AboutYou() {
 
 const ALL_STEPS: Step[] = [
   {
-    key: "name",
-    need: "Enter your name.",
-    body: (
-      <Question id="ap-name" label="What's your name?">
-        <input id="ap-name" className="field" name="name" autoComplete="name" required maxLength={120} />
-      </Question>
-    ),
-  },
-  {
-    key: "email",
-    need: "Enter a valid email address.",
-    body: (
-      <Question id="ap-email" label="What's your email?" hint="So I can get back to you.">
-        <input id="ap-email" className="field" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} />
-      </Question>
-    ),
-  },
-  {
-    key: "instagram",
+    key: "contact",
+    need: { name: "Enter your name.", email: "Enter a valid email address." },
     check: instagramProblem,
     body: (
-      <Question id="ap-instagram" label="What's your Instagram?" hint="Optional. Your username, if you'd rather chat there. Tap Next to skip.">
-        <input
-          id="ap-instagram"
-          className="field"
-          name="instagram"
-          placeholder="@yourname"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={80}
-        />
-      </Question>
+      <div>
+        <h2 className={BIG}>Your details</h2>
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="ap-name" className="label">
+              What&apos;s your name?
+            </label>
+            <input id="ap-name" className="field" name="name" autoComplete="name" required maxLength={120} />
+          </div>
+          <div>
+            <label htmlFor="ap-email" className="label">
+              What&apos;s your email?
+            </label>
+            <input id="ap-email" className="field" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} />
+          </div>
+          <div>
+            <label htmlFor="ap-instagram" className="label">
+              What&apos;s your Instagram? (optional)
+            </label>
+            <input
+              id="ap-instagram"
+              className="field"
+              name="instagram"
+              placeholder="@yourname"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={80}
+            />
+          </div>
+        </div>
+      </div>
     ),
   },
   {
@@ -176,27 +179,27 @@ const ALL_STEPS: Step[] = [
     body: <AboutYou />,
   },
   {
-    key: "experience",
-    need: "Choose your training experience.",
-    body: <ChoiceChips name="experience" legend="What's your training experience?" options={opts(EXPERIENCE)} cols={1} legendClassName={BIG} />,
-  },
-  {
-    key: "daysPerWeek",
-    need: "Choose how many days a week you can train.",
+    key: "training",
+    need: {
+      experience: "Choose your training experience.",
+      daysPerWeek: "Choose how many days a week you can train.",
+      trainsAt: "Choose where you'll train.",
+    },
     body: (
-      <ChoiceChips
-        name="daysPerWeek"
-        legend="How many days a week can you train?"
-        options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) }))}
-        cols={7}
-        legendClassName={BIG}
-      />
+      <div>
+        <h2 className={BIG}>Your training</h2>
+        <div className="space-y-6">
+          <ChoiceChips name="experience" legend="What's your training experience?" options={opts(EXPERIENCE)} cols={1} />
+          <ChoiceChips
+            name="daysPerWeek"
+            legend="How many days a week can you train?"
+            options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) }))}
+            cols={7}
+          />
+          <ChoiceChips name="trainsAt" legend="Where will you train?" options={opts(TRAINS_AT)} cols={3} />
+        </div>
+      </div>
     ),
-  },
-  {
-    key: "trainsAt",
-    need: "Choose where you'll train.",
-    body: <ChoiceChips name="trainsAt" legend="Where will you train?" options={opts(TRAINS_AT)} cols={1} legendClassName={BIG} />,
   },
   {
     key: "injuries",
@@ -235,25 +238,20 @@ const ALL_STEPS: Step[] = [
     ),
   },
   {
-    key: "heardFrom",
-    body: (
-      <ChoiceChips
-        name="heardFrom"
-        legend="How did you hear about me?"
-        hint="Optional. Tap Next to skip."
-        options={HEARD_FROM.map((h) => ({ value: h, label: h }))}
-        cols={1}
-        required={false}
-        legendClassName={BIG}
-      />
-    ),
-  },
-  {
     key: "agree",
     need: "Please tick both boxes to send your application.",
     body: (
       <div className="space-y-3">
         <h2 className={BIG}>Last step</h2>
+        <div className="pb-3">
+          <ChoiceChips
+            name="heardFrom"
+            legend="How did you hear about me? (optional)"
+            options={HEARD_FROM.map((h) => ({ value: h, label: h }))}
+            cols={2}
+            required={false}
+          />
+        </div>
         <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
           <input type="checkbox" name="terms" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
           <span>
@@ -280,7 +278,7 @@ const ALL_STEPS: Step[] = [
   },
 ];
 
-/** The application form, one question at a time. Answers are kept when going back, and checked before moving on. */
+/** The application form, a few questions at a time. Answers are kept when going back, and checked before moving on. */
 /** `program`: chosen on a programme card, so that question is skipped and shown at the top instead. */
 export function ApplyForm({ program }: { program?: string }) {
   const chosen = programByKey(program);
@@ -300,7 +298,8 @@ export function ApplyForm({ program }: { program?: string }) {
     const el = f?.querySelector<HTMLElement>(`[data-step="${i}"]`);
     if (!f || !el) return null;
     const fields = el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
-    for (const field of fields) if (!field.checkValidity()) return STEPS[i].need ?? "Check your answer.";
+    const { need } = STEPS[i];
+    for (const field of fields) if (!field.checkValidity()) return (typeof need === "string" ? need : need?.[field.name]) ?? "Check your answer.";
     return STEPS[i].check?.(f) ?? null;
   }
 
@@ -312,7 +311,13 @@ export function ApplyForm({ program }: { program?: string }) {
 
   function next() {
     const p = problem(at);
-    if (p) return setError(p);
+    if (p) {
+      setError(p);
+      // Put the cursor in the box that needs fixing (choices are left alone: they're all in view).
+      const step = form.current?.querySelector(`[data-step="${at}"]`);
+      step?.querySelector<HTMLElement>("input:invalid:not([type=radio]):not([type=checkbox]), textarea:invalid")?.focus();
+      return;
+    }
     go(Math.min(at + 1, STEPS.length - 1));
   }
 

@@ -24,7 +24,7 @@ export function ProgramCards({ links }: { links: SiteLinks }) {
                 <span className="sr-only">ABZ </span>
                 {p.name}
               </h3>
-              <div className="heading mt-3 text-2xl italic text-mute">{p.months} months</div>
+              <div className="mt-3 text-lg text-mute">{p.months} months</div>
             </div>
             <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
               {p.includes && (

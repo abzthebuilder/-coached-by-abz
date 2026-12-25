@@ -8,8 +8,7 @@ export const metadata = {
 
 export default function Terms() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <div className="eyebrow mb-2">Terms</div>
+    <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 md:pt-20">
       <h1 className="heading text-5xl sm:text-6xl">Terms &amp; health disclaimer</h1>
       <p className="mt-4 text-lg text-mute">Please read these before you start coaching. They&apos;re written in plain English.</p>
 

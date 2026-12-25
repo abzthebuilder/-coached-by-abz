@@ -12,7 +12,6 @@ export default async function About() {
       <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-start md:gap-16">
         <GymPhoto photo={photos.about} priority className="-mx-4 aspect-square md:sticky md:top-24 md:mx-0" />
         <div>
-          <div className="eyebrow mb-4">{story.eyebrow}</div>
           <h1 className="heading text-5xl sm:text-7xl">{story.title}</h1>
           {story.paragraphs.map((p) => (
             <p key={p} className="mt-5 text-lg leading-relaxed text-mute">

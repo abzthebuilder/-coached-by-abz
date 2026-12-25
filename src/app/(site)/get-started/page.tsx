@@ -9,7 +9,6 @@ export default async function GetStarted() {
   const links = await getSiteLinks();
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 md:pt-20">
-      <div className="eyebrow mb-4">Get started</div>
       <h1 className="heading text-[3.25rem] sm:text-7xl">Ready when you are</h1>
       <p className="mt-5 text-lg leading-relaxed text-mute">
         Online coaching starts with a short application so I can understand your goals, your training history and your

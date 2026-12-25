@@ -230,7 +230,7 @@ select.field.field-tight {
 
 /* The hero photo melts into the page: from below on a phone, from the left on a bigger screen. */
 .hero-fade {
-  background: linear-gradient(to top, var(--color-ink) 2%, rgb(10 10 10 / 0.72) 22%, transparent 52%);
+  background: linear-gradient(to top, var(--color-ink) 1%, rgb(10 10 10 / 0.78) 18%, transparent 38%);
 }
 @media (min-width: 48rem) {
   .hero-fade {

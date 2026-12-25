@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "./ui";
 
+/** Small titles (list items, columns): the body font, so the big Anton headings keep their impact. */
+export const SMALL_TITLE = "text-lg font-semibold leading-snug text-bone text-balance sm:text-xl";
+
 /** Section headings on the public site. */
 export const H2 = "heading text-[2.625rem] sm:text-6xl";
 
@@ -52,12 +55,12 @@ export function Rows({
       {items.map((it, i) => (
         <li key={it.title} className={cx("py-6 md:py-7", numbered && "grid grid-cols-[3rem_1fr] sm:grid-cols-[4.5rem_1fr]")}>
           {numbered && (
-            <span aria-hidden className="heading pt-0.5 text-2xl italic text-gold sm:text-[1.75rem]">
+            <span aria-hidden className="heading text-2xl leading-7! text-gold sm:text-[1.75rem]">
               {it.n ?? `0${i + 1}`}
             </span>
           )}
           <div>
-            <Heading className="heading text-[1.75rem] sm:text-[2rem]">{it.title}</Heading>
+            <Heading className={SMALL_TITLE}>{it.title}</Heading>
             <p className="mt-2 max-w-xl leading-relaxed text-mute">{it.body}</p>
           </div>
         </li>
@@ -72,7 +75,7 @@ export function Columns({ items, className, headingAs: Heading = "h3" }: { items
     <ul className={cx("grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-8", className)}>
       {items.map((it) => (
         <li key={it.title} className="border-t border-gold/50 pt-4">
-          <Heading className="heading text-xl min-[360px]:text-2xl sm:text-[1.75rem]">{it.title}</Heading>
+          <Heading className={SMALL_TITLE}>{it.title}</Heading>
           <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-mute">{it.body}</p>
         </li>
       ))}

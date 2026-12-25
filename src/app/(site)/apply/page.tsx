@@ -11,11 +11,10 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
   if (sent)
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <div className="eyebrow mb-2">Application sent</div>
         <h1 className="heading text-5xl sm:text-6xl">Thanks for applying</h1>
         <p className="mx-auto mt-5 max-w-md text-lg text-mute">
           I&apos;ll read your application and get back to you personally by email{" "}
-          <span className="whitespace-nowrap">(or on Instagram, if you gave your username)</span>.
+          <span className="sm:whitespace-nowrap">(or on Instagram, if you gave your username)</span>.
         </p>
         <Link href="/" className="mt-8 inline-flex min-h-12 items-center rounded-xl border border-line px-5 font-semibold">
           Back to the home page
@@ -25,10 +24,9 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 md:pt-20">
-      <div className="eyebrow mb-4">Online coaching</div>
-      <h1 className="heading text-5xl sm:text-6xl">Apply</h1>
+      <h1 className="heading text-5xl sm:text-6xl">Apply for coaching</h1>
       <p className="mt-4 text-lg text-mute">
-        A few quick questions about you and your goals, one at a time. It takes about two minutes, and I read every application personally.
+        A few quick questions about you and your goals. It takes about two minutes, and I read every application personally.
       </p>
 
       <div className="mt-8">

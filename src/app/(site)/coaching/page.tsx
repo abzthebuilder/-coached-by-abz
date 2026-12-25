@@ -11,7 +11,6 @@ export default async function Coaching() {
   const links = await getSiteLinks();
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:pb-24 md:pt-20">
-      <div className="eyebrow mb-4">Coaching</div>
       <h1 className="heading text-[3.5rem] sm:text-7xl">Online coaching</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mute">
         A plan built for you, a coach who keeps you accountable and an app that shows you it&apos;s working. All on your

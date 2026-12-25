@@ -4,7 +4,7 @@ import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { Columns, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
-import { audiences, expectations, hero, outcomes, photos, services, steps, story } from "@/content/site";
+import { audiences, expectations, hero, photos, services, steps, story } from "@/content/site";
 
 export default async function Home() {
   const links = await getSiteLinks();
@@ -13,16 +13,16 @@ export default async function Home() {
     <>
       {/* Hero: the photo runs to the edge of the screen and fades into the page. */}
       <section className="relative overflow-hidden">
-        <div className="relative h-[46svh] max-h-[460px] min-h-[300px] md:absolute md:inset-y-0 md:right-0 md:h-auto md:max-h-none md:w-[56%]">
-          <GymPhoto photo={photos.hero} priority className="h-full" sizes="(min-width: 768px) 56vw, 100vw" />
+        <div className="relative h-[52svh] max-h-[480px] min-h-[340px] md:absolute md:inset-y-0 md:right-0 md:h-auto md:max-h-none md:w-[56%] md:max-w-[58rem]">
+          <GymPhoto photo={photos.hero} priority className="h-full [&_img]:object-[50%_62%] md:[&_img]:object-center" sizes="(min-width: 768px) 56vw, 100vw" />
           <div aria-hidden className="hero-fade absolute inset-0" />
         </div>
-        <div className="relative mx-auto max-w-6xl px-4 md:flex md:min-h-[min(calc(100dvh-4rem),50rem)] md:items-center">
-          <div className="-mt-24 pb-16 md:mt-0 md:max-w-[25rem] md:py-20 lg:max-w-[34rem]">
+        <div className="relative mx-auto max-w-6xl px-4 md:flex md:min-h-[min(calc(100dvh-4rem),58rem)] md:items-center">
+          <div className="-mt-14 pb-16 md:mt-0 md:max-w-[21.5rem] md:py-20 lg:max-w-[34rem]">
             <div className="eyebrow mb-4">{hero.eyebrow}</div>
-            <h1 className="heading text-[3.125rem] leading-[0.92]! min-[375px]:text-[3.5rem] sm:text-7xl md:text-[4.25rem] lg:text-[5.75rem]">
+            <h1 className="heading text-[3.125rem] leading-[1.02]! min-[375px]:text-[3.5rem] sm:text-7xl md:text-[3.5rem] lg:text-[5.75rem]">
               {hero.title.map((t, i) => (
-                <span key={t} className={i === hero.title.length - 1 ? "block italic text-gold" : "block"}>
+                <span key={t} className={i === hero.title.length - 1 ? "-ml-[0.04em] block italic text-gold" : "block"}>
                   {t}
                 </span>
               ))}
@@ -33,16 +33,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Outcomes */}
-      <section className="mx-auto max-w-6xl px-4 pb-14 pt-2 md:py-20">
-        <Columns items={outcomes} headingAs="h2" className="reveal lg:grid-cols-4" />
-      </section>
-
       {/* Who it's for */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:py-24">
         <div className="grid gap-10 md:grid-cols-[1fr_1.35fr] md:gap-16">
           <div className="reveal">
-            <div className="eyebrow mb-4">Who I coach</div>
             <h2 className={H2}>Wherever you&apos;re starting from</h2>
           </div>
           <div className="reveal">
@@ -56,7 +50,6 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl md:grid-cols-2 md:items-center md:gap-16 md:px-4 md:py-24">
           <GymPhoto photo={photos.about} className="aspect-square" />
           <div className="reveal px-4 pb-16 pt-10 md:p-0">
-            <div className="eyebrow mb-4">{story.eyebrow}</div>
             <h2 className={H2}>{story.title}</h2>
             <p className="mt-6 leading-relaxed text-mute">{story.paragraphs[0]}</p>
             <p className="mt-4 leading-relaxed text-mute">{story.paragraphs[1]}</p>

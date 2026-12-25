@@ -68,9 +68,7 @@ async function finishApplication(page, who) {
   }
   await nextQ(page);
   await pickChip(page, "experience", "returning");
-  await nextQ(page);
   await pickChip(page, "daysPerWeek", "4");
-  await nextQ(page);
   await pickChip(page, "trainsAt", "gym");
   await nextQ(page);
   if (who.injuries) await page.getByLabel("Any injuries, or anything else I should know?").fill(who.injuries);
@@ -83,16 +81,13 @@ async function finishApplication(page, who) {
   await page.getByRole("group", { name: "How much are you willing to invest in your coaching, in total?" }).waitFor();
   await pickChip(page, "budget", who.budget ?? "500-1000");
   await nextQ(page);
-  await nextQ(page); // how did you hear about me: optional
   await page.getByRole("heading", { name: "Last step" }).waitFor();
   await page.locator('input[name="terms"]').check();
   await page.locator('input[name="consent"]').check();
 }
 async function fillApplication(page, who) {
   await page.getByLabel("What's your name?").fill(who.name);
-  await nextQ(page);
   await page.getByLabel("What's your email?").fill(who.email);
-  await nextQ(page);
   if (who.instagram) await page.getByLabel("What's your Instagram?").fill(who.instagram);
   await nextQ(page);
   await finishApplication(page, who);
@@ -570,39 +565,34 @@ try {
     await v.getByRole("link", { name: "Apply for Online Coaching" }).first().click();
     await v.waitForURL(/\/apply$/);
     assert.equal(await v.getByText("Health check").count(), 0, "no health questions on the form");
-    // One question at a time: you can't skip a required one, Enter moves on, Back keeps answers.
-    await v.getByText("Step 1 of 14").waitFor();
+    // You can't skip a required answer, each box says what's wrong with it, and Back keeps answers.
+    await v.getByText("Step 1 of 9").waitFor();
     await nextQ(v);
     await v.getByText("Enter your name.").waitFor();
     await v.getByLabel("What's your name?").fill(C.name);
-    await v.getByLabel("What's your name?").press("Enter");
-    await v.getByText("Step 2 of 14").waitFor();
     await v.getByLabel("What's your email?").fill("not-an-email");
-    await nextQ(v);
+    await v.getByLabel("What's your email?").press("Enter");
     await v.getByText("Enter a valid email address.").waitFor();
     await v.getByLabel("What's your email?").fill(C.email);
-    await nextQ(v);
     await v.getByLabel("What's your Instagram?").fill(C.instagram);
     await nextQ(v);
     await v.getByText("Check your Instagram username.").waitFor();
-    assert.ok(await v.getByText("Step 3 of 14").isVisible(), "stays on the Instagram question");
-    await v.getByRole("button", { name: "Back" }).click();
-    assert.equal(await v.getByLabel("What's your email?").inputValue(), C.email, "answers kept when going back");
-    await v.getByRole("button", { name: "Back" }).click();
-    assert.equal(await v.getByLabel("What's your name?").inputValue(), C.name);
-    await nextQ(v);
-    await nextQ(v);
+    assert.ok(await v.getByText("Step 1 of 9").isVisible(), "stays on the details screen");
     assert.equal(await v.getByLabel("Phone or WhatsApp (optional)").count(), 0, "no phone/WhatsApp field");
     await v.getByLabel("What's your Instagram?").fill("https://www.instagram.com/Charlie_Lifts/?hl=en");
+    await nextQ(v);
+    await v.getByText("Step 2 of 9").waitFor();
+    await v.getByRole("button", { name: "Back" }).click();
+    assert.equal(await v.getByLabel("What's your email?").inputValue(), C.email, "answers kept when going back");
+    assert.equal(await v.getByLabel("What's your name?").inputValue(), C.name);
     await nextQ(v);
     await finishApplication(v, { ...C, program: "transformation", budget: "1000-2500" });
     // If an answer goes missing before sending, it goes back to that question.
     await v.locator('input[name="budget"]').evaluateAll((els) => els.forEach((el) => (el.checked = false)));
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByText("Choose how much you're willing to invest.").waitFor();
-    await v.getByText("Step 12 of 14").waitFor();
+    await v.getByText("Step 8 of 9").waitFor();
     await pickChip(v, "budget", "1000-2500");
-    await nextQ(v);
     await nextQ(v);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
@@ -620,7 +610,7 @@ try {
     await v.waitForURL(/\/apply\?program=elite$/);
     await v.getByText("You're applying for").waitFor();
     await v.getByText("ABZ Elite", { exact: true }).waitFor();
-    await v.getByText("Step 1 of 13").waitFor();
+    await v.getByText("Step 1 of 8").waitFor();
     await fillApplication(v, D);
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();

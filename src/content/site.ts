@@ -11,7 +11,7 @@ export const social = {
 export type Photo = { file: string; alt: string; position?: string };
 
 export const photos: Record<"hero" | "about" | "online" | "gym" | "banner", Photo> = {
-  hero: { file: "hero.jpg", alt: "ABZ doing cable curls in the gym", position: "50% 28%" },
+  hero: { file: "hero-portrait.jpg", alt: "ABZ posing in the gym, hands clasped to show his shoulders and arms" },
   about: { file: "about.jpg", alt: "ABZ at 15, skinny and just starting out, next to ABZ today" },
   online: { file: "seafront.jpg", alt: "ABZ standing on a seafront path on a sunny day", position: "50% 30%" },
   gym: { file: "gym.jpg", alt: "ABZ in the gym", position: "50% 15%" },
@@ -48,7 +48,6 @@ export const audiences = [
 ];
 
 export const story = {
-  eyebrow: "My story",
   title: "Where it started",
   paragraphs: [
     "I got into training when I was about 15. I was skinny, I wanted to change my physique, and I wanted to feel more confident in myself. I couldn't afford a gym, so I trained at a calisthenics park instead, even in the rain and the dark.",

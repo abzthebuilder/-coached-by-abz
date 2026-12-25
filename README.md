@@ -28,7 +28,7 @@ Drop your own photos into `public/images/` using these file names (JPG):
 
 | File | Where it shows |
 | --- | --- |
-| `hero.jpg` | Home page hero (portrait works best) |
+| `hero-portrait.jpg` | Home page hero (portrait works best) |
 | `about.jpg` | Coaching story (home + About), shown square |
 | `online.jpg` | Online Coaching section on the home page |
 | `gym.jpg` | Coaching page |
