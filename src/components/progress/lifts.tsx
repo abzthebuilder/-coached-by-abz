@@ -73,9 +73,9 @@ export function Lifts({ lifts }: { lifts: LiftHistory[] }) {
             {vals.map((v, i) => (
               <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill="#d4af37" />
             ))}
-            <text x={pad} y={H - 2} fontSize={10} fill="#8a8a8a">{short(first.day)}</text>
-            <text x={W - pad} y={H - 2} fontSize={10} fill="#8a8a8a" textAnchor="end">{short(last.day)}</text>
-            <text x={W - pad} y={y(hi) - 6} fontSize={10} fill="#f4efe4" textAnchor="end">{kg(hi)}</text>
+            <text x={pad} y={H - 2} fontSize={12} fill="#8a8a8a">{short(first.day)}</text>
+            <text x={W - pad} y={H - 2} fontSize={12} fill="#8a8a8a" textAnchor="end">{short(last.day)}</text>
+            <text x={W - pad} y={y(hi) - 6} fontSize={12} fill="#f4efe4" textAnchor="end">{kg(hi)}</text>
           </svg>
         </div>
       )}
@@ -98,7 +98,7 @@ export function Lifts({ lifts }: { lifts: LiftHistory[] }) {
 function Stat({ label, value, sub, gold }: { label: string; value: string; sub: string; gold?: boolean }) {
   return (
     <div className="rounded-xl bg-char-2 p-3">
-      <div className="text-[11px] uppercase tracking-wide text-faint">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-faint">{label}</div>
       <div className={cx("font-display tabular text-lg leading-tight", gold && "text-gold")}>{value}</div>
       <div className="text-xs text-mute">{sub}</div>
     </div>

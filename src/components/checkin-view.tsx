@@ -6,7 +6,7 @@ type Full = CheckIn & { replies: (CheckInReply & { author: Pick<User, "name" | "
 
 function Dots({ n }: { n: number }) {
   return (
-    <span className="inline-flex gap-1" aria-label={`${n} out of 5`}>
+    <span className="inline-flex gap-1" role="img" aria-label={`${n} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} className={cx("h-2.5 w-2.5 rounded-full", i <= n ? "bg-gold" : "bg-char-3")} />
       ))}

@@ -87,7 +87,7 @@ export function WorkoutLogger({
               )}
             </div>
             {x.last && (
-              <button type="button" onClick={() => copyLast(i)} className="min-h-10 shrink-0 rounded-lg border border-line px-3 text-xs font-semibold text-mute">
+              <button type="button" onClick={() => copyLast(i)} className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-xs font-semibold text-mute">
                 Copy last
               </button>
             )}
@@ -135,11 +135,11 @@ export function WorkoutLogger({
             })}
           </div>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => addRow(i)} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-gold">
+            <button type="button" onClick={() => addRow(i)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-gold">
               + Add set
             </button>
             {x.rows.length > 1 && (
-              <button type="button" onClick={() => removeRow(i)} className="min-h-10 rounded-lg px-3 text-sm text-mute">
+              <button type="button" onClick={() => removeRow(i)} className="min-h-11 rounded-lg px-3 text-sm text-mute">
                 Remove set
               </button>
             )}

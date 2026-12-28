@@ -23,13 +23,13 @@ export function BottomNav({ items }: { items: { href: string; label: string; ico
               <Link
                 href={i.href}
                 aria-current={active ? "page" : undefined}
-                className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", active ? "text-gold" : "text-mute")}
+                className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-gold" : "text-mute")}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {ICONS[i.icon]}
                 </svg>
                 {i.label}
-                {i.badge && <span className="absolute right-[28%] top-3 h-2 w-2 rounded-full bg-gold" aria-label="needs attention" />}
+                {i.badge && <span className="absolute right-[28%] top-3 h-2 w-2 rounded-full bg-gold" role="img" aria-label="needs attention" />}
               </Link>
             </li>
           );

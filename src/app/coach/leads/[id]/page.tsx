@@ -6,7 +6,7 @@ import { acceptLeadAction, deleteLeadAction, saveLeadNotesAction, setLeadStatusA
 import { LeadAnswers } from "@/components/lead-answers";
 import { LinkActionForm } from "@/components/invite-form";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Badge, Card, CardTitle, cx } from "@/components/ui";
+import { Badge, Card, CardTitle, cx, BackLink } from "@/components/ui";
 
 const STATUS = { NEW: "New", CONTACTED: "Contacted", ACCEPTED: "Accepted", DECLINED: "Declined" } as const;
 
@@ -34,9 +34,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-4">
-      <Link href={`/coach/leads?status=${lead.status}`} className="text-sm text-mute">
-        ← Leads
-      </Link>
+      <BackLink href={`/coach/leads?status=${lead.status}`}>Leads</BackLink>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">Application</div>

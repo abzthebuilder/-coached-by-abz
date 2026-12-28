@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { addDays, fmtDay, isDay, todayIn } from "@/lib/dates";
 import { recentFoods } from "@/lib/food";
 import { isMeal, mealLabel, type MealKey } from "@/lib/food-math";
 import { FoodPicker } from "@/components/food/food-picker";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, BackLink } from "@/components/ui";
 
 export const metadata = { title: "Add food" };
 
@@ -17,9 +16,7 @@ export default async function AddFood({ searchParams }: { searchParams: Promise<
   const recent = await recentFoods(profile.id);
   return (
     <div>
-      <Link href={`/app/nutrition?day=${day}`} className="text-sm text-mute">
-        ← Food diary
-      </Link>
+      <BackLink href={`/app/nutrition?day=${day}`}>Food diary</BackLink>
       <PageHeader eyebrow={day === today ? "Today" : fmtDay(day, { weekday: true })} title={`Add to ${mealLabel(meal)}`} />
       <FoodPicker day={day} meal={meal} mealName={mealLabel(meal).toLowerCase()} recent={recent} />
     </div>

@@ -162,7 +162,7 @@ export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal:
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block font-display tabular text-lg leading-none">{n0(h.kcal)}</span>
-                      <span className="text-[11px] text-faint">kcal / 100 {h.unit}</span>
+                      <span className="text-xs text-faint">kcal / 100 {h.unit}</span>
                     </span>
                   </button>
                 </li>
@@ -170,7 +170,7 @@ export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal:
             </ul>
           )}
           {list.some((h) => h.source === "off") && (
-            <p className="text-[11px] text-faint">
+            <p className="text-xs text-faint">
               Product data from{" "}
               <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline">
                 Open Food Facts
@@ -292,7 +292,7 @@ function AmountPanel({
             ["Fat", `${n1(n.fatG)}g`],
           ].map(([l, v]) => (
             <div key={l} className="rounded-xl bg-char-2 p-2">
-              <div className="text-[11px] text-mute">{l}</div>
+              <div className="text-xs text-mute">{l}</div>
               <div className="font-display tabular text-xl">{v}</div>
             </div>
           ))}

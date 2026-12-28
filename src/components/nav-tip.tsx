@@ -30,7 +30,7 @@ export function NavTip({ id, children }: { id: string; children: ReactNode }) {
           remember(id);
           setShow(false);
         }}
-        className="press min-h-9 shrink-0 rounded-lg bg-gold px-3 text-sm font-semibold text-ink"
+        className="press min-h-11 shrink-0 rounded-lg bg-gold px-3.5 text-sm font-semibold text-ink"
       >
         Got it
       </button>

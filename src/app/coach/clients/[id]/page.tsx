@@ -36,7 +36,7 @@ import { ExerciseEditor } from "@/components/exercise-editor";
 import { GrowingText } from "@/components/growing-text";
 import { LinkActionForm } from "@/components/invite-form";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plural } from "@/components/ui";
+import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plural, BackLink } from "@/components/ui";
 
 const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
 type View = (typeof VIEWS)[number];
@@ -60,7 +60,7 @@ export default async function ClientDetail({
 
   return (
     <div className="space-y-4">
-      <Link href="/coach" className="text-sm text-mute">← Clients</Link>
+      <BackLink href="/coach">Clients</BackLink>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">{GOAL_LABEL[profile.goal]} · since {fmtDay(profile.startDay, { year: true })}</div>
@@ -103,7 +103,7 @@ function AdherenceCard({ a7, a30 }: { a7: Adherence; a30: Adherence }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs uppercase text-faint">
-            <th className="py-1 font-medium" />
+            <th className="py-1 font-medium"><span className="sr-only">Measure</span></th>
             <th className="py-1 text-right font-medium">7 days</th>
             <th className="py-1 text-right font-medium">30 days</th>
           </tr>
@@ -154,12 +154,14 @@ async function Overview({
           hrefFor={(t) => `${base}?view=overview&tab=${t}${checkinId ? `&checkin=${checkinId}` : ""}`}
         />
       </div>
-      <div className="min-w-0 space-y-4">
-        <Card>
+      {/* On a phone the columns stack. Coming from a check-in's Reply link, show that check-in first
+          (above the charts) so the reply box is near the top; on wider screens it sits alongside. */}
+      <div className="min-w-0 max-lg:contents lg:space-y-4">
+        <Card className={checkinId ? "max-lg:order-first" : undefined}>
           <CardTitle
             eyebrow={checkIn ? `${checkIn.type === "WEEKLY" ? "Weekly" : "Monthly"} · ${fmtDay(checkIn.day, { weekday: true })}` : "Check-in"}
             title={checkIn ? "Latest check-in" : "No check-ins yet"}
-            action={checkIn && <Link href={`${base}?view=check-ins`} className="min-h-11 text-sm text-gold">All</Link>}
+            action={checkIn && <Link href={`${base}?view=check-ins`} className="inline-flex min-h-11 min-w-11 justify-end text-sm text-gold">All</Link>}
           />
           {checkIn ? (
             <div className="space-y-4">
@@ -271,7 +273,7 @@ async function PlanView({ clientId, coachId, today, blockId, openId }: { clientI
                         i === bi ? "border-gold bg-gold text-ink" : "border-line bg-ink text-bone hover:border-gold/60",
                       )}
                     >
-                      <span className={cx("text-[11px] font-semibold uppercase tracking-[0.16em]", i === bi ? "text-ink/70" : "text-gold")}>
+                      <span className={cx("text-xs font-semibold uppercase tracking-[0.16em]", i === bi ? "text-ink/70" : "text-gold")}>
                         Block {i + 1}{i === now.blockIndex && !now.finished ? " · Now" : ""}
                       </span>
                       <span className="font-display text-lg uppercase leading-tight [overflow-wrap:anywhere]">{b.name || "Untitled"}</span>

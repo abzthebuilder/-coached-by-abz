@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/actions/auth";
+import { clearAllCheckInDrafts } from "@/lib/checkin-draft";
 import { cx } from "./ui";
 
 const ICONS = {
@@ -127,13 +128,13 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
                             <span className={cx("flex items-center gap-2 font-semibold", here && "text-gold")}>
                               {i.label}
                               {typeof i.badge === "number" && i.badge > 0 && (
-                                <span className="rounded-full bg-gold px-1.5 text-[11px] font-bold leading-5 text-ink">
+                                <span className="rounded-full bg-gold px-1.5 text-xs font-bold leading-5 text-ink">
                                   {i.badge > 99 ? "99+" : i.badge}
                                   <span className="sr-only"> new</span>
                                 </span>
                               )}
                               {typeof i.badge === "string" && i.badge && (
-                                <span className="rounded-full bg-gold/15 px-2 text-[11px] font-semibold leading-5 text-gold">{i.badge}</span>
+                                <span className="rounded-full bg-gold/15 px-2 text-xs font-semibold leading-5 text-gold">{i.badge}</span>
                               )}
                             </span>
                             <span className="block text-[13px] leading-snug text-mute">{i.desc}</span>
@@ -157,7 +158,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
           </nav>
 
           <div className="safe-bottom border-t border-line/70 px-5 pt-3">
-            <form action={logoutAction}>
+            <form action={logoutAction} onSubmit={clearAllCheckInDrafts}>
               <button className="press flex min-h-11 w-full items-center justify-center rounded-xl border border-line bg-char-2 text-[15px] font-semibold text-bone hover:border-gold/60">
                 Log out
               </button>

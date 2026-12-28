@@ -73,9 +73,9 @@ export default async function Training({ searchParams }: { searchParams: Promise
               const byEx = new Map<string, string[]>();
               for (const s of l.sets) byEx.set(s.exerciseName, [...(byEx.get(s.exerciseName) ?? []), `${s.weightKg}×${s.reps}`]);
               return (
-                <li key={l.id} className="py-3">
+                <li key={l.id} className="py-0.5">
                   <details>
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
                       <span className="font-semibold">{l.name}</span>
                       <span className="text-sm text-mute">{fmtDay(l.day, { weekday: true })}</span>
                     </summary>
@@ -88,9 +88,9 @@ export default async function Training({ searchParams }: { searchParams: Promise
                       ))}
                     </ul>
                     {l.notes && <p className="mt-2 text-sm italic text-mute">“{l.notes}”</p>}
-                    <form action={deleteWorkoutLogAction} className="mt-2 text-right">
+                    <form action={deleteWorkoutLogAction} className="mt-1 pb-1.5 text-right">
                       <input type="hidden" name="id" value={l.id} />
-                      <button className="min-h-10 text-xs text-warn">Delete this log</button>
+                      <button className="min-h-11 text-xs text-warn">Delete this log</button>
                     </form>
                   </details>
                 </li>

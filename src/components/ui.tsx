@@ -86,6 +86,17 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
   );
 }
 
+/** "← Back" link above a page title: small text, but a full 44px-tall tap area without adding space. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <div className="flex">
+      <Link href={href} className="-my-3 inline-flex min-h-11 items-center pr-3 text-sm text-mute hover:text-bone">
+        ← {children}
+      </Link>
+    </div>
+  );
+}
+
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-xl border border-dashed border-line p-5 text-center text-sm text-mute">{children}</div>;
 }

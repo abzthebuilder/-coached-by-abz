@@ -11,7 +11,7 @@
   --color-gold-dim: #8c7426;
   --color-bone: #f4efe4;
   --color-mute: #a3a3a3;
-  --color-faint: #6b6b6b;
+  --color-faint: #8a8a8a; /* readable small print: 4.9:1+ on every card colour */
   --color-off: #6f6556;
   --color-good: #d4af37;
   --color-warn: #e07a4f;
@@ -155,6 +155,13 @@ body {
   font-size: 16px;
   color: var(--color-bone);
 }
+/* Client app and coach dashboard: when the phone scrolls to a box being typed in (or a linked section),
+   keep it clear of the sticky top bar and the bottom tab bar. */
+html:has(.portal-shell) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
 .field:focus {
   outline: 2px solid var(--color-gold);
   outline-offset: 1px;
@@ -187,7 +194,7 @@ select.field.field-tight {
 }
 
 .eyebrow {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-gold);
@@ -195,6 +202,7 @@ select.field.field-tight {
 }
 /* On the public site the labels above headings are finer and more widely spaced, with a short gold rule. */
 .site .eyebrow {
+  font-size: 0.6875rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;

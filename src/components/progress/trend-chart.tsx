@@ -202,7 +202,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
               onClick={() => setMacro(m)}
               aria-pressed={macro === m}
               className={cx(
-                "min-h-10 rounded-lg border px-3 text-sm",
+                "min-h-11 rounded-lg border px-3 text-sm",
                 macro === m ? "border-gold text-gold" : "border-line text-mute",
               )}
             >
@@ -255,7 +255,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
               key={r}
               onClick={() => setRange(r)}
               aria-pressed={range === r}
-              className={cx("min-h-10 min-w-11 rounded-lg px-2 text-sm font-semibold", range === r ? "bg-gold text-ink" : "text-mute")}
+              className={cx("min-h-11 min-w-11 rounded-lg px-2 text-sm font-semibold", range === r ? "bg-gold text-ink" : "text-mute")}
             >
               {r}D
             </button>
@@ -293,7 +293,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
           {ticks.map((t) => (
             <g key={t}>
               <line x1={padL} x2={padL + plotW} y1={y(t)} y2={y(t)} stroke="#2e2e2e" strokeWidth={1} />
-              <text x={width - 4} y={y(t) + 4} textAnchor="end" fontSize={11} fill="#8a8a8a" className="tabular">
+              <text x={width - 4} y={y(t) + 4} textAnchor="end" fontSize={12} fill="#8a8a8a" className="tabular">
                 {s.kind === "line" ? n1(t) : t >= 10000 ? `${Math.round(t / 1000)}k` : n0(t)}
               </text>
             </g>
@@ -347,7 +347,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             <>
               <path d={targetPath} fill="none" stroke="#f4efe4" strokeOpacity={0.8} strokeWidth={1.5} strokeDasharray="4 4" />
               {currentTarget !== null && (
-                <text x={padL + 2} y={13} fontSize={11} fill="#f4efe4" fontWeight={600}>
+                <text x={padL + 2} y={13} fontSize={12} fill="#f4efe4" fontWeight={600}>
                   Target {s.fmt(currentTarget)} {s.unit === "steps" ? "" : s.unit}
                 </text>
               )}
@@ -359,7 +359,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
               key={i}
               x={range === 7 ? xMid(i) : i === 0 ? padL : i === data.length - 1 ? padL + plotW : xMid(i)}
               y={H - 8}
-              fontSize={11}
+              fontSize={12}
               fill="#8a8a8a"
               textAnchor={range === 7 ? "middle" : i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"}
             >
@@ -409,7 +409,7 @@ function DayReadout({ p, s }: { p: DayPoint; s: Series }) {
   const t = s.target(p);
   const cell = (label: string, value: number | null, unit: string, digits = 0) => (
     <div>
-      <div className="text-[11px] uppercase tracking-wide text-faint">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-faint">{label}</div>
       <div className="tabular text-sm font-semibold">
         {value === null ? <span className="text-faint">–</span> : `${digits ? n1(value) : n0(value)}${unit}`}
       </div>

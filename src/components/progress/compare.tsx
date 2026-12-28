@@ -34,7 +34,7 @@ export function PhotoCompare({ photos, deleteAction }: { photos: PhotoItem[]; de
               setB("");
             }}
             aria-pressed={pose === p}
-            className={cx("min-h-10 rounded-lg px-4 text-sm font-semibold capitalize", pose === p ? "bg-gold text-ink" : "bg-char-2 text-mute")}
+            className={cx("min-h-11 rounded-lg px-4 text-sm font-semibold capitalize", pose === p ? "bg-gold text-ink" : "bg-char-2 text-mute")}
           >
             {p.toLowerCase()}
           </button>

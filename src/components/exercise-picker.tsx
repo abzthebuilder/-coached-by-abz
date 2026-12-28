@@ -141,7 +141,7 @@ export function ExercisePicker({
                           className={cx("flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left", n === current ? "font-semibold text-gold" : "text-bone")}
                         >
                           <span className="[overflow-wrap:anywhere]">{n}</span>
-                          {n === current && <span aria-label="current">✓</span>}
+                          {n === current && <span role="img" aria-label="current">✓</span>}
                         </button>
                       </li>
                     ))}

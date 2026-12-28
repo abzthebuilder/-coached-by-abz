@@ -3,7 +3,7 @@ import { requireClient } from "@/lib/auth";
 import { PRIVACY_CONTACT } from "@/content/privacy";
 import { ChangePasswordForm } from "@/components/change-password";
 import { Card, CardTitle, PageHeader } from "@/components/ui";
-import { logoutAction } from "@/app/actions/auth";
+import { LogoutButton } from "@/components/logout-button";
 import { NotificationsCard } from "@/components/notifications-card";
 import { vapidPublicKey } from "@/lib/push";
 import { db } from "@/lib/db";
@@ -46,18 +46,18 @@ export default async function Account() {
 
       <Card>
         <CardTitle eyebrow="Privacy" title="Your information" />
-        <ul className="space-y-3 text-sm">
+        <ul className="space-y-1 text-sm">
           <li>
-            <Link href="/privacy" className="text-gold underline underline-offset-4">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">
               Privacy policy
             </Link>
           </li>
           <li>
-            <Link href="/terms" className="text-gold underline underline-offset-4">
+            <Link href="/terms" className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">
               Terms and health disclaimer
             </Link>
           </li>
-          <li className="text-mute">
+          <li className="pt-2 text-mute">
             Want your account and data deleted? Email{" "}
             <a
               href={`mailto:${PRIVACY_CONTACT}?subject=${encodeURIComponent("Please delete my Coached by ABZ account")}`}
@@ -70,9 +70,7 @@ export default async function Account() {
         </ul>
       </Card>
 
-      <form action={logoutAction}>
-        <button className="min-h-12 w-full rounded-xl border border-line text-sm text-mute">Log out</button>
-      </form>
+      <LogoutButton className="min-h-12 w-full rounded-xl border border-line text-sm text-mute" />
     </div>
   );
 }

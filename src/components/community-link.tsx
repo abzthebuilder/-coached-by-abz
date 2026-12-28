@@ -25,7 +25,7 @@ export function CommunityLink({ href, unread: count }: { href: string; unread: n
       </svg>
       Chat
       {unread > 0 && (
-        <span aria-hidden className="min-w-5 rounded-full bg-gold px-1 text-center text-[11px] font-bold leading-5 text-ink">
+        <span aria-hidden className="min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold leading-5 text-ink">
           {unread > 99 ? "99+" : unread}
         </span>
       )}

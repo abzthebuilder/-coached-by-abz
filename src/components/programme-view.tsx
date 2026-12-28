@@ -113,7 +113,7 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
                 i === bi ? "border-gold bg-gold text-ink" : "border-line bg-char text-bone",
               )}
             >
-              <span className={cx("text-[11px] font-semibold uppercase tracking-[0.16em]", i === bi ? "text-ink/70" : "text-gold")}>
+              <span className={cx("text-xs font-semibold uppercase tracking-[0.16em]", i === bi ? "text-ink/70" : "text-gold")}>
                 Block {i + 1}
                 {i === now.blockIndex && !now.finished ? " · Now" : ""}
               </span>
@@ -134,7 +134,6 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
                 key={w}
                 type="button"
                 aria-pressed={sel}
-                aria-label={`Week ${w}${w === now.week ? ", this week" : ""}${complete ? ", done" : ""}`}
                 onClick={() => setWeek(w)}
                 className={cx(
                   "press relative flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl border",
@@ -142,10 +141,15 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
                   !sel && w > now.week && "text-mute",
                 )}
               >
-                <span className="tabular font-display text-2xl leading-none">{w}</span>
-                <span className={cx("mt-1 text-[10px] font-semibold uppercase tracking-wider", sel ? "text-ink/70" : "text-mute")}>
-                  {w === now.week ? "Now" : complete ? "Done" : "Wk"}
+                {/* Read out as "Week 5 Now" / "Week 5 Done" / "Week 5": the same words as on the button. */}
+                <span className="tabular font-display text-2xl leading-none">
+                  <span className="sr-only">Week </span>
+                  {w}
                 </span>
+                <span className={cx("mt-1 text-xs font-semibold uppercase tracking-wider", sel ? "text-ink/70" : "text-mute")}>
+                  {w === now.week ? "Now" : complete ? "Done" : <span aria-hidden>Wk</span>}
+                </span>
+                {w === now.week && complete && <span className="sr-only">, done</span>}
                 {complete && <span className={cx("absolute right-1 top-0.5 text-xs", sel ? "text-ink" : "text-gold")} aria-hidden>✓</span>}
               </button>
             );
@@ -174,12 +178,12 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
                 sel ? "border-bone bg-bone text-ink" : rest ? "border-line/60 bg-ink text-faint" : "border-line bg-char text-bone",
               )}
             >
-              <span className={cx("text-[11px] font-semibold uppercase tracking-[0.14em]", sel ? "text-ink/60" : rest ? "text-faint" : "text-gold")}>Day {d}</span>
+              <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", sel ? "text-ink/60" : rest ? "text-faint" : "text-gold")}>Day {d}</span>
               <span className="font-display text-[15px] uppercase leading-tight [hyphens:auto] [overflow-wrap:anywhere]">
                 {rest ? "Rest" : ws.map((w) => w.name).join(" + ")}
               </span>
               {dayDone && (
-                <span className={cx("absolute right-1.5 top-1 text-xs", sel ? "text-ink" : "text-gold")} aria-label="done">
+                <span className={cx("absolute right-1.5 top-1 text-xs", sel ? "text-ink" : "text-gold")} role="img" aria-label="done">
                   ✓
                 </span>
               )}
@@ -196,9 +200,9 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
               day === ANY ? "border-bone bg-bone text-ink" : "border-gold/60 bg-char text-bone",
             )}
           >
-            <span className={cx("text-[11px] font-semibold uppercase tracking-[0.14em]", day === ANY ? "text-ink/60" : "text-gold")}>Any day</span>
+            <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", day === ANY ? "text-ink/60" : "text-gold")}>Any day</span>
             <span className="font-display text-[15px] uppercase leading-tight">Optional</span>
-            {optional.every((w) => done.has(`${w.id}:any`)) && <span className="absolute right-1.5 top-1 text-xs text-gold" aria-label="done">✓</span>}
+            {optional.every((w) => done.has(`${w.id}:any`)) && <span className="absolute right-1.5 top-1 text-xs text-gold" role="img" aria-label="done">✓</span>}
           </button>
         )}
       </div>

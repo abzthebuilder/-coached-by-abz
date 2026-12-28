@@ -56,10 +56,10 @@ export default async function ClientLayout({ children }: { children: React.React
     },
   ];
   return (
-    <div className="min-h-dvh">
+    <div className="portal-shell min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/app" className="shrink-0 whitespace-nowrap">
+          <Link href="/app" className="flex min-h-11 shrink-0 items-center whitespace-nowrap">
             <Logo className="text-lg" />
           </Link>
           <div className="flex items-center">

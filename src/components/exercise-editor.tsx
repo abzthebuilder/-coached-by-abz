@@ -87,7 +87,7 @@ export function ExerciseEditor({
                   )}
                 >
                   <input type="checkbox" name="days" value={d} defaultChecked={days.includes(d)} className="sr-only" aria-label={`Day ${d}`} />
-                  <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">Day</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider opacity-70">Day</span>
                   <span className="font-display text-lg leading-none">{d}</span>
                 </label>
               ))}

@@ -64,7 +64,7 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
           ‹
         </Link>
         <form method="get" className="flex flex-1 items-center justify-center gap-2">
-          <input className="field !w-auto !py-2 text-sm" type="date" name="day" defaultValue={day} max={today} aria-label="Choose a day" />
+          <input className="field min-h-11 !w-auto !py-2 text-sm" type="date" name="day" defaultValue={day} max={today} aria-label="Choose a day" />
           <button className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold">Go</button>
         </form>
         {day < today ? (
@@ -113,7 +113,7 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
                   </h3>
                   <Link
                     href={`/app/nutrition/add?day=${day}&meal=${m.key}`}
-                    className="flex min-h-10 items-center rounded-lg bg-gold/10 px-3 text-sm font-semibold text-gold"
+                    className="flex min-h-11 items-center rounded-lg bg-gold/10 px-3 text-sm font-semibold text-gold"
                     aria-label={`Add food to ${m.label}`}
                   >
                     + Add
@@ -257,8 +257,8 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
             <tbody className="divide-y divide-line/60">
               {[...points].reverse().map((p) => (
                 <tr key={p.day} className={cx(p.day === day && "bg-gold/5")}>
-                  <td className="py-2.5">
-                    <Link href={`/app/nutrition?day=${p.day}`} className="font-semibold text-gold underline-offset-2 hover:underline">
+                  <td>
+                    <Link href={`/app/nutrition?day=${p.day}`} className="flex min-h-11 items-center whitespace-nowrap pr-2 font-semibold text-gold underline-offset-2 hover:underline">
                       {fmtDay(p.day, { weekday: true })}
                     </Link>
                   </td>

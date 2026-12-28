@@ -174,12 +174,12 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
     <div>
       {pinned && (
         <div className="sticky top-14 z-10 -mx-4 mb-3 border-b border-gold/30 bg-ink/95 px-4 py-2 backdrop-blur">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gold">📌 Pinned by {pinned.author}</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-gold">📌 Pinned by {pinned.author}</div>
           <p className={cx("whitespace-pre-line text-sm", pinOpen ? "max-h-[50dvh] overflow-y-auto overscroll-contain" : "line-clamp-2")}>
             {pinned.body || (pinned.image ? "📷 Photo" : "")}
           </p>
           {((pinned.body?.length ?? 0) > 90 || (pinned.body?.split("\n").length ?? 0) > 2) && (
-            <button onClick={() => setPinOpen((o) => !o)} aria-expanded={pinOpen} className="min-h-9 text-sm font-semibold text-gold">
+            <button onClick={() => setPinOpen((o) => !o)} aria-expanded={pinOpen} className="min-h-11 text-sm font-semibold text-gold">
               {pinOpen ? "Show less" : "Read all"}
             </button>
           )}
@@ -211,7 +211,7 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
                 {!grouped && (
                   <div className={cx("mb-1 flex items-center gap-2 px-1 text-xs", m.mine ? "flex-row-reverse" : "")}>
                     <span className={cx("font-semibold", m.authorIsCoach ? "text-gold" : "text-mute")}>{m.mine ? "You" : m.author}</span>
-                    {m.authorIsCoach && <span className="rounded bg-gold px-1 text-[10px] font-bold uppercase text-ink">Coach</span>}
+                    {m.authorIsCoach && <span className="rounded bg-gold px-1 text-xs font-bold uppercase text-ink">Coach</span>}
                     <span className="text-faint">{mounted ? timeLabel(m.at) : ""}</span>
                   </div>
                 )}

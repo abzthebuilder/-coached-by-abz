@@ -209,7 +209,7 @@ export function EnergyCalculator({
                 <span className="min-w-0">
                   <span className={cx("block font-semibold", activity === a.key && "text-gold")}>
                     {a.label}
-                    {a.key === suggested && <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-gold/15 px-2 py-0.5 align-middle text-[11px] font-semibold text-gold">Suggested</span>}
+                    {a.key === suggested && <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-gold/15 px-2 py-0.5 align-middle text-xs font-semibold text-gold">Suggested</span>}
                   </span>
                   <span className="block text-sm text-mute">{a.detail}</span>
                 </span>
@@ -299,7 +299,7 @@ export function EnergyCalculator({
                   label: (
                     <span className="flex flex-col leading-tight">
                       <span>{p.label}</span>
-                      <span className="text-[11px] font-medium opacity-70">{signed(p.pct, "%")}</span>
+                      <span className="text-xs font-medium opacity-70">{signed(p.pct, "%")}</span>
                     </span>
                   ),
                 }))}

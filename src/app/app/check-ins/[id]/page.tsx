@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -6,7 +5,7 @@ import { fmtDay } from "@/lib/dates";
 import { clientReplyAction } from "@/app/actions/client";
 import { CheckInSummary, ReplyThread } from "@/components/checkin-view";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Card, CardTitle, PageHeader } from "@/components/ui";
+import { Card, CardTitle, PageHeader, BackLink } from "@/components/ui";
 
 export default async function CheckInDetail({ params }: { params: Promise<{ id: string }> }) {
   const { profile } = await requireClient();
@@ -18,7 +17,7 @@ export default async function CheckInDetail({ params }: { params: Promise<{ id: 
   if (!c) notFound();
   return (
     <div className="space-y-4">
-      <Link href="/app/check-ins" className="text-sm text-mute">← Check-ins</Link>
+      <BackLink href="/app/check-ins">Check-ins</BackLink>
       <PageHeader eyebrow={c.type === "WEEKLY" ? "Weekly check-in" : "Monthly check-in"} title={fmtDay(c.day, { weekday: true })} />
       <Card>
         <CardTitle title="Conversation" />

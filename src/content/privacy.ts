@@ -79,7 +79,7 @@ export const privacySections: PrivacySection[] = [
   {
     heading: "Cookies",
     paragraphs: [
-      "This site uses one essential cookie to keep you logged in, and a small one that remembers when you've hidden a tip so it doesn't come back. There are no advertising or tracking cookies, and no analytics. Your browser may also remember other small choices you make, such as hiding the \"Add to Home Screen\" tip.",
+      "This site uses one essential cookie to keep you logged in, and a small one that remembers when you've hidden a tip so it doesn't come back. There are no advertising or tracking cookies, and no analytics. Your browser may also remember other small choices you make, such as hiding the \"Add to Home Screen\" tip. If you start a check-in and leave before sending it, your phone keeps your unfinished answers so you don't lose them. They stay on your phone, are only sent when you press Submit, and are deleted once the check-in is sent or you log out.",
     ],
   },
   {

@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { todayIn } from "@/lib/dates";
 import { lastTimeFor } from "@/lib/progress";
 import { normaliseExercise } from "@/lib/metrics";
 import { WorkoutLogger } from "@/components/workout-logger";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, BackLink } from "@/components/ui";
 
 export const metadata = { title: "Log workout" };
 
@@ -18,7 +17,7 @@ export default async function LogWorkout({ params }: { params: Promise<{ id: str
   if (id === "custom") {
     return (
       <div>
-        <Link href="/app/training" className="text-sm text-mute">← Training</Link>
+        <BackLink href="/app/training">Training</BackLink>
         <PageHeader eyebrow="Log a session" title="Extra workout" />
         <WorkoutLogger planWorkoutId={null} workoutName="Extra session" exercises={[]} today={today} />
       </div>
@@ -35,7 +34,7 @@ export default async function LogWorkout({ params }: { params: Promise<{ id: str
   const last = await lastTimeFor(profile.id, keys);
   return (
     <div>
-      <Link href="/app/training" className="text-sm text-mute">← Training</Link>
+      <BackLink href="/app/training">Training</BackLink>
       <PageHeader eyebrow={pw.plan.name} title={pw.name}>
         {pw.focus && <p>{pw.focus}</p>}
         {pw.notes && <p className="mt-1 whitespace-pre-line">{pw.notes}</p>}

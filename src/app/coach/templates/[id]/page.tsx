@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/auth";
 import { coachExerciseNames } from "@/lib/coach";
 import { db } from "@/lib/db";
 import { deleteTemplateAction, saveTemplateAction } from "@/app/actions/coach";
 import { ExerciseEditor } from "@/components/exercise-editor";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, BackLink } from "@/components/ui";
 
 export default async function TemplateEdit({ params }: { params: Promise<{ id: string }> }) {
   const coach = await requireCoach();
@@ -17,7 +16,7 @@ export default async function TemplateEdit({ params }: { params: Promise<{ id: s
   if (!t) notFound();
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <Link href="/coach/templates" className="text-sm text-mute">← Templates</Link>
+      <BackLink href="/coach/templates">Templates</BackLink>
       <PageHeader eyebrow="Template" title={t.name} />
       <Card>
         <ExerciseEditor

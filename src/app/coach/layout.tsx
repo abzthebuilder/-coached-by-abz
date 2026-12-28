@@ -49,12 +49,12 @@ export default async function CoachLayout({ children }: { children: React.ReactN
     },
   ];
   return (
-    <div className="min-h-dvh">
+    <div className="portal-shell min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
-          <Link href="/coach" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">
             <Logo className="text-lg" />
-            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink min-[380px]:inline">Coach</span>
+            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-xs font-bold uppercase text-ink min-[380px]:inline">Coach</span>
           </Link>
           <CoachNav variant="top" newLeads={newLeads} />
           <div className="flex items-center">
