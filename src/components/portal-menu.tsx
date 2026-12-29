@@ -19,6 +19,7 @@ const ICONS = {
   leads: "M4 4h16v12H5.2L4 17.2V4ZM8 8h8M8 12h5",
   settings:
     "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
+  message: "M4 5h16v11H8l-4 3.5V5ZM8 9.5h8M8 12.5h5",
   website: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z",
 } as const;
 export type MenuIcon = keyof typeof ICONS;
@@ -61,6 +62,8 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
     close();
   }, [path, close]);
 
+  // A dot on the Menu button when something inside needs attention (a new message, a new reply…).
+  const attention = groups.some((g) => g.items.some((i) => (typeof i.badge === "number" ? i.badge > 0 : !!i.badge)));
   const roots = new Set(groups.flatMap((g) => g.items.map((i) => i.href)).filter((h) => h.split("/").length === 2));
   const isHere = (i: MenuItem) => {
     if (i.href.includes("#")) return false; // a shortcut into a page, not a page
@@ -79,12 +82,17 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
           ref.current?.showModal();
           setOpen(true);
         }}
-        className="press flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-bone hover:text-gold"
+        className="press relative flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-bone hover:text-gold"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
         Menu
+        {attention && (
+          <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-gold ring-2 ring-ink">
+            <span className="sr-only">, something new inside</span>
+          </span>
+        )}
       </button>
       <dialog
         ref={ref}

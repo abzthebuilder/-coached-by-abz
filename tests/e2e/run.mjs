@@ -995,6 +995,132 @@ try {
     await cMenu.waitFor({ state: "hidden" });
   });
 
+  await step("Private messages: coach and client message each other and send a voice note; nobody else can read them", async () => {
+    const userA = await db.user.findUnique({ where: { email: clients.A.email } });
+    const coachUser = await db.user.findUnique({ where: { email: COACH_EMAIL } });
+    // Look for messages in the conversation itself, not the text still in the message box.
+    const inThread = (pg, other, text) => pg.getByRole("list", { name: `Messages with ${other}` }).getByText(text);
+    const waitFor = async (fn, msg) => {
+      for (let i = 0; i < 30; i++) {
+        if (await fn()) return;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      assert.fail(msg);
+    };
+    // Coach writes from the client's Messages tab.
+    await coach.goto(`/coach/clients/${profA.id}?view=messages`);
+    await shows(coach.getByText("No messages yet."), "empty thread");
+    await coach.getByLabel("Message Alpha").fill(`Great session today ${run}`);
+    await coach.getByRole("button", { name: "Send", exact: true }).click();
+    await shows(inThread(coach, "Alpha", `Great session today ${run}`), "coach sees their message");
+    // The client is told who it's from, never what it says.
+    await waitFor(() => pushesTo(userA.id).some((m) => m.title === "New message from ABZ"), "client notified");
+    const note = pushesTo(userA.id).find((m) => m.title === "New message from ABZ");
+    assert.ok(!JSON.stringify(note).includes("Great session"), "notification doesn't include the message");
+    assert.equal(note.url, "/app/messages");
+    // Today shows a card, and the menu shows a count.
+    await A.goto("/app");
+    await shows(A.getByRole("link", { name: /New message from ABZ/ }), "new-message card on Today");
+    await A.getByRole("button", { name: /^Menu/ }).click();
+    const link = A.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Messages/ });
+    assert.match(await link.innerText(), /1\s*new/);
+    await link.click();
+    await A.waitForURL(/\/app\/messages/);
+    await shows(inThread(A, "ABZ", `Great session today ${run}`), "client reads it");
+    // Opening it marks it read, so the coach sees "Seen" (the coach's page checks every few seconds).
+    await shows(coach.getByText("Seen"), "coach sees it was read");
+    await A.goto("/app");
+    assert.equal(await A.getByRole("link", { name: /New message from ABZ/ }).count(), 0, "card gone once read");
+
+    // The client replies; the coach sees it on Clients and gets a notification.
+    await A.goto("/app/messages");
+    await A.getByLabel("Message ABZ").fill(`Thanks coach ${run}`);
+    await A.getByRole("button", { name: "Send", exact: true }).click();
+    await shows(inThread(A, "ABZ", `Thanks coach ${run}`), "client sees their reply");
+    await waitFor(() => pushesTo(coachUser.id).some((m) => m.title === `New message from ${clients.A.name}`), "coach notified");
+    await coach.goto("/coach");
+    await shows(coach.getByRole("link", { name: /1 new message/ }), "new-message banner for the coach");
+    await coach.goto("/coach/messages");
+    await shows(coach.getByText(`Thanks coach ${run}`), "inbox shows the latest message");
+
+    // A voice note, recorded on a phone (with a simulated microphone).
+    const micBrowser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+    let voiceId;
+    try {
+      const ctx = await micBrowser.newContext({ ...devices["iPhone 13"], baseURL: base, permissions: ["microphone"] });
+      const p = await ctx.newPage();
+      await login(p, clients.A.email, clients.A.password);
+      await p.goto("/app/messages");
+      await p.getByRole("button", { name: "Record a voice note" }).click();
+      await shows(p.getByText(/Recording 0:0/), "recording");
+      await p.waitForTimeout(2300);
+      await p.getByRole("button", { name: "Stop" }).click();
+      await shows(p.getByRole("button", { name: /Play Your voice note/ }), "preview before sending");
+      await p.getByRole("button", { name: "Send", exact: true }).click();
+      await shows(p.getByRole("button", { name: /Play voice note from you/ }), "voice note in the thread");
+      const dm = await db.directMessage.findFirst({ where: { clientId: profA.id, audioKey: { not: null } } });
+      assert.ok(dm && dm.audioSeconds >= 1, "voice note saved with its length");
+      voiceId = dm.id;
+      const url = `/api/audio/m_${dm.id}`;
+      const r = await p.request.get(url);
+      assert.equal(r.status(), 200);
+      assert.match(r.headers()["content-type"], /^audio\//);
+      assert.equal(r.headers()["cache-control"], "private, no-store");
+      const part = await p.request.get(url, { headers: { Range: "bytes=0-1" } });
+      assert.equal(part.status(), 206, "byte ranges work (iPhones need them to play audio)");
+      assert.match(part.headers()["content-range"], /^bytes 0-1\/\d+$/);
+      await ctx.close();
+
+      // The coach can also reply to a check-in with a voice note.
+      const cctx = await micBrowser.newContext({ ...devices["iPhone 13"], baseURL: base, permissions: ["microphone"] });
+      const cp = await cctx.newPage();
+      await login(cp, COACH_EMAIL, "coach-demo-pass-1");
+      await cp.goto(`/coach/clients/${profA.id}`);
+      await shows(cp.getByLabel("Reply"), "reply box");
+      await cp.getByRole("button", { name: "Record a voice note" }).click();
+      await shows(cp.getByText(/Recording 0:0/), "recording");
+      await cp.waitForTimeout(1800);
+      await cp.getByRole("button", { name: "Stop" }).click();
+      await shows(cp.getByRole("button", { name: /Play Your voice note/ }), "preview");
+      await cp.getByRole("button", { name: "Send reply" }).click();
+      await shows(cp.getByText("Reply sent"), "voice reply sent without any text");
+      await cctx.close();
+    } finally {
+      await micBrowser.close();
+    }
+    const voiceReply = await db.checkInReply.findFirst({ where: { checkIn: { clientId: profA.id }, audioKey: { not: null } } });
+    assert.ok(voiceReply && voiceReply.body === "" && voiceReply.audioSeconds >= 1, "voice reply saved");
+    assert.equal((await A.request.get(`/api/audio/r_${voiceReply.id}`)).status(), 200, "client can play the voice reply");
+    assert.equal((await B.request.get(`/api/audio/r_${voiceReply.id}`)).status(), 404, "client B can't");
+    await A.goto(`/app/check-ins/${voiceReply.checkInId}`);
+    await shows(A.getByRole("button", { name: /Play voice note/ }), "client sees the voice reply on their check-in");
+    assert.equal((await coach.request.get(`/api/audio/m_${voiceId}`)).status(), 200, "coach can play it");
+    assert.equal((await B.request.get(`/api/audio/m_${voiceId}`)).status(), 404, "client B can't");
+    const anon = await browser.newContext({ baseURL: base });
+    assert.equal((await anon.request.get(`/api/audio/m_${voiceId}`)).status(), 404, "logged out can't");
+    assert.equal((await anon.request.get(`/api/messages?client=${profA.id}`)).status(), 404);
+    await anon.close();
+    // Client B only ever gets their own (empty) thread, even when asking for A's.
+    for (const u of ["/api/messages", `/api/messages?client=${profA.id}`]) {
+      const res = await B.request.get(u);
+      const text = await res.text();
+      assert.ok(!text.includes(run), `B can't read A's messages via ${u}`);
+    }
+    await B.goto("/app/messages");
+    await shows(B.getByText("No messages yet."), "B's own thread is empty");
+    // A message can be deleted by whoever sent it.
+    await A.goto("/app/messages");
+    await A.getByLabel("Message ABZ").fill(`Oops wrong chat ${run}`);
+    await A.getByRole("button", { name: "Send", exact: true }).click();
+    await shows(inThread(A, "ABZ", `Oops wrong chat ${run}`), "sent");
+    await A.getByRole("button", { name: "Delete this message" }).last().click();
+    A.once("dialog", (d) => d.accept());
+    await A.getByRole("button", { name: "Tap again to delete this message" }).click();
+    await waitFor(async () => (await db.directMessage.count({ where: { body: `Oops wrong chat ${run}` } })) === 0, "message deleted");
+    assert.equal(await inThread(A, "ABZ", `Oops wrong chat ${run}`).count(), 0, "gone from the thread");
+    assert.equal(await db.directMessage.count({ where: { id: voiceId } }), 1, "other messages kept");
+  });
+
   await step("Isolation: client B cannot see or touch client A's records or photos", async () => {
     const photo = await db.progressPhoto.findFirst({ where: { clientId: profA.id } });
     const ci = await db.checkIn.findFirst({ where: { clientId: profA.id } });
@@ -1123,6 +1249,11 @@ try {
     await anon.close();
     const c = await unzip(await coach.request.get(`/api/export/client/${profA.id}`));
     assert.equal(c.json.account.email, clients.A.email);
+    // Private messages and voice notes are part of the client's data.
+    assert.ok(a.json.messagesWithCoach.some((m) => m.from === "Coach" && m.message === `Great session today ${run}`), "messages included");
+    const voice = a.json.messagesWithCoach.find((m) => m.voiceNote);
+    assert.ok(voice && a.files[voice.voiceNote]?.length > 0, "voice note file included");
+    assert.ok(!JSON.stringify(b.json).includes(`Great session today ${run}`), "nothing of A's messages in B's export");
   });
 
   await step("Forgot password emails a working reset link, without revealing who has an account", async () => {
@@ -1185,6 +1316,9 @@ try {
     const T = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
     const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
     const at = (day, hhmm) => new Date(new Date(`${day}T${hhmm}:00Z`).getTime() - (new Date(`${day}T12:00:00Z`).toLocaleString("en-GB", { timeZone: tz, hour: "numeric", hour12: false }) - 12) * 3600_000).toISOString();
+    // The email log is shared by every run and the demo coach's address never changes, so only count new ones.
+    const coachMailsBefore = mailsTo(COACH_EMAIL).length;
+    const newCoachMails = () => mailsTo(COACH_EMAIL).slice(coachMailsBefore);
     const jobs = (now) =>
       execFileSync("npx", ["tsx", "--conditions=react-server", "scripts/run-reminders.ts"], { env: { ...process.env, APP_URL: base, REMINDER_NOW: now }, encoding: "utf8" });
     const userB = await db.user.findUnique({ where: { email: clients.B.email } });
@@ -1223,7 +1357,7 @@ try {
     const monday = addDays(T, ((8 - new Date(T + "T00:00:00Z").getUTCDay()) % 7) || 7);
     await db.user.update({ where: { id: coachUser.id }, data: { lastSummaryDay: null, timezone: tz } });
     await db.pushSubscription.create({ data: { userId: coachUser.id, endpoint: `https://push.example.test/coach-summary-${run}`, p256dh: "B".repeat(87), auth: "A".repeat(22) } });
-    const summaries = () => mailsTo(COACH_EMAIL).filter((m) => m.subject === "Your Monday summary");
+    const summaries = () => newCoachMails().filter((m) => m.subject === "Your Monday summary");
     jobs(at(monday, "07:30"));
     assert.equal(summaries().length, 0, "not before 8am");
     jobs(at(monday, "09:10"));
@@ -1254,6 +1388,9 @@ try {
     const photo = await db.progressPhoto.findFirst({ where: { clientId: profA.id } });
     const photoPath = path.join(storageRoot, photo.storageKey);
     assert.ok(fs.existsSync(photoPath), "photo stored before delete");
+    const voiceMsg = await db.directMessage.findFirst({ where: { clientId: profA.id, audioKey: { not: null } } });
+    const voicePath = path.join(storageRoot, voiceMsg.audioKey);
+    assert.ok(fs.existsSync(voicePath), "voice note stored before delete");
     await coach.goto(`/coach/clients/${profA.id}?view=profile`);
     await coach.getByLabel("Type DELETE to confirm").fill("delete");
     await coach.getByRole("button", { name: `Delete ${clients.A.name} permanently` }).click();
@@ -1270,6 +1407,8 @@ try {
     assert.equal(await db.foodEntry.count({ where: { clientId: profA.id } }), 0, "food diary gone");
     assert.equal(await db.food.count({ where: { ownerClientId: profA.id } }), 0, "their own foods gone");
     assert.ok(!fs.existsSync(photoPath), "photo file removed from storage");
+    assert.ok(!fs.existsSync(voicePath), "voice note removed from storage");
+    assert.equal(await db.directMessage.count({ where: { clientId: profA.id } }), 0, "messages gone");
     await clients.A.page2.goto("/app");
     assert.match(clients.A.page2.url(), /\/login/, "their login no longer works");
     assert.equal((await coach.request.get(`/api/export/client/${profA.id}`)).status(), 404);

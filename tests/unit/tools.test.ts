@@ -53,3 +53,15 @@ describe("publicBaseUrl", () => {
     else process.env.APP_URL = before;
   });
 });
+
+import { sniffAudio } from "../../src/lib/audio-format";
+describe("sniffAudio", () => {
+  it("recognises iPhone, Chrome and Firefox recordings by their bytes, and nothing else", () => {
+    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from("ftypM4A isom")]);
+    expect(sniffAudio(mp4)).toEqual({ mime: "audio/mp4", ext: "m4a" });
+    expect(sniffAudio(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42]))).toEqual({ mime: "audio/webm", ext: "webm" });
+    expect(sniffAudio(Buffer.from("OggS\0\x02rest"))).toEqual({ mime: "audio/ogg", ext: "ogg" });
+    expect(sniffAudio(Buffer.from("<html><script>alert(1)</script>"))).toBeNull();
+    expect(sniffAudio(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]))).toBeNull(); // a JPEG
+  });
+});

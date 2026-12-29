@@ -40,6 +40,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
       tasks: { orderBy: { createdAt: "asc" }, include: { completions: { orderBy: { day: "asc" } } } },
       foodEntries: { orderBy: [{ day: "asc" }, { createdAt: "asc" }] },
       foods: { orderBy: { createdAt: "asc" } },
+      messages: { orderBy: { createdAt: "asc" }, include: { author: { select: { name: true, role: true } } } },
       lead: true,
     },
   });
@@ -54,6 +55,22 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
     if (bytes) photoFiles[name] = new Uint8Array(bytes);
     photos.push({ day: ph.day, pose: ph.pose, file: bytes ? name : null, uploadedAt: ph.createdAt });
   }
+
+  // Voice notes: from check-in replies and private messages, as audio files in voice-notes/.
+  const voiceFiles: Record<string, Uint8Array> = {};
+  const voice = async (id: string, key: string | null) => {
+    if (!key) return null;
+    const name = `voice-notes/${id}.${key.split(".").pop()}`;
+    const bytes = await getObject(key);
+    if (!bytes) return null;
+    voiceFiles[name] = new Uint8Array(bytes);
+    return name;
+  };
+  const replyVoice = new Map<string, string | null>();
+  for (const c of p.checkIns) for (const r of c.replies) replyVoice.set(r.id, await voice(r.id, r.audioKey));
+  const messages = [];
+  for (const m of p.messages)
+    messages.push({ at: m.createdAt, from: m.author.role === "COACH" ? "Coach" : m.author.name, message: m.body, voiceNote: await voice(m.id, m.audioKey) });
 
   const data = {
     exportedAt,
@@ -100,7 +117,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
       wins: c.wins,
       struggles: c.struggles,
       questions: c.questions,
-      replies: c.replies.map((r) => ({ from: r.author.role === "COACH" ? "Coach" : r.author.name, at: r.createdAt, message: r.body })),
+      replies: c.replies.map((r) => ({ from: r.author.role === "COACH" ? "Coach" : r.author.name, at: r.createdAt, message: r.body, voiceNote: replyVoice.get(r.id) ?? null })),
     })),
     measurements: p.measurements.map(({ day, chestCm, waistCm, hipsCm, armCm, thighCm, neckCm, notes }) => ({ day, chestCm, waistCm, hipsCm, armCm, thighCm, neckCm, notes })),
     progressPhotos: photos,
@@ -137,6 +154,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
       : null,
     foodDiary: p.foodEntries.map(({ day, meal, name, brand, amount, unit, kcal, proteinG, carbsG, fatG }) => ({ day, meal, name, brand, amount, unit, kcal, proteinG, carbsG, fatG })),
     myFoods: p.foods.map(({ name, brand, barcode, unit, kcal, proteinG, carbsG, fatG, servingG, servingLabel }) => ({ name, brand, barcode, per100: unit, kcal, proteinG, carbsG, fatG, servingG, servingLabel })),
+    messagesWithCoach: messages,
     tasks: p.tasks.map((t) => ({ title: t.title, notes: t.notes, frequency: t.frequency, dueDay: t.dueDay, active: t.active, completedOn: t.completions.map((c) => c.day) })),
   };
 
@@ -153,6 +171,7 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
         `measurements.csv   Body measurements`,
         `food-diary.csv     Every food you logged`,
         `photos/            Your progress photos`,
+        `voice-notes/       Voice notes from check-in replies and messages`,
         ``,
         `Questions? Email ablofe1@gmail.com`,
       ].join("\r\n"),
@@ -171,11 +190,12 @@ export async function buildClientExport(clientId: string): Promise<{ zip: Uint8A
     ),
     "measurements.csv": strToU8(csv([["day", "chest_cm", "waist_cm", "hips_cm", "arm_cm", "thigh_cm", "neck_cm", "notes"], ...data.measurements.map((m) => [m.day, m.chestCm, m.waistCm, m.hipsCm, m.armCm, m.thighCm, m.neckCm, m.notes])])),
     ...photoFiles,
+    ...voiceFiles,
     ...(await communityPhotoFiles(communityMessages)),
   };
   // Photos are already compressed, so store them as-is; compress the text files.
   const zip = zipSync(
-    Object.fromEntries(Object.entries(files).map(([k, v]) => [k, [v, { level: k.startsWith("photos/") || k.startsWith("community-photos/") ? 0 : 6 }]])) as Parameters<typeof zipSync>[0],
+    Object.fromEntries(Object.entries(files).map(([k, v]) => [k, [v, { level: /^(photos|community-photos|voice-notes)\//.test(k) ? 0 : 6 }]])) as Parameters<typeof zipSync>[0],
   );
   const slug = p.user.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
   return { zip, filename: `coached-by-abz-${slug}-${exportedAt.slice(0, 10)}.zip` };

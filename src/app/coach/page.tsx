@@ -6,6 +6,7 @@ import { fmtDay, relativeDayInline } from "@/lib/dates";
 import { createInviteAction, revokeInviteAction } from "@/app/actions/coach";
 import { InviteForm } from "@/components/invite-form";
 import { Badge, Card, CardTitle, Empty, PageHeader, plural } from "@/components/ui";
+import { unreadForCoach } from "@/lib/messages";
 
 export const metadata = { title: "Coach" };
 
@@ -21,10 +22,12 @@ export default async function CoachHome({ searchParams }: { searchParams: Promis
   const coach = await requireCoach();
   const { deleted } = await searchParams;
   const newLeads = await db.lead.count({ where: { coachId: coach.id, status: "NEW" } });
-  const [rows, invites] = await Promise.all([
+  const [rows, invites, dms] = await Promise.all([
     roster(coach.id),
     db.authToken.findMany({ where: { coachId: coach.id, kind: "INVITE", usedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } }),
+    unreadForCoach(coach.id),
   ]);
+  const dmTotal = [...dms.values()].reduce((a, b) => a + b, 0);
   const active = rows.filter((r) => r.active);
   const needsReply = active.filter((r) => r.lastCheckIn && !r.lastCheckIn.replied).length;
   const due = active.filter((r) => r.status.state !== "upcoming").length;
@@ -42,6 +45,12 @@ export default async function CoachHome({ searchParams }: { searchParams: Promis
             {plural(newLeads, "new application")}
           </span>
           <span className="text-sm text-gold">View →</span>
+        </Link>
+      )}
+      {dmTotal > 0 && (
+        <Link href="/coach/messages" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-gold/10 px-4">
+          <span className="font-semibold text-gold">{plural(dmTotal, "new message")}</span>
+          <span className="text-sm text-gold">Read →</span>
         </Link>
       )}
       {deleted && (
@@ -82,7 +91,10 @@ export default async function CoachHome({ searchParams }: { searchParams: Promis
                         {r.lastCheckIn && ` · Check-in ${fmtDay(r.lastCheckIn.day)}`}
                       </div>
                     </div>
-                    <StatusBadge r={r} />
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <StatusBadge r={r} />
+                      {(dms.get(r.id) ?? 0) > 0 && <Badge tone="gold">New message</Badge>}
+                    </div>
                   </Link>
                 </li>
               ))}

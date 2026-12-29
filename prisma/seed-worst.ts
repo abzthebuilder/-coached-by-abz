@@ -356,6 +356,33 @@ async function main() {
   }
   await msg(by("نور"), "شكراً! Thanks everyone 🙏", 5);
 
+  // ---------- private messages ----------
+  {
+    const aleks = await db.clientProfile.findFirstOrThrow({ where: { user: { email: C.aleksandra.email } }, include: { user: true } });
+    const lines = [
+      "Morning! Quick question about Thursday.",
+      "Sure, what's up?",
+      "Can I swap the RDLs for something else? My lower back flared up after last night's shift 😩",
+      "Yes, do hip thrusts instead, same sets and reps. Keep it light today.",
+      "Absolutelyeverythingachesafterlegdaytodayhonestlyicantwalkdownthestairsorupthemeither",
+      "شكراً جزيلاً 🙏",
+      "💪🔥💪🔥💪🔥💪🔥💪🔥💪🔥💪🔥💪🔥💪🔥💪🔥",
+    ];
+    const start = Date.now() - 70 * 3600_000;
+    for (let i = 0; i < 64; i++) {
+      const fromCoach = i % 2 === 1;
+      await db.directMessage.create({
+        data: { clientId: aleks.id, authorId: fromCoach ? coach.id : aleks.userId, body: lines[i % lines.length], createdAt: new Date(start + i * 3600_000), readAt: new Date(start + i * 3600_000 + 60_000) },
+      });
+    }
+    // The longest message the box allows, and a voice note whose file won't play.
+    await db.directMessage.create({ data: { clientId: aleks.id, authorId: coach.id, body: (LONG_ABOUT + " ").repeat(20).slice(0, 4000), createdAt: new Date(Date.now() - 50 * 60000), readAt: new Date() } });
+    const key = `audio/${aleks.id}/${crypto.randomUUID().replace(/-/g, "")}.m4a`;
+    await putObject(key, Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypM4A broken-file")]));
+    for (const [mins, extra] of [[20, { body: "", audioKey: key, audioSeconds: 180 }], [10, { body: "Also, is it OK to train fasted on night shifts? I'm never hungry at 3am." }], [2, { body: "And one more thing!!" }]] as const)
+      await db.directMessage.create({ data: { clientId: aleks.id, authorId: aleks.userId, createdAt: new Date(Date.now() - mins * 60000), ...extra } });
+  }
+
   console.log("Loaded worst-case data. Coach:", WORST.coach.email, "/", WORST.coach.password, "· clients use", WORST.password);
 }
 

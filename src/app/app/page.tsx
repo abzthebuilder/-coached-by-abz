@@ -15,6 +15,7 @@ import { CheckInDraftReminder } from "@/components/checkin-draft-reminder";
 import { Badge, ButtonLink, Card, CardTitle, Empty, cx, fmtNum } from "@/components/ui";
 import { CountUp } from "@/components/motion/count-up";
 import { Ring } from "@/components/motion/ring";
+import { unreadForClient } from "@/lib/messages";
 
 function Bar({ value, target }: { value: number | null; target: number }) {
   const pct = value === null ? 0 : Math.min(100, (value / target) * 100);
@@ -45,6 +46,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const communityMember = await db.communityMember.findUnique({ where: { userId: user.id } });
   const communityUnread = communityMember && !communityMember.removedAt ? await unreadCount(user.id) : 0;
   const awaitingReply = last && (await db.checkInReply.count({ where: { checkInId: last.id } })) === 0;
+  const unreadDms = await unreadForClient(profile.id, user.id);
 
   return (
     <div className="space-y-4">
@@ -60,6 +62,26 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           {greeting}, {user.name.split(" ")[0]}
         </h1>
       </header>
+
+      {unreadDms > 0 && (
+        <Link
+          href="/app/messages"
+          className="press flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold/10 p-4"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-ink" aria-hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 5h16v11H8l-4 3.5V5Z" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-gold">
+              {unreadDms === 1 ? "New message from ABZ" : `${unreadDms} new messages from ABZ`}
+            </span>
+            <span className="block text-sm text-mute">Tap to read</span>
+          </span>
+          <span aria-hidden className="text-gold">→</span>
+        </Link>
+      )}
 
       <HomeScreenTip />
 

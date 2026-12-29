@@ -10,6 +10,7 @@ import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
 import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
 import { tipCookie } from "@/lib/tips";
+import { unreadForCoach } from "@/lib/messages";
 
 // Private pages: keep them out of search results.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -20,7 +21,12 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   const coach = await requireCoach();
   await communityFor(coach); // makes sure the coach is in their own community
   const showTip = !(await cookies()).has(tipCookie("coach-nav"));
-  const [newLeads, unread] = await Promise.all([db.lead.count({ where: { coachId: coach.id, status: "NEW" } }), unreadCount(coach.id)]);
+  const [newLeads, unread, dms] = await Promise.all([
+    db.lead.count({ where: { coachId: coach.id, status: "NEW" } }),
+    unreadCount(coach.id),
+    unreadForCoach(coach.id),
+  ]);
+  const unreadDms = [...dms.values()].reduce((a, b) => a + b, 0);
   const menu: MenuGroup[] = [
     {
       title: "Coaching",
@@ -28,6 +34,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         { href: "/coach", label: "Clients", icon: "clients", also: "/coach/clients", desc: "Tap a client for plans, macros and tasks" },
         { href: "/coach#invite", label: "Invite a client", icon: "invite", desc: "Send someone their sign-up link" },
         { href: "/coach/leads", label: "Leads", icon: "leads", desc: "Applications from your website", badge: newLeads },
+        { href: "/coach/messages", label: "Messages", icon: "message", desc: "Private messages and voice notes with clients", badge: unreadDms },
         { href: "/coach/check-ins", label: "Check-ins", icon: "checkins", desc: "Who needs a reply and who's due" },
         { href: "/coach/templates", label: "Templates", icon: "training", desc: "Workouts you reuse in clients' plans" },
       ],
@@ -45,6 +52,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
             { href: "/coach/settings#application-form", label: "Application form" },
             { href: "/coach/settings#notifications", label: "Notifications" },
             { href: "/coach/settings#emails", label: "Emails" },
+            { href: "/coach/settings#saved-replies", label: "Saved replies" },
             { href: "/coach/settings#password", label: "Password" },
           ],
         },

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCoachedClient } from "@/lib/auth";
+import { requireCoach, requireCoachedClient } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { addDays, dueLabel, fmtDay, relativeDay, relativeDayInline, startOfWeek, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { MEALS } from "@/lib/food-math";
@@ -40,10 +40,12 @@ import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plura
 import { ConfirmButton } from "@/components/confirm-button";
 import { streak } from "@/lib/streak";
 import { ReplyComposer } from "@/components/reply-composer";
+import { loadThread, markThreadRead } from "@/lib/messages";
+import { MessageThread } from "@/components/message-thread";
 
-const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
+const VIEWS = ["overview", "messages", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
 type View = (typeof VIEWS)[number];
-const VIEW_LABEL: Record<View, string> = { overview: "Overview", plan: "Plan", nutrition: "Nutrition", tasks: "Tasks", logs: "Logs", "check-ins": "Check-ins", profile: "Profile" };
+const VIEW_LABEL: Record<View, string> = { overview: "Overview", messages: "Messages", plan: "Plan", nutrition: "Nutrition", tasks: "Tasks", logs: "Logs", "check-ins": "Check-ins", profile: "Profile" };
 const GOAL_LABEL = { FAT_LOSS: "Fat loss", MUSCLE_GAIN: "Muscle gain", RECOMP: "Recomp", STRENGTH: "Strength" } as const;
 
 export default async function ClientDetail({
@@ -60,6 +62,8 @@ export default async function ClientDetail({
   const today = todayIn(profile.user.timezone);
   const base = `/coach/clients/${profile.id}`;
   const { status } = await statusForProfile(profile, today);
+  // Opening Messages marks them read, so count before that.
+  const unreadDms = view === "messages" ? 0 : await db.directMessage.count({ where: { clientId: profile.id, authorId: profile.userId, readAt: null } });
 
   return (
     <div className="space-y-4">
@@ -78,9 +82,17 @@ export default async function ClientDetail({
           </div>
         </div>
       </header>
-      <TabNav label="Client sections" items={VIEWS.map((v) => ({ href: `${base}?view=${v}`, label: VIEW_LABEL[v], current: view === v }))} />
+      <TabNav
+        label="Client sections"
+        items={VIEWS.map((v) => ({
+          href: `${base}?view=${v}`,
+          label: v === "messages" && unreadDms > 0 ? `Messages (${unreadDms} new)` : VIEW_LABEL[v],
+          current: view === v,
+        }))}
+      />
 
       {view === "overview" && <Overview profileId={profile.id} goal={profile.goal} today={today} base={base} tab={sp.tab} checkinId={sp.checkin} />}
+      {view === "messages" && <MessagesView clientId={profile.id} firstName={profile.user.name.split(" ")[0]} />}
       {view === "plan" && <PlanView clientId={profile.id} coachId={profile.coachId} today={today} blockId={sp.block} openId={sp.open} />}
       {view === "nutrition" && <NutritionView profile={profile} today={today} />}
       {view === "tasks" && <TasksView clientId={profile.id} today={today} />}
@@ -841,5 +853,18 @@ async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof req
         </div>
       </Card>
     </div>
+  );
+}
+
+async function MessagesView({ clientId, firstName }: { clientId: string; firstName: string }) {
+  const coach = await requireCoach();
+  const initial = await loadThread(clientId, coach.id);
+  await markThreadRead(clientId, coach.id);
+  return (
+    <Card>
+      <CardTitle eyebrow="Private" title={`Messages with ${firstName}`} />
+      <p className="-mt-2 mb-4 text-sm text-mute">Only you and {firstName} can see these. They get a phone notification when you send one.</p>
+      <MessageThread initial={initial} clientId={clientId} otherName={firstName} emptyText={`No messages yet. Say hi to ${firstName}, or send a voice note.`} />
+    </Card>
   );
 }

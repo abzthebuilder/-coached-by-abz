@@ -16,6 +16,7 @@ import { cleanDays, DAYS, MAX_BLOCK_WEEKS } from "@/lib/programme";
 import { calculateMacros } from "@/lib/macros";
 import { isSafeHttpUrl } from "@/lib/settings";
 import { deleteObject } from "@/lib/storage";
+import { readVoiceNote, saveVoiceNote } from "@/lib/audio";
 import type { FormState } from "@/components/form";
 
 const baseUrl = siteUrl;
@@ -510,10 +511,17 @@ export async function coachReplyAction(_: FormState, fd: FormData): Promise<Form
   const coach = await requireCoach();
   const checkInId = text(fd, "checkInId", 64);
   const body = text(fd, "body", 8000);
-  if (!body) return { error: "Write a reply first." };
   const ci = await db.checkIn.findFirst({ where: { id: checkInId, client: { coachId: coach.id } }, include: { client: { include: { user: true } } } });
   if (!ci) return { error: "Check-in not found." };
-  await db.checkInReply.create({ data: { checkInId, authorId: coach.id, body } });
+  let audio: { audioKey: string; audioSeconds: number } | null = null;
+  try {
+    const note = await readVoiceNote(fd);
+    if (!body && !note) return { error: "Write a reply or record a voice note first." };
+    if (note) audio = { audioKey: await saveVoiceNote(ci.clientId, note), audioSeconds: note.seconds };
+  } catch (e) {
+    return fail(e);
+  }
+  await db.checkInReply.create({ data: { checkInId, authorId: coach.id, body, ...audio } });
   if (emailEnabled()) {
     const u = ci.client.user;
     await sendEmail(emails.coachReplied(u.email, u.name, `${await baseUrl()}/app/check-ins/${ci.id}`));
@@ -537,13 +545,18 @@ export async function deleteClientAction(_: FormState, fd: FormData): Promise<Fo
   if (text(fd, "confirm", 20) !== "DELETE") return { error: "Type DELETE in capitals to confirm." };
   const photos = await db.progressPhoto.findMany({ where: { clientId: profile.id }, select: { storageKey: true } });
   const chatPhotos = await db.communityMessage.findMany({ where: { authorId: profile.userId, imageKey: { not: null } }, select: { imageKey: true } });
+  const voiceNotes = [
+    ...(await db.directMessage.findMany({ where: { clientId: profile.id, audioKey: { not: null } }, select: { audioKey: true } })),
+    ...(await db.checkInReply.findMany({ where: { checkIn: { clientId: profile.id }, audioKey: { not: null } }, select: { audioKey: true } })),
+  ];
   await db.$transaction([
     db.authToken.deleteMany({ where: { OR: [{ email: profile.user.email }, { userId: profile.userId }] } }),
-    // Deleting the user removes their profile, sessions, logs, check-ins, measurements, photo records and tasks.
+    // Deleting the user removes their profile, sessions, logs, check-ins, messages, measurements, photo records and tasks.
     db.user.delete({ where: { id: profile.userId } }),
   ]);
   for (const ph of photos) await deleteObject(ph.storageKey);
   for (const ph of chatPhotos) if (ph.imageKey) await deleteObject(ph.imageKey);
+  for (const v of voiceNotes) if (v.audioKey) await deleteObject(v.audioKey);
   revalidatePath("/coach", "layout");
   redirect(`/coach?deleted=${encodeURIComponent(profile.user.name)}`);
 }

@@ -1,6 +1,7 @@
 import type { CheckIn, CheckInReply, User } from "@prisma/client";
 import { fmtDay } from "@/lib/dates";
 import { cx } from "./ui";
+import { AudioPlayer } from "./voice-note";
 
 type Full = CheckIn & { replies: (CheckInReply & { author: Pick<User, "name" | "role"> })[] };
 
@@ -59,7 +60,10 @@ export function ReplyThread({ c, viewerRole }: { c: Full; viewerRole: "COACH" | 
               <span className={fromCoach ? "font-semibold text-gold" : "font-semibold text-mute"}>{fromCoach ? "Coach ABZ" : r.author.name}</span>
               <span className="text-faint">{fmtDay(r.createdAt.toISOString().slice(0, 10))}</span>
             </div>
-            <p className="whitespace-pre-line text-sm">{r.body}</p>
+            {r.audioKey && (
+              <AudioPlayer src={`/api/audio/r_${r.id}`} seconds={r.audioSeconds} label={`voice note from ${fromCoach ? "Coach ABZ" : r.author.name}`} className="my-1" />
+            )}
+            {r.body && <p className="whitespace-pre-line text-sm">{r.body}</p>}
           </li>
         );
       })}

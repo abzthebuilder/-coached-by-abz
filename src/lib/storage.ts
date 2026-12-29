@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
-// Photos never live under /public. They're read back only through /api/photos/[id],
-// which checks the viewer is the client or their coach.
+// Photos and voice notes never live under /public. They're read back only through /api/photos/[id] and
+// /api/audio/[id], which check the viewer is the client or their coach.
 
 const driver = process.env.STORAGE_DRIVER === "s3" ? "s3" : "local";
 // On Railway, a volume's mount path is exposed as RAILWAY_VOLUME_MOUNT_PATH; photos go in a folder on it.
@@ -37,7 +37,7 @@ function s3Client() {
 }
 
 function safeLocalPath(key: string) {
-  if (!/^[a-z0-9/_-]+\.(jpg|png|webp)$/i.test(key) || key.includes("..")) throw new Error("bad key");
+  if (!/^[a-z0-9/_-]+\.(jpg|png|webp|m4a|webm|ogg)$/i.test(key) || key.includes("..")) throw new Error("bad key");
   return path.join(localDir, key);
 }
 

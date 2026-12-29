@@ -5,6 +5,7 @@ import { fmtDay } from "@/lib/dates";
 import { clientReplyAction } from "@/app/actions/client";
 import { CheckInSummary, ReplyThread } from "@/components/checkin-view";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { VoiceRecorder } from "@/components/voice-note";
 import { Card, CardTitle, PageHeader, BackLink } from "@/components/ui";
 
 export default async function CheckInDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,8 @@ export default async function CheckInDetail({ params }: { params: Promise<{ id: 
         {c.replies.length > 0 && (
           <ActionForm action={clientReplyAction} resetOnSuccess className="mt-4 space-y-2">
             <input type="hidden" name="checkInId" value={c.id} />
-            <textarea name="body" className="field min-h-20" placeholder="Reply to your coach" aria-label="Reply to your coach" required />
+            <textarea name="body" className="field min-h-20" placeholder="Reply to your coach" aria-label="Reply to your coach" />
+            <VoiceRecorder />
             <SubmitButton variant="ghost" className="w-full" pendingText="Sending…">Send reply</SubmitButton>
           </ActionForm>
         )}

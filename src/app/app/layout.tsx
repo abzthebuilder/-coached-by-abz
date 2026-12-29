@@ -9,6 +9,7 @@ import { tipCookie } from "@/lib/tips";
 import { Logo, SkipLink } from "@/components/ui";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
+import { unreadForClient } from "@/lib/messages";
 import { CommunityLink } from "@/components/community-link";
 import { CelebrationHost } from "@/components/celebrate";
 
@@ -25,7 +26,7 @@ export default async function ClientLayout({ children }: { children: React.React
     orderBy: { createdAt: "desc" },
     include: { replies: { orderBy: { createdAt: "desc" }, take: 1 } },
   });
-  const unread = await unreadCount(user.id);
+  const [unread, unreadDms] = await Promise.all([unreadCount(user.id), unreadForClient(profile.id, user.id)]);
   const showTip = !(await cookies()).has(tipCookie("client-nav"));
   const unreadReply = !!latest?.replies[0] && latest.replies[0].authorId !== user.id;
   const items = [
@@ -50,6 +51,7 @@ export default async function ClientLayout({ children }: { children: React.React
           desc: "Send check-ins, read ABZ's replies",
           badge: unreadReply ? "New reply" : undefined,
         },
+        { href: "/app/messages", label: "Messages", icon: "message", desc: "Private messages and voice notes with ABZ", badge: unreadDms },
       ],
     },
     {

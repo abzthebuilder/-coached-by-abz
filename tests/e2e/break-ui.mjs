@@ -38,7 +38,7 @@ const aPw = await db.planWorkout.findFirstOrThrow({ where: { plan: { clientId: A
 const aCi = await db.checkIn.findFirstOrThrow({ where: { clientId: A.id }, orderBy: { createdAt: "desc" } });
 const aCiReplied = await db.checkIn.findFirstOrThrow({ where: { clientId: A.id, replies: { some: {} } }, orderBy: { createdAt: "desc" } });
 
-const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"];
+const VIEWS = ["overview", "messages", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"];
 const pages = [
   { who: COACH, label: "coach", paths: [
     "/coach", "/coach/leads", `/coach/leads/${(await leadBy("bartholomew.fitzgerald@northwind-industries-holdings.example.com")).id}`,
@@ -49,15 +49,15 @@ const pages = [
     ...["overview", "plan", "logs", "check-ins", "tasks"].map((v) => `/coach/clients/${Ch.id}?view=${v}`),
     `/coach/clients/${D.id}?view=overview`, `/coach/clients/${S.id}?view=overview`, `/coach/clients/${N.id}?view=overview`,
     "/coach/templates", `/coach/templates/${bigT.id}`, `/coach/templates/${emptyT.id}`,
-    "/coach/community", "/coach/community?tab=reports", "/coach/community?tab=members", "/coach/settings", "#menu",
+    "/coach/community", "/coach/community?tab=reports", "/coach/community?tab=members", "/coach/settings", "/coach/messages", "#menu",
   ] },
   { who: { email: A.user.email, password: PW }, label: "aleksandra", paths: [
     "/app", "/app/training", `/app/training/log/${aPw.id}`, "/app/nutrition", "/app/nutrition/add?meal=SNACKS", "/app/progress",
-    "/app/check-ins", `/app/check-ins/${aCi.id}`, `/app/check-ins/${aCiReplied.id}`, "/app/check-ins/new", "/app/community", "/app/account", "#menu",
+    "/app/check-ins", `/app/check-ins/${aCi.id}`, `/app/check-ins/${aCiReplied.id}`, "/app/check-ins/new", "/app/community", "/app/messages", "/app/account", "#menu",
   ] },
   { who: { email: J.user.email, password: PW }, label: "jo", paths: ["/app", "/app/training", "/app/nutrition", "/app/progress", "/app/check-ins", "/app/community"] },
   { who: { email: Ch.user.email, password: PW }, label: "christopher", paths: ["/app", "/app/training", "/app/nutrition", "/app/progress", "/app/check-ins"] },
-  { who: { email: N.user.email, password: PW }, label: "noor", paths: ["/app", "/app/community"] },
+  { who: { email: N.user.email, password: PW }, label: "noor", paths: ["/app", "/app/community", "/app/messages"] },
   { who: null, label: "public", paths: ["/", "/coaching", "/apply", "/about"] },
 ];
 

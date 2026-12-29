@@ -4,6 +4,7 @@ import { ActionForm, SubmitButton, type FormState } from "./form";
 import { Sheet } from "./sheet";
 import { Field } from "./ui";
 import { createSavedReplyAction } from "@/app/actions/coach";
+import { VoiceRecorder } from "./voice-note";
 
 export type SavedReplyOption = { id: string; title: string; body: string };
 
@@ -91,7 +92,7 @@ export function ReplyComposer({
           )}
         </Sheet>
       </div>
-      <ActionForm action={action} onSuccess={() => setBody("")} className="space-y-2">
+      <ActionForm action={action} onSuccess={() => setBody("")} resetOnSuccess className="space-y-2">
         {Object.entries(hidden).map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
@@ -104,6 +105,7 @@ export function ReplyComposer({
           placeholder="Your reply: what went well, what to change this week…"
           aria-label="Reply"
         />
+        <VoiceRecorder />
         {extra}
         <SubmitButton className="w-full" pendingText="Sending…">
           Send reply

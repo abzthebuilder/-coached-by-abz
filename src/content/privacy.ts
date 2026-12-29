@@ -21,6 +21,7 @@ export const privacySections: PrivacySection[] = [
       "When you become a client: your name, email address and timezone, plus a password. Your password is stored scrambled (hashed), so I can never see it.",
       "What you log in the app: body weight, body measurements, your food diary, calories and macros, steps, workouts (exercises, weights and reps), check-in answers (sleep, energy, how training and nutrition went, wins, struggles and questions) and progress photos.",
       "If you join the community chat (optional): the name you choose, your messages and photos, reactions and any messages you report.",
+      "Private messages between you and me, including any voice notes either of us records (in messages or check-in replies). Voice notes are stored privately, like progress photos, and only you and I can play them. They're deleted with your account.",
       "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also use your sex, age and height and, if you know it, your body-fat percentage.",
       "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
     ],
@@ -67,6 +68,7 @@ export const privacySections: PrivacySection[] = [
     paragraphs: [
       "If you turn on notifications, your phone gives the app a private notification address, which is stored with your account. Notifications are delivered by your phone's own notification service (Apple, Google or Mozilla).",
       "Check-in notifications never include what was written, only that there's something to read. Community notifications show who posted and the start of their message. You can turn notifications off at any time in the app or in your phone's settings.",
+      "Message notifications only say who a message is from, never what it says.",
       "Reminders: if notifications are on, the app can remind you in the evening when today's steps or food aren't logged yet, and nudge you when the workouts left this week need today. To decide, it only looks at whether you've logged, not what you logged, and you can switch each reminder off on the Account page.",
     ],
   },

@@ -19,6 +19,7 @@ import { z } from "zod";
 import type { Celebration } from "@/lib/celebrate";
 import { STREAK_MILESTONES, streak } from "@/lib/streak";
 import { activePlan, currentTarget, plannedPerWeek } from "@/lib/progress";
+import { readVoiceNote, saveVoiceNote } from "@/lib/audio";
 
 // Every action here derives the client from the session. None of them accept a client id,
 // so one client can never write to another client's records.
@@ -255,10 +256,17 @@ export async function clientReplyAction(_: FormState, fd: FormData): Promise<For
   const { user, profile } = await requireClient();
   const checkInId = text(fd, "checkInId", 64);
   const body = text(fd, "body", 4000);
-  if (!body) return { error: "Write a message first." };
   const ci = await db.checkIn.findFirst({ where: { id: checkInId, clientId: profile.id } });
   if (!ci) return { error: "Check-in not found." };
-  await db.checkInReply.create({ data: { checkInId, authorId: user.id, body } });
+  let audio: { audioKey: string; audioSeconds: number } | null = null;
+  try {
+    const note = await readVoiceNote(fd);
+    if (!body && !note) return { error: "Write a message or record a voice note first." };
+    if (note) audio = { audioKey: await saveVoiceNote(profile.id, note), audioSeconds: note.seconds };
+  } catch (e) {
+    return fail(e);
+  }
+  await db.checkInReply.create({ data: { checkInId, authorId: user.id, body, ...audio } });
   await notifyCoach(profile.coachId, (base) => (to) => emails.clientReplied(to, user.name, `${base}/coach/clients/${profile.id}?checkin=${checkInId}`));
   after(() =>
     sendPush([{ userId: profile.coachId, url: `/coach/clients/${profile.id}?checkin=${checkInId}` }], {
