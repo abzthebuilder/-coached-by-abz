@@ -1167,7 +1167,7 @@ try {
     const recent = await db.lead.create({ data: { ...leadBase, name: "Recent", email: `recent.${run}@test.coachedbyabz.com`, createdAt: new Date(Date.now() - 300 * 86400000) } });
     await db.lead.update({ where: { id: leadId }, data: { createdAt: new Date(Date.now() - 400 * 86400000) } });
     const runReminders = () =>
-      execFileSync("npx", ["tsx", "scripts/run-reminders.ts"], { env: { ...process.env, APP_URL: base, REMINDER_NOW: `${T}T12:00:00Z` }, encoding: "utf8" });
+      execFileSync("npx", ["tsx", "--conditions=react-server", "scripts/run-reminders.ts"], { env: { ...process.env, APP_URL: base, REMINDER_NOW: `${T}T12:00:00Z` }, encoding: "utf8" });
     runReminders();
     let reminders = mailsTo(clients.B.email).filter((m) => m.subject === "Your check-in is due tomorrow");
     assert.equal(reminders.length, 1, "one reminder sent");
@@ -1178,6 +1178,76 @@ try {
     assert.equal(await db.lead.count({ where: { id: old.id } }), 0, "year-old application deleted");
     assert.equal(await db.lead.count({ where: { id: recent.id } }), 1, "recent application kept");
     assert.equal(await db.lead.count({ where: { id: leadId } }), 1, "application of a client kept");
+  });
+
+  await step("Phone reminders at 8pm, Monday summary and waiting applications: each sent once, and switchable", async () => {
+    const tz = "Europe/London";
+    const T = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
+    const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const at = (day, hhmm) => new Date(new Date(`${day}T${hhmm}:00Z`).getTime() - (new Date(`${day}T12:00:00Z`).toLocaleString("en-GB", { timeZone: tz, hour: "numeric", hour12: false }) - 12) * 3600_000).toISOString();
+    const jobs = (now) =>
+      execFileSync("npx", ["tsx", "--conditions=react-server", "scripts/run-reminders.ts"], { env: { ...process.env, APP_URL: base, REMINDER_NOW: now }, encoding: "utf8" });
+    const userB = await db.user.findUnique({ where: { email: clients.B.email } });
+    const coachUser = await db.user.findUnique({ where: { email: COACH_EMAIL } });
+    await db.dailyLog.deleteMany({ where: { clientId: profB.id, day: T } });
+    await db.foodEntry.deleteMany({ where: { clientId: profB.id, day: T } });
+    await db.pushSubscription.create({ data: { userId: userB.id, endpoint: `https://push.example.test/reminders-${run}`, p256dh: "B".repeat(87), auth: "A".repeat(22) } });
+    // One reminder goes to each of their devices, so count distinct reminders (by tag), not deliveries.
+    const evening = () => [...new Map(pushesTo(userB.id).filter((m) => /^Log today's/.test(m.title)).map((m) => [m.tag, m])).values()];
+
+    // Not before 8pm; at 8:30pm once; not again the same evening.
+    jobs(at(T, "19:30"));
+    assert.equal(evening().length, 0, "nothing before 8pm");
+    jobs(at(T, "20:30"));
+    assert.equal(evening().length, 1, "8pm reminder sent");
+    assert.match(evening()[0].title, /steps/);
+    assert.equal(evening()[0].url, "/app");
+    jobs(at(T, "21:30"));
+    assert.equal(evening().length, 1, "only once an evening");
+
+    // Switched off in Account: no reminder the next evening.
+    await B.goto("/app/account");
+    const sw = B.getByRole("switch", { name: "Evening reminder" });
+    await sw.waitFor();
+    assert.equal(await sw.getAttribute("aria-checked"), "true");
+    await sw.click();
+    await B.waitForFunction(() => document.querySelector('[role=switch][aria-labelledby="rem-evening"]')?.getAttribute("aria-checked") === "false");
+    for (let i = 0; i < 20 && (await db.clientProfile.findUnique({ where: { id: profB.id } })).remindEvening; i++) await B.waitForTimeout(150);
+    assert.equal((await db.clientProfile.findUnique({ where: { id: profB.id } })).remindEvening, false, "switch saved");
+    await B.reload();
+    assert.equal(await B.getByRole("switch", { name: "Evening reminder" }).getAttribute("aria-checked"), "false", "stays off");
+    jobs(at(addDays(T, 1), "20:30"));
+    assert.equal(evening().length, 1, "no reminder once switched off");
+
+    // Monday summary: once, from 8am, to the coach by email and phone.
+    const monday = addDays(T, ((8 - new Date(T + "T00:00:00Z").getUTCDay()) % 7) || 7);
+    await db.user.update({ where: { id: coachUser.id }, data: { lastSummaryDay: null, timezone: tz } });
+    await db.pushSubscription.create({ data: { userId: coachUser.id, endpoint: `https://push.example.test/coach-summary-${run}`, p256dh: "B".repeat(87), auth: "A".repeat(22) } });
+    const summaries = () => mailsTo(COACH_EMAIL).filter((m) => m.subject === "Your Monday summary");
+    jobs(at(monday, "07:30"));
+    assert.equal(summaries().length, 0, "not before 8am");
+    jobs(at(monday, "09:10"));
+    assert.equal(summaries().length, 1, "Monday summary emailed");
+    assert.match(summaries()[0].text, /Here's your week at a glance/);
+    assert.ok(linkIn(summaries()[0]).endsWith("/coach"));
+    assert.equal(new Set(pushesTo(coachUser.id).filter((m) => m.title === "Your Monday summary").map((m) => m.tag)).size, 1, "and a phone notification");
+    jobs(at(monday, "11:10"));
+    assert.equal(summaries().length, 1, "only once");
+
+    // An application nobody has answered for 2 days: the coach is reminded once.
+    const leadBase = { coachId: coachUser.id, goal: "fat", experience: "beginner", daysPerWeek: 3, trainsAt: "gym", about: "x".repeat(12), health: {}, consentAt: new Date() };
+    const waiting = await db.lead.create({ data: { ...leadBase, name: `Waiting ${run}`, email: `waiting.${run}@test.coachedbyabz.com`, createdAt: new Date(Date.now() - 3 * 86400000) } });
+    const fresh = await db.lead.create({ data: { ...leadBase, name: `Fresh ${run}`, email: `fresh.${run}@test.coachedbyabz.com` } });
+    const leadMails = () => mailsTo(COACH_EMAIL).filter((m) => m.text.includes(`Waiting ${run}`));
+    jobs(at(T, "03:00"));
+    assert.equal(leadMails().length, 0, "not at night");
+    jobs(new Date().toISOString().slice(0, 11) + "13:00:00Z");
+    assert.equal(leadMails().length, 1, "coach reminded about the waiting application");
+    assert.ok(!leadMails()[0].text.includes(`Fresh ${run}`), "not about one that just came in");
+    assert.ok((await db.lead.findUnique({ where: { id: waiting.id } })).remindedAt, "marked as reminded");
+    assert.equal((await db.lead.findUnique({ where: { id: fresh.id } })).remindedAt, null);
+    jobs(new Date().toISOString().slice(0, 11) + "15:00:00Z");
+    assert.equal(leadMails().length, 1, "only once");
   });
 
   await step("Coach deletes client A permanently: records, photos and logins all gone", async () => {

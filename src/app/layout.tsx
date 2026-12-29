@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
 import { splashStartupImages } from "@/lib/splash";
+import { publicBaseUrl } from "@/lib/url";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["400", "500", "600", "700"], display: "swap" });
 
 // Absolute address for link previews. Never throws, so a bad APP_URL can't take the site down.
 function siteBase(): URL {
-  const configured = process.env.APP_URL || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "");
+  const configured = publicBaseUrl() ?? "";
   try {
     return new URL(configured || "http://localhost:3000");
   } catch {

@@ -40,3 +40,16 @@ describe("streak", () => {
     expect(streak(["2026-12-14", "2026-12-21"], "2026-12-31", "week")).toBe(2);
   });
 });
+
+import { publicBaseUrl } from "../../src/lib/url";
+describe("publicBaseUrl", () => {
+  it("ignores a stray line break or slash pasted into the setting", () => {
+    const before = process.env.APP_URL;
+    process.env.APP_URL = "https://coachedbyabz.com/\n";
+    expect(publicBaseUrl()).toBe("https://coachedbyabz.com");
+    process.env.APP_URL = " https://coachedbyabz.com ";
+    expect(publicBaseUrl()).toBe("https://coachedbyabz.com");
+    if (before === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = before;
+  });
+});

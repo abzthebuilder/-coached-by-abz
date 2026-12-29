@@ -2,7 +2,7 @@
 // Retention periods and the 18+ rule are business choices: change them here if you decide differently.
 
 export const PRIVACY_CONTACT = "ablofe1@gmail.com";
-export const PRIVACY_UPDATED = "21 December 2026";
+export const PRIVACY_UPDATED = "29 December 2026";
 
 export type PrivacySection = { heading: string; paragraphs?: string[]; bullets?: string[] };
 
@@ -67,6 +67,7 @@ export const privacySections: PrivacySection[] = [
     paragraphs: [
       "If you turn on notifications, your phone gives the app a private notification address, which is stored with your account. Notifications are delivered by your phone's own notification service (Apple, Google or Mozilla).",
       "Check-in notifications never include what was written, only that there's something to read. Community notifications show who posted and the start of their message. You can turn notifications off at any time in the app or in your phone's settings.",
+      "Reminders: if notifications are on, the app can remind you in the evening when today's steps or food aren't logged yet, and nudge you when the workouts left this week need today. To decide, it only looks at whether you've logged, not what you logged, and you can switch each reminder off on the Account page.",
     ],
   },
   {

@@ -460,3 +460,15 @@ export async function deleteFoodEntryAction(fd: FormData) {
   await recomputeDiaryTotals(profile.id, entry.day);
   revalidatePath("/app", "layout");
 }
+
+/** Turns one of the client's phone reminders on or off (Account page). */
+export async function setReminderAction(kind: "evening" | "training", on: boolean): Promise<{ ok: boolean }> {
+  const { profile } = await requireClient();
+  if (kind !== "evening" && kind !== "training") return { ok: false };
+  await db.clientProfile.update({
+    where: { id: profile.id },
+    data: kind === "evening" ? { remindEvening: on === true } : { remindTraining: on === true },
+  });
+  revalidatePath("/app/account");
+  return { ok: true };
+}

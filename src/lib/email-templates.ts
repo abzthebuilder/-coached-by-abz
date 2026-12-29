@@ -19,7 +19,56 @@ ${footnote ? `<p style="margin:18px 0 0;font-size:13px;color:#8a8a8a">${esc(foot
   return { to, subject, html, text };
 }
 
+const list = (names: string[], max = 8) =>
+  names.length <= max ? names.join(", ") : `${names.slice(0, max).join(", ")} and ${names.length - max} more`;
+
+export type WeekSummary = {
+  checkedIn: string[];
+  needsReply: string[];
+  overdue: string[];
+  quiet: string[];
+  newLeads: number;
+};
+
 export const emails = {
+  /** Monday morning, to the coach. Names only, never any health details. */
+  weekSummary: (to: string, w: WeekSummary, link: string) => {
+    const lines = ["Here's your week at a glance."];
+    lines.push(w.checkedIn.length ? `Checked in last week (${w.checkedIn.length}): ${list(w.checkedIn)}.` : "Nobody checked in last week.");
+    if (w.needsReply.length) lines.push(`Waiting for your reply (${w.needsReply.length}): ${list(w.needsReply)}.`);
+    if (w.overdue.length) lines.push(`Check-in overdue (${w.overdue.length}): ${list(w.overdue)}.`);
+    if (w.quiet.length) lines.push(`Gone quiet, nothing logged for 4+ days (${w.quiet.length}): ${list(w.quiet)}. Worth a message.`);
+    if (w.newLeads) lines.push(`${w.newLeads === 1 ? "1 new application is" : `${w.newLeads} new applications are`} waiting for you.`);
+    if (!w.needsReply.length && !w.overdue.length && !w.quiet.length && !w.newLeads) lines.push("Nothing needs you right now. Have a good week.");
+    return layout(to, "Your Monday summary", lines, { label: "Open my dashboard", url: link }, "You get this every Monday morning.");
+  },
+  leadsWaiting: (to: string, names: string[], link: string) =>
+    layout(
+      to,
+      names.length === 1 ? `${names[0]}'s application is still waiting` : `${names.length} applications are still waiting`,
+      [
+        names.length === 1
+          ? `${names[0]} applied over 2 days ago and hasn't heard back yet.`
+          : `These people applied over 2 days ago and haven't heard back yet: ${list(names)}.`,
+        "A quick reply, even a no, keeps them warm.",
+      ],
+      { label: names.length === 1 ? "Open application" : "Open applications", url: link },
+    ),
+  /** To the site owner when something breaks. Technical details only, no client data. */
+  errorAlert: (to: string, e: { message: string; where: string; when: string; ref?: string }, link: string) =>
+    layout(
+      to,
+      `Something went wrong on your website`,
+      [
+        `An error happened at ${e.where} (${e.when}).`,
+        `Error: ${e.message}`,
+        ...(e.ref ? [`Reference: ${e.ref}`] : []),
+        "If it keeps happening, or people tell you something isn't working, pass this email on to whoever looks after the site. Railway's logs will have the full details.",
+      ],
+      { label: "Open the website", url: link },
+      "You get at most one email per problem per hour.",
+    ),
+
   invite: (to: string, name: string, link: string) =>
     layout(
       to,

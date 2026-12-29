@@ -8,6 +8,7 @@ export type RosterRow = {
   name: string;
   email: string;
   active: boolean;
+  startDay: string;
   today: string;
   status: CheckInStatus;
   lastCheckIn: { id: string; day: string; replied: boolean } | null;
@@ -38,6 +39,7 @@ export async function roster(coachId: string): Promise<RosterRow[]> {
       name: c.user.name,
       email: c.user.email,
       active: c.active,
+      startDay: c.startDay,
       today,
       status: checkInStatus(
         { frequency: c.checkInFrequency, weekday: c.checkInWeekday, monthDay: c.checkInMonthDay, startDay: c.startDay },

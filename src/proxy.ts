@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 function canonicalHost(): string | null {
   try {
-    return process.env.APP_URL ? new URL(process.env.APP_URL).host.toLowerCase() : null;
+    return process.env.APP_URL?.trim() ? new URL(process.env.APP_URL.trim()).host.toLowerCase() : null;
   } catch {
     return null;
   }
