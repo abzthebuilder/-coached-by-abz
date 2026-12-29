@@ -17,16 +17,16 @@ export function SiteHeader({ links }: { links: SiteLinks }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-ink/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" aria-label="Coached by ABZ home">
+        <Link href="/" aria-label="Coached by ABZ home" className="flex min-h-11 items-center">
           <Logo site className="text-[1.625rem]" />
         </Link>
         <nav className="hidden items-center gap-7 text-sm md:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-mute hover:text-bone">
+            <Link key={n.href} href={n.href} className="flex min-h-11 items-center text-mute hover:text-bone">
               {n.label}
             </Link>
           ))}
-          <Link href="/login" className="text-mute hover:text-bone">
+          <Link href="/login" className="flex min-h-11 items-center text-mute hover:text-bone">
             Client Login
           </Link>
           <ApplyLink links={links} className="min-h-10! px-5 text-sm" />
@@ -139,13 +139,13 @@ export function SiteFooter({ links }: { links: SiteLinks }) {
           </Link>
         </nav>
       </div>
-      <div className="border-t border-line/60 py-5 text-center text-xs text-faint">
+      <div className="border-t border-line/60 py-2 text-center text-xs text-faint">
         © {new Date().getFullYear()} Coached by ABZ ·{" "}
-        <Link href="/privacy" className="underline underline-offset-4 hover:text-bone">
+        <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone">
           Privacy policy
         </Link>{" "}
         ·{" "}
-        <Link href="/terms" className="underline underline-offset-4 hover:text-bone">
+        <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4 hover:text-bone">
           Terms
         </Link>
       </div>
@@ -183,7 +183,9 @@ export function GymPhoto({
           src={`/images/${photo.file}`}
           alt={photo.alt}
           fill
-          priority={priority}
+          // The photo at the top of a page: fetch it first so the page appears sooner on mobile data.
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           sizes={sizes}
           quality={90}
           className="object-cover"

@@ -18,7 +18,7 @@ export default async function Coaching() {
       </p>
 
       <section className={cx("mt-14 md:mt-20", hasPhoto(photos.gym) ? "grid gap-10 md:grid-cols-2 md:gap-16" : "max-w-2xl")}>
-        <GymPhoto photo={photos.gym} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[560px]" />
+        <GymPhoto photo={photos.gym} optional priority className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[560px]" />
         <div className="reveal md:py-4">
           <h2 className={H2}>What you get</h2>
           <p className="mt-4 text-lg font-medium text-gold sm:text-xl">{services.online.tagline}</p>

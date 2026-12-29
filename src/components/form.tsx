@@ -53,12 +53,15 @@ export function ActionForm({
   className,
   resetOnSuccess = false,
   onSuccess,
+  focusOnError,
 }: {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
   onSuccess?: () => void;
+  /** After an error, put the cursor back in this field (e.g. the password after a failed login). */
+  focusOnError?: string;
 }) {
   const { state, onSubmit, pending } = useKeepAction(action);
   const ref = useRef<HTMLFormElement>(null);
@@ -66,8 +69,12 @@ export function ActionForm({
     if (state?.ok) {
       if (resetOnSuccess) ref.current?.reset();
       onSuccess?.();
+    } else if (state?.error && focusOnError) {
+      const el = ref.current?.querySelector<HTMLInputElement>(`[name="${focusOnError}"]`);
+      el?.focus();
+      el?.select();
     }
-  }, [state, resetOnSuccess, onSuccess]);
+  }, [state, resetOnSuccess, onSuccess, focusOnError]);
   return (
     <form ref={ref} onSubmit={onSubmit} className={className}>
       <PendingProvider pending={pending}>

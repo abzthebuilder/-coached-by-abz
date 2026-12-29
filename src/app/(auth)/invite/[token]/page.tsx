@@ -5,6 +5,7 @@ import { acceptInviteAction } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { ButtonLink, Field } from "@/components/ui";
 import { TimezoneInput } from "@/components/timezone-input";
+import { PasswordField } from "@/components/password-field";
 
 // Setting openGraph here replaces the site-wide one, so the picture is named again.
 const PREVIEW_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Coached by ABZ" };
@@ -53,12 +54,8 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
         <Field label="Your name">
           <input className="field" name="name" defaultValue={invite.name} autoComplete="name" required />
         </Field>
-        <Field label="Password" hint="At least 10 characters.">
-          <input className="field" type="password" name="password" autoComplete="new-password" minLength={10} required />
-        </Field>
-        <Field label="Confirm password">
-          <input className="field" type="password" name="confirm" autoComplete="new-password" minLength={10} required />
-        </Field>
+        <PasswordField label="Password" hint="At least 10 characters." name="password" autoComplete="new-password" minLength={10} required />
+        <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" minLength={10} required />
         <label className="flex gap-3 rounded-xl border border-line bg-char p-4 text-sm text-mute">
           <input type="checkbox" name="terms" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
           <span>

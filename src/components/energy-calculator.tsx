@@ -157,7 +157,7 @@ export function EnergyCalculator({
             <div>
               <div className="flex items-baseline justify-between">
                 <span className="label">Height</span>
-                <button type="button" onClick={toggleUnits} className="min-h-8 text-xs font-semibold text-gold">
+                <button type="button" onClick={toggleUnits} className="-my-1.5 min-h-11 px-1 text-xs font-semibold text-gold">
                   {imperial ? "Use cm" : "Use ft/in"}
                 </button>
               </div>

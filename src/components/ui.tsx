@@ -86,6 +86,15 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
   );
 }
 
+/** First thing on every page for keyboard and screen-reader users: jumps past the header. Hidden until focused. */
+export function SkipLink() {
+  return (
+    <a href="#main" className="skip-link">
+      Skip to content
+    </a>
+  );
+}
+
 /** "← Back" link above a page title: small text, but a full 44px-tall tap area without adding space. */
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (

@@ -147,7 +147,7 @@ export function CheckInForm({ profileId }: { profileId: string }) {
           <Field label="Struggles">
             <textarea name="struggles" className="field min-h-20" placeholder="What got in the way?" />
           </Field>
-          <Field label="Questions for your coach (optional)">
+          <Field label="Questions for your coach">
             <textarea name="questions" className="field min-h-16" />
           </Field>
         </Card>

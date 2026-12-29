@@ -27,7 +27,7 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
   const key = `apply|${ip}`;
   if (loginThrottled(key)) return { error: "Too many applications from this connection. Try again in 15 minutes." };
   recordLoginFailure(key); // counts every submission
-  if (text(fd, "company", 200)) return { ok: true }; // bots fill in the hidden field: pretend it worked
+  if (text(fd, "website", 200)) return { ok: true }; // bots fill in the hidden field: pretend it worked
   try {
     const name = text(fd, "name", 120);
     if (!name) throw new InputError("Enter your name.");

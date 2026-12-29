@@ -1,22 +1,25 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui";
+import { Logo, SkipLink } from "@/components/ui";
 import { headingFont } from "../fonts";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`site ${headingFont.variable} flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_55%)] px-4`}>
-      <div className="mx-auto flex h-16 w-full max-w-md items-center">
-        <Link href="/" aria-label="Back to Coached by ABZ">
+      <SkipLink />
+      <header className="mx-auto flex h-16 w-full max-w-md items-center">
+        <Link href="/" aria-label="Back to Coached by ABZ" className="flex min-h-11 items-center">
           <Logo site className="text-[1.625rem]" />
         </Link>
-      </div>
-      <main className="mx-auto w-full max-w-md flex-1 pb-10 pt-6">{children}</main>
-      <footer className="pb-8 text-center text-xs text-faint">
-        <Link href="/privacy" className="underline underline-offset-4 hover:text-bone">
+      </header>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-md flex-1 pb-10 pt-6">
+        {children}
+      </main>
+      <footer className="pb-5 text-center text-xs text-faint">
+        <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone">
           Privacy policy
         </Link>{" "}
         ·{" "}
-        <Link href="/terms" className="underline underline-offset-4 hover:text-bone">
+        <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4 hover:text-bone">
           Terms
         </Link>
       </footer>

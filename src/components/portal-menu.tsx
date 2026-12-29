@@ -91,6 +91,22 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
         aria-label="Menu"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === ref.current && close()}
+        onKeyDown={(e) => {
+          // Tab and Shift+Tab go round the menu rather than out of it to the browser's own controls.
+          if (e.key !== "Tab" || !ref.current) return;
+          const els = [...ref.current.querySelectorAll<HTMLElement>("a[href], button, summary, input, select, textarea")].filter(
+            (el) => el.offsetParent !== null && !el.hasAttribute("disabled"),
+          );
+          const first = els[0];
+          const last = els[els.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+          }
+        }}
         className="drawer-right m-0 ml-auto h-dvh max-h-none w-full max-w-sm overscroll-contain border-l border-line bg-ink p-0 text-bone backdrop:bg-black/70"
       >
         <div className="flex h-full flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>

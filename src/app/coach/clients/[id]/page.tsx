@@ -37,6 +37,7 @@ import { GrowingText } from "@/components/growing-text";
 import { LinkActionForm } from "@/components/invite-form";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plural, BackLink } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
 
 const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
 type View = (typeof VIEWS)[number];
@@ -160,7 +161,8 @@ async function Overview({
         <Card className={checkinId ? "max-lg:order-first" : undefined}>
           <CardTitle
             eyebrow={checkIn ? `${checkIn.type === "WEEKLY" ? "Weekly" : "Monthly"} · ${fmtDay(checkIn.day, { weekday: true })}` : "Check-in"}
-            title={checkIn ? "Latest check-in" : "No check-ins yet"}
+            // Opened from a check-in's Reply link, it may not be the newest one: the date above says which.
+            title={checkIn ? (checkinId ? "Check-in" : "Latest check-in") : "No check-ins yet"}
             action={checkIn && <Link href={`${base}?view=check-ins`} className="inline-flex min-h-11 min-w-11 justify-end text-sm text-gold">All</Link>}
           />
           {checkIn ? (
@@ -391,7 +393,9 @@ async function PlanView({ clientId, coachId, today, blockId, openId }: { clientI
                     />
                     <form action={removePlanWorkoutAction} className="mt-2 text-right">
                       <input type="hidden" name="id" value={w.id} />
-                      <button className="min-h-10 text-sm text-warn">Remove from plan</button>
+                      <ConfirmButton message={`Remove "${w.name}" and its exercises from this plan? This can't be undone. Logged workouts are kept.`} className="min-h-11 text-sm text-warn">
+                        Remove from plan
+                      </ConfirmButton>
                     </form>
                   </div>
                 </details>
@@ -580,7 +584,7 @@ async function TasksView({ clientId, today }: { clientId: string; today: string 
                 </div>
                 <form action={archiveTaskAction}>
                   <input type="hidden" name="id" value={t.id} />
-                  <button className="min-h-10 shrink-0 text-xs text-mute hover:text-warn">Remove</button>
+                  <button className="min-h-11 shrink-0 px-1 text-xs text-mute hover:text-warn">Remove</button>
                 </form>
               </li>
             ))}
@@ -656,7 +660,8 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
       </Card>
       <Card>
         <CardTitle eyebrow="Last 30 days" title="Daily logs" />
-        <div className="-mx-4 overflow-x-auto px-4">
+        {/* Focusable so the table can be scrolled sideways with the keyboard too. */}
+        <div className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="Daily logs, last 30 days">
           <table className="w-full min-w-[460px] text-sm">
             <thead><tr className="text-left text-xs uppercase text-faint"><th className="py-1 font-medium">Day</th><th className="py-1 text-right font-medium">Kcal</th><th className="py-1 text-right font-medium">P/C/F</th><th className="py-1 text-right font-medium">Steps</th><th className="py-1 text-right font-medium">Kg</th></tr></thead>
             <tbody className="divide-y divide-line/60">

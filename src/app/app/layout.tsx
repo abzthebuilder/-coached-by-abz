@@ -5,7 +5,7 @@ import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
 import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
 import { tipCookie } from "@/lib/tips";
-import { Logo } from "@/components/ui";
+import { Logo, SkipLink } from "@/components/ui";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
 import { CommunityLink } from "@/components/community-link";
@@ -57,6 +57,7 @@ export default async function ClientLayout({ children }: { children: React.React
   ];
   return (
     <div className="portal-shell min-h-dvh">
+      <SkipLink />
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href="/app" className="flex min-h-11 shrink-0 items-center whitespace-nowrap">
@@ -75,7 +76,7 @@ export default async function ClientLayout({ children }: { children: React.React
             <SideNav items={items} />
           </div>
         </aside>
-        <main className="min-w-0 flex-1 pb-28 pt-5 md:pb-12 md:pt-0">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-28 pt-5 md:pb-12 md:pt-0">
           {showTip && (
             <NavTip id="client-nav">
               <strong className="text-gold">Finding your way around:</strong> the tabs <span className="md:hidden">at the bottom</span>

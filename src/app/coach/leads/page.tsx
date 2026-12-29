@@ -91,7 +91,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
             href={`/coach/leads?status=${status}${k === "all" ? "" : `&budget=${k}`}`}
             aria-current={budget === k ? "page" : undefined}
             className={cx(
-              "press flex min-h-10 items-center whitespace-nowrap rounded-full border px-3 text-sm font-semibold",
+              "press flex min-h-11 items-center whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold",
               budget === k ? "border-gold bg-gold text-ink" : "border-line text-mute",
             )}
           >

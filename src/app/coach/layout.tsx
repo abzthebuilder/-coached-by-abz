@@ -3,7 +3,7 @@ import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { communityFor, unreadCount } from "@/lib/community";
 import { CommunityLink } from "@/components/community-link";
-import { Logo } from "@/components/ui";
+import { Logo, SkipLink } from "@/components/ui";
 import { CoachNav } from "@/components/coach-nav";
 import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
 import { cookies } from "next/headers";
@@ -50,6 +50,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   ];
   return (
     <div className="portal-shell min-h-dvh">
+      <SkipLink />
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
           <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">
@@ -63,7 +64,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">
         {showTip && (
           <NavTip id="coach-nav">
             <strong className="text-gold">Where everything is:</strong> your main pages are in the tabs{" "}

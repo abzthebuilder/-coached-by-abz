@@ -4,6 +4,7 @@ import { createFirstCoachAction } from "@/app/actions/setup";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Field } from "@/components/ui";
 import { TimezoneInput } from "@/components/timezone-input";
+import { PasswordField } from "@/components/password-field";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Coach setup", robots: { index: false } };
@@ -27,12 +28,8 @@ export default async function Setup() {
         <Field label="Email">
           <input className="field" name="email" type="email" autoComplete="username" required />
         </Field>
-        <Field label="Password" hint="At least 12 characters. Let your iPhone suggest a strong password.">
-          <input className="field" name="password" type="password" autoComplete="new-password" minLength={12} required />
-        </Field>
-        <Field label="Confirm password">
-          <input className="field" name="confirm" type="password" autoComplete="new-password" minLength={12} required />
-        </Field>
+        <PasswordField label="Password" hint="At least 12 characters. Let your iPhone suggest a strong password." name="password" autoComplete="new-password" minLength={12} required />
+        <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" minLength={12} required />
         <SubmitButton className="w-full" pendingText="Creating…">Create coach account</SubmitButton>
       </ActionForm>
     </div>

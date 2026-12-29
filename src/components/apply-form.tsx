@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { submitApplicationAction } from "@/app/actions/apply";
 import { BUDGET, EXPERIENCE, GOALS, HEARD_FROM, TRAINS_AT } from "@/content/apply";
 import { PROGRAM_CHOICES, programByKey } from "@/content/programs";
 import { cmToFtIn, ftInToCm, readBodyAnswers } from "@/lib/energy";
+import { applyDraftValues, clearDraft, DAY_MS, loadDraft, readDraftValues, saveDraft } from "@/lib/form-draft";
 import { ChoiceChips } from "./choice-chips";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 
@@ -17,8 +18,36 @@ type Step = {
   need?: string | Record<string, string>;
   /** Extra check: returns a message if the answer can't be accepted. */
   check?: (form: HTMLFormElement) => string | null;
+  /** The field the extra check is about, so its message shows under that box. */
+  checkField?: string;
   body: ReactNode;
 };
+
+/** What's wrong, and which field it's about (if we know). */
+type Problem = { msg: string; field?: string };
+const ProblemContext = createContext<Problem | null>(null);
+/** Fields with their own message slot underneath; anything else shows at the bottom of the card. */
+const INLINE_ERRORS = new Set(["name", "email", "instagram", "experience", "daysPerWeek", "trainsAt"]);
+
+/** The message for this field, right under it, when it's the one that needs fixing. */
+function FieldError({ name }: { name: string }) {
+  const p = useContext(ProblemContext);
+  if (p?.field !== name) return null;
+  return (
+    <p id={`ap-err-${name}`} role="alert" className="mt-2 text-sm font-semibold text-warn">
+      {p.msg}
+    </p>
+  );
+}
+
+/** Answers saved on this device while filling in the form, so a reload or a phone call doesn't lose them. */
+const DRAFT_KEY = "abz-apply-draft";
+const DRAFT_MAX_AGE = 14 * DAY_MS;
+/** Never kept: the spam trap, and the two agreement boxes (ticked fresh each time). */
+const NOT_SAVED = ["website", "terms", "consent"];
+const HEIGHT_FIELDS = ["heightFt", "heightIn", "heightCm"];
+/** Saved answers, for the parts of the form that keep their own state (height). */
+const DraftContext = createContext<Record<string, string> | null>(null);
 
 /** Same rules as the server: "@name", "name" or a profile link. */
 function instagramProblem(form: HTMLFormElement) {
@@ -53,6 +82,14 @@ function AboutYou() {
   const [ft, setFt] = useState("");
   const [inch, setInch] = useState("");
   const [cm, setCm] = useState("");
+  const saved = useContext(DraftContext);
+  useEffect(() => {
+    if (!saved) return;
+    setUnit(saved.heightCm && !saved.heightFt ? "cm" : "ft");
+    setFt(saved.heightFt ?? "");
+    setInch(saved.heightIn ?? "");
+    setCm(saved.heightCm ?? "");
+  }, [saved]);
   function switchUnit() {
     if (unit === "ft" && ft) setCm(String(Math.round(ftInToCm(Number(ft), Number(inch || 0)))));
     if (unit === "cm" && cm) {
@@ -119,6 +156,7 @@ const ALL_STEPS: Step[] = [
     key: "contact",
     need: { name: "Enter your name.", email: "Enter a valid email address." },
     check: instagramProblem,
+    checkField: "instagram",
     body: (
       <div>
         <h2 className={BIG}>Your details</h2>
@@ -128,12 +166,14 @@ const ALL_STEPS: Step[] = [
               What&apos;s your name?
             </label>
             <input id="ap-name" className="field" name="name" autoComplete="name" required maxLength={120} />
+            <FieldError name="name" />
           </div>
           <div>
             <label htmlFor="ap-email" className="label">
               What&apos;s your email?
             </label>
             <input id="ap-email" className="field" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={200} />
+            <FieldError name="email" />
           </div>
           <div>
             <label htmlFor="ap-instagram" className="label">
@@ -149,6 +189,7 @@ const ALL_STEPS: Step[] = [
               spellCheck={false}
               maxLength={80}
             />
+            <FieldError name="instagram" />
           </div>
         </div>
       </div>
@@ -189,14 +230,23 @@ const ALL_STEPS: Step[] = [
       <div>
         <h2 className={BIG}>Your training</h2>
         <div className="space-y-6">
-          <ChoiceChips name="experience" legend="What's your training experience?" options={opts(EXPERIENCE)} cols={1} />
-          <ChoiceChips
-            name="daysPerWeek"
-            legend="How many days a week can you train?"
-            options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) }))}
-            cols={7}
-          />
-          <ChoiceChips name="trainsAt" legend="Where will you train?" options={opts(TRAINS_AT)} cols={3} />
+          <div>
+            <ChoiceChips name="experience" legend="What's your training experience?" options={opts(EXPERIENCE)} cols={1} />
+            <FieldError name="experience" />
+          </div>
+          <div>
+            <ChoiceChips
+              name="daysPerWeek"
+              legend="How many days a week can you train?"
+              options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: String(n) }))}
+              cols={7}
+            />
+            <FieldError name="daysPerWeek" />
+          </div>
+          <div>
+            <ChoiceChips name="trainsAt" legend="Where will you train?" options={opts(TRAINS_AT)} cols={3} />
+            <FieldError name="trainsAt" />
+          </div>
         </div>
       </div>
     ),
@@ -286,26 +336,89 @@ export function ApplyForm({ program }: { program?: string }) {
   const router = useRouter();
   const { state, onSubmit, pending } = useKeepAction(submitApplicationAction);
   const [at, setAt] = useState(0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Problem | null>(null);
+  const [savedAnswers, setSavedAnswers] = useState<Record<string, string> | null>(null);
+  const [restored, setRestored] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const sent = useRef(false);
+  /** Set by Start again, so the step change it causes doesn't save the old answers straight back. */
+  const skipSave = useRef(false);
+  const atRef = useRef(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const last = at === STEPS.length - 1;
+  atRef.current = at;
 
-  /** The message for step i, or null if its answers are fine. */
-  function problem(i: number): string | null {
+  function saveNow(el = form.current) {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (sent.current || !el) return;
+    saveDraft(DRAFT_KEY, readDraftValues(el, NOT_SAVED), { step: STEPS[atRef.current].key });
+  }
+  function saveSoon() {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(saveNow, 400);
+  }
+
+  // Coming back to the form: put back what they'd answered and return to the question they were on.
+  useEffect(() => {
+    const f = form.current;
+    const d = loadDraft(DRAFT_KEY, DRAFT_MAX_AGE);
+    if (f && d) {
+      applyDraftValues(f, d.values, [...NOT_SAVED, ...HEIGHT_FIELDS]);
+      setSavedAnswers(d.values);
+      const i = STEPS.findIndex((s) => s.key === d.extra?.step);
+      if (i > 0) setAt(i);
+      setRestored(true);
+    }
+    return () => saveNow(f); // leaving the page: keep what's there (the ref is already cleared by now)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function startAgain() {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    skipSave.current = true;
+    form.current?.reset();
+    clearDraft(DRAFT_KEY);
+    setSavedAnswers({});
+    setRestored(false);
+    clearInvalid();
+    go(0);
+  }
+
+  /** The problem with step i, or null if its answers are fine. */
+  function problem(i: number): Problem | null {
     const f = form.current;
     const el = f?.querySelector<HTMLElement>(`[data-step="${i}"]`);
     if (!f || !el) return null;
     const fields = el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
     const { need } = STEPS[i];
-    for (const field of fields) if (!field.checkValidity()) return (typeof need === "string" ? need : need?.[field.name]) ?? "Check your answer.";
-    return STEPS[i].check?.(f) ?? null;
+    for (const field of fields)
+      if (!field.checkValidity()) return { msg: (typeof need === "string" ? need : need?.[field.name]) ?? "Check your answer.", field: field.name };
+    const msg = STEPS[i].check?.(f);
+    return msg ? { msg, field: STEPS[i].checkField } : null;
   }
 
-  function go(i: number, message = "") {
+  /** Red outline on the box that needs fixing, linked to its message for screen readers. */
+  function markInvalid(p: Problem) {
+    clearInvalid();
+    if (!p.field) return;
+    for (const el of form.current?.querySelectorAll<HTMLElement>(`[name="${p.field}"]:not([type=radio]):not([type=checkbox])`) ?? []) {
+      el.setAttribute("aria-invalid", "true");
+      if (INLINE_ERRORS.has(p.field)) el.setAttribute("aria-describedby", `ap-err-${p.field}`);
+    }
+  }
+  function clearInvalid() {
+    for (const el of form.current?.querySelectorAll<HTMLElement>("[aria-invalid]") ?? []) {
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    }
+  }
+
+  function go(i: number, p: Problem | null = null) {
     moved.current = true;
-    setError(message);
+    setError(p);
+    if (p) markInvalid(p);
     setAt(i);
   }
 
@@ -313,13 +426,24 @@ export function ApplyForm({ program }: { program?: string }) {
     const p = problem(at);
     if (p) {
       setError(p);
+      markInvalid(p);
       // Put the cursor in the box that needs fixing (choices are left alone: they're all in view).
       const step = form.current?.querySelector(`[data-step="${at}"]`);
-      step?.querySelector<HTMLElement>("input:invalid:not([type=radio]):not([type=checkbox]), textarea:invalid")?.focus();
+      const box =
+        (p.field && step?.querySelector<HTMLElement>(`[name="${p.field}"]:not([type=radio]):not([type=checkbox])`)) ||
+        step?.querySelector<HTMLElement>("input:invalid:not([type=radio]):not([type=checkbox]), textarea:invalid");
+      box?.focus();
       return;
     }
     go(Math.min(at + 1, STEPS.length - 1));
   }
+
+  // Keep the question they're on, so coming back returns them there.
+  useEffect(() => {
+    if (skipSave.current) skipSave.current = false;
+    else if (moved.current) saveNow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     for (let i = 0; i < STEPS.length; i++) {
@@ -329,7 +453,8 @@ export function ApplyForm({ program }: { program?: string }) {
         return go(i, p);
       }
     }
-    setError("");
+    setError(null);
+    saveNow();
     onSubmit(e);
   }
 
@@ -354,12 +479,15 @@ export function ApplyForm({ program }: { program?: string }) {
 
   useEffect(() => {
     if (state?.ok) {
+      sent.current = true;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      clearDraft(DRAFT_KEY);
       router.push("/apply?sent=1");
       window.scrollTo(0, 0);
     } else if (state?.error) {
       // The server found a problem: go to the question it's about, if we can tell which one.
       const i = STEPS.findIndex((_, n) => problem(n));
-      if (i >= 0) go(i, problem(i) ?? state.error);
+      if (i >= 0) go(i, problem(i) ?? { msg: state.error });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, router]);
@@ -378,6 +506,14 @@ export function ApplyForm({ program }: { program?: string }) {
           </a>
         </div>
       )}
+      {restored && (
+        <div role="status" className="mb-5 flex items-center justify-between gap-3 border border-gold/40 bg-gold/10 px-4 py-2.5 text-sm text-bone">
+          <span>Welcome back. Your answers so far are saved.</span>
+          <button type="button" onClick={startAgain} className="min-h-11 shrink-0 px-1 font-semibold text-gold">
+            Start again
+          </button>
+        </div>
+      )}
       <div className="mb-5" aria-live="polite">
         <div className="flex items-center justify-between text-sm text-mute">
           <span>
@@ -388,25 +524,44 @@ export function ApplyForm({ program }: { program?: string }) {
           <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
         </div>
       </div>
-      <form ref={form} method="post" noValidate onSubmit={submit} onKeyDown={onKeyDown} onInput={() => error && setError("")} className="relative">
-        {/* Hidden from people; spam bots fill it in. */}
+      <form
+        ref={form}
+        method="post"
+        noValidate
+        onSubmit={submit}
+        onKeyDown={onKeyDown}
+        onInput={() => {
+          if (error) {
+            setError(null);
+            clearInvalid();
+          }
+          saveSoon();
+        }}
+        className="relative"
+      >
+        {/* Hidden from people; spam bots fill it in. Named so that browsers and password managers never autofill it
+            (an autofilled "company" box would quietly bin a real application). */}
         <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
           <label>
-            Company
-            <input name="company" tabIndex={-1} autoComplete="off" />
+            Website (leave this empty)
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
           </label>
         </div>
         {chosen && <input type="hidden" name="program" value={chosen.key} />}
         <PendingProvider pending={pending}>
           <div className="rounded-2xl border border-line bg-char p-5">
-            {STEPS.map((s, i) => (
-              <section key={s.key} data-step={i} hidden={i !== at} tabIndex={-1} className="outline-none" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
-                {s.body}
-              </section>
-            ))}
-            {error && (
+            <ProblemContext.Provider value={error}>
+              <DraftContext.Provider value={savedAnswers}>
+                {STEPS.map((s, i) => (
+                  <section key={s.key} data-step={i} hidden={i !== at} tabIndex={-1} className="outline-none" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
+                    {s.body}
+                  </section>
+                ))}
+              </DraftContext.Provider>
+            </ProblemContext.Provider>
+            {error && !(error.field && INLINE_ERRORS.has(error.field)) && (
               <p role="alert" className="mt-4 text-sm font-semibold text-warn">
-                {error}
+                {error.msg}
               </p>
             )}
             {last && !error && (

@@ -6,6 +6,7 @@ import { totalWeeks } from "@/lib/programme";
 import { ProgrammeView } from "@/components/programme-view";
 import { deleteWorkoutLogAction } from "@/app/actions/client";
 import { ButtonLink, Card, CardTitle, Empty, PageHeader, plural } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
 
 export const metadata = { title: "Training" };
 
@@ -90,7 +91,9 @@ export default async function Training({ searchParams }: { searchParams: Promise
                     {l.notes && <p className="mt-2 text-sm italic text-mute">“{l.notes}”</p>}
                     <form action={deleteWorkoutLogAction} className="mt-1 pb-1.5 text-right">
                       <input type="hidden" name="id" value={l.id} />
-                      <button className="min-h-11 text-xs text-warn">Delete this log</button>
+                      <ConfirmButton message={`Delete your ${l.name} log from ${fmtDay(l.day, { weekday: true })}? This can't be undone.`} className="min-h-11 text-xs text-warn">
+                        Delete this log
+                      </ConfirmButton>
                     </form>
                   </details>
                 </li>

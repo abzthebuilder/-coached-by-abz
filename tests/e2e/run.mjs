@@ -623,7 +623,7 @@ try {
     const spamEmail = `spam.${run}@test.coachedbyabz.com`;
     await v.goto("/apply");
     await fillApplication(v, { name: "Spam Bot", email: spamEmail });
-    await v.locator('input[name="company"]').evaluate((el) => (el.value = "Buy now Ltd"));
+    await v.locator('input[name="website"]').evaluate((el) => (el.value = "https://buy-now.example"));
     await v.getByRole("button", { name: "Send application" }).click();
     await v.getByRole("heading", { name: "Thanks for applying" }).waitFor();
     assert.equal(await db.lead.count({ where: { email: spamEmail } }), 0, "spam not stored");

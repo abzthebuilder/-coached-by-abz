@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { loginAction } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Field } from "@/components/ui";
+import { PasswordField } from "@/components/password-field";
 
 export const metadata = { title: "Client Login" };
 
@@ -15,13 +16,11 @@ export default async function Login() {
       <div className="eyebrow mb-2">Client portal</div>
       <h1 className="heading text-5xl sm:text-6xl">Log in</h1>
       <p className="mt-3 text-mute">Your training, targets, check-ins and progress, all in one place.</p>
-      <ActionForm action={loginAction} className="mt-8 space-y-4">
+      <ActionForm action={loginAction} focusOnError="password" className="mt-8 space-y-4">
         <Field label="Email">
           <input className="field" type="email" name="email" autoComplete="email" required />
         </Field>
-        <Field label="Password">
-          <input className="field" type="password" name="password" autoComplete="current-password" required />
-        </Field>
+        <PasswordField label="Password" name="password" autoComplete="current-password" required />
         <SubmitButton pendingText="Logging in…" className="w-full">
           Log in
         </SubmitButton>

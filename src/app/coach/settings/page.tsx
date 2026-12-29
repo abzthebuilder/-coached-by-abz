@@ -29,7 +29,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ["#password", "Password"],
           ] as const
         ).map(([href, label]) => (
-          <a key={href} href={href} className="rounded-full border border-line bg-char px-3 py-1.5 text-sm text-mute hover:border-gold/60 hover:text-bone">
+          <a key={href} href={href} className="flex min-h-11 items-center rounded-full border border-line bg-char px-3.5 text-sm text-mute hover:border-gold/60 hover:text-bone">
             {label}
           </a>
         ))}

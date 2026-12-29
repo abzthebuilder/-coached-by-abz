@@ -11,6 +11,7 @@ import { QuickActions } from "@/components/quick-actions";
 import { unreadCount } from "@/lib/community";
 import { COMMUNITY_TAGLINE } from "@/content/community";
 import { HomeScreenTip } from "@/components/home-screen-tip";
+import { CheckInDraftReminder } from "@/components/checkin-draft-reminder";
 import { Badge, ButtonLink, Card, CardTitle, Empty, cx, fmtNum } from "@/components/ui";
 
 function Bar({ value, target }: { value: number | null; target: number }) {
@@ -59,6 +60,8 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       </header>
 
       <HomeScreenTip />
+
+      <CheckInDraftReminder profileId={profile.id} />
 
       <QuickActions
         workoutHref={next ? `/app/training/log/${next.workout.id}` : "/app/training/log/custom"}

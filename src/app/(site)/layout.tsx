@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SkipLink } from "@/components/ui";
 import { headingFont } from "../fonts";
 import { getSiteLinks } from "@/lib/settings";
 
@@ -8,8 +9,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const links = await getSiteLinks();
   return (
     <div className={`site ${headingFont.variable}`}>
+      <SkipLink />
       <SiteHeader links={links} />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <SiteFooter links={links} />
     </div>
   );

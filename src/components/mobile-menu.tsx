@@ -1,12 +1,55 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function MobileMenu({ items }: { items: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  // While open: Escape or a tap outside closes it, and Tab stays within the header and menu
+  // (the page behind is covered, so focus there would be hidden).
+  useEffect(() => {
+    if (!open) return;
+    const area = () => wrap.current?.closest("header") ?? wrap.current;
+    const close = () => {
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close();
+      const box = area();
+      if (e.key !== "Tab" || !box) return;
+      const els = [...box.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => el.offsetParent !== null);
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!box.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      const box = area();
+      if (box && !box.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
   return (
-    <div className="md:hidden">
+    <div ref={wrap} className="md:hidden">
       <button
+        ref={button}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"
@@ -23,7 +66,7 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
         </svg>
       </button>
       {open && (
-        <nav id="mobile-nav" className="absolute inset-x-0 top-16 border-b border-line bg-ink px-4 pb-5 pt-2">
+        <nav id="mobile-nav" aria-label="Menu" className="absolute inset-x-0 top-16 border-b border-line bg-ink px-4 pb-5 pt-2">
           {items.map((i) => (
             <Link
               key={i.href}

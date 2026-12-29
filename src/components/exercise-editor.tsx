@@ -104,9 +104,9 @@ export function ExerciseEditor({
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-display text-lg text-gold">{i + 1}</span>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => move(i, -1)} className="min-h-9 min-w-9 rounded-lg text-mute" aria-label={`Move exercise ${i + 1} up`}>↑</button>
-                  <button type="button" onClick={() => move(i, 1)} className="min-h-9 min-w-9 rounded-lg text-mute" aria-label={`Move exercise ${i + 1} down`}>↓</button>
-                  <button type="button" onClick={() => setItems((xs) => xs.filter((_, j) => j !== i))} className="min-h-9 rounded-lg px-2 text-sm text-warn">
+                  <button type="button" onClick={() => move(i, -1)} className="min-h-11 min-w-11 rounded-lg text-mute" aria-label={`Move exercise ${i + 1} up`}>↑</button>
+                  <button type="button" onClick={() => move(i, 1)} className="min-h-11 min-w-11 rounded-lg text-mute" aria-label={`Move exercise ${i + 1} down`}>↓</button>
+                  <button type="button" onClick={() => setItems((xs) => xs.filter((_, j) => j !== i))} className="min-h-11 rounded-lg px-2.5 text-sm text-warn">
                     Remove
                   </button>
                 </div>
@@ -114,13 +114,22 @@ export function ExerciseEditor({
               <button
                 type="button"
                 onClick={() => setPicking(i)}
-                aria-label={`Exercise ${i + 1}: ${x.name || "not chosen"}. Change`}
                 className={cx("field press flex min-h-12 items-center justify-between gap-3 text-left", !x.name && "border-gold/60 text-gold")}
               >
-                <span className="min-w-0 [overflow-wrap:anywhere]">{x.name || "Choose exercise"}</span>
-                <span className="shrink-0 text-sm text-gold" aria-hidden>
-                  {x.name ? "Change" : "▾"}
+                {/* Read out as "Exercise 1: Back Squat, Change": the words on the button, plus which exercise it is. */}
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="sr-only">Exercise {i + 1}: </span>
+                  {x.name || "Choose exercise"}
                 </span>
+                {x.name ? (
+                  <span className="shrink-0 text-sm text-gold">
+                    <span className="sr-only">, </span>Change
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-sm text-gold" aria-hidden>
+                    ▾
+                  </span>
+                )}
               </button>
               <div className="mt-2 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2">
                 <select
