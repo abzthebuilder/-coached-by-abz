@@ -6,7 +6,7 @@ import { activePlan, currentTarget, loadDayPoints, nextWorkout } from "@/lib/pro
 import { statusForProfile } from "@/lib/checkins";
 import { tasksForToday } from "@/lib/tasks";
 import { mean } from "@/lib/metrics";
-import { toggleTaskAction } from "@/app/actions/client";
+import { TaskItem } from "@/components/task-item";
 import { QuickActions } from "@/components/quick-actions";
 import { unreadCount } from "@/lib/community";
 import { COMMUNITY_TAGLINE } from "@/content/community";
@@ -189,43 +189,24 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           <Empty>No tasks right now.</Empty>
         ) : (
           <ul className="space-y-2">
-            {tasks.map((t) => (
-              <li key={t.id}>
-                <form action={toggleTaskAction}>
-                  <input type="hidden" name="taskId" value={t.id} />
-                  <button
-                    className={cx(
-                      "flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left",
-                      t.done ? "border-gold/40 bg-gold/5" : "border-line bg-char-2",
-                    )}
-                    aria-pressed={t.done}
-                  >
-                    <span
-                      className={cx(
-                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2",
-                        t.done ? "border-gold bg-gold text-ink" : "border-faint",
-                      )}
-                      aria-hidden
-                    >
-                      {t.done && "✓"}
-                    </span>
-                    {(() => {
-                      const due = t.frequency === "ONCE" && t.dueDay ? dueLabel(t.dueDay, today) : null;
-                      const when = t.frequency === "DAILY" ? "Every day" : t.frequency === "WEEKLY" ? "This week" : t.done ? "Done" : due ? due.text : "";
-                      return (
-                        <span className="min-w-0 flex-1">
-                          <span className={cx("block font-semibold [overflow-wrap:anywhere]", t.done && "text-mute line-through")}>{t.title}</span>
-                          {t.notes && <span className="block text-xs text-mute [overflow-wrap:anywhere]">{t.notes}</span>}
-                          {when && (
-                            <span className={cx("mt-0.5 block text-xs", due?.overdue && !t.done ? "font-semibold text-warn" : "text-faint")}>{when}</span>
-                          )}
-                        </span>
-                      );
-                    })()}
-                  </button>
-                </form>
-              </li>
-            ))}
+            {tasks.map((t) => {
+              const due = t.frequency === "ONCE" && t.dueDay ? dueLabel(t.dueDay, today) : null;
+              const when = t.frequency === "DAILY" ? "Every day" : t.frequency === "WEEKLY" ? "This week" : t.done ? "Done" : due ? due.text : "";
+              return (
+                <li key={t.id}>
+                  <TaskItem
+                    id={t.id}
+                    title={t.title}
+                    notes={t.notes}
+                    when={when}
+                    overdue={!!due?.overdue}
+                    done={t.done}
+                    streak={t.streak}
+                    unit={t.frequency === "DAILY" ? "day" : t.frequency === "WEEKLY" ? "week" : null}
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>

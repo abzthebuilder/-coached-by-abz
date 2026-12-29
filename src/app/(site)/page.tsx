@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProgramsSection } from "@/components/program-cards";
+import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { Columns, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
@@ -80,6 +81,8 @@ export default async function Home() {
       </section>
 
       <ProgramsSection links={links} className="mx-auto max-w-6xl px-4 pb-16 md:pb-28" />
+
+      <ResultsSection className="pt-0 md:pt-0" />
 
       {/* What to expect */}
       <section className="bg-char">

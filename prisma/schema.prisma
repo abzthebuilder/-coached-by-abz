@@ -85,12 +85,12 @@ model User {
   createdAt    DateTime @default(now())
 
   sessions       Session[]
-  clientProfile  ClientProfile? @relation("ClientUser")
-  coachedClients ClientProfile[] @relation("CoachClients")
+  clientProfile  ClientProfile?    @relation("ClientUser")
+  coachedClients ClientProfile[]   @relation("CoachClients")
   templates      WorkoutTemplate[]
-  tokens         AuthToken[]      @relation("TokenCreator")
+  tokens         AuthToken[]       @relation("TokenCreator")
   replies        CheckInReply[]
-  leads          Lead[]           @relation("CoachLeads")
+  leads          Lead[]            @relation("CoachLeads")
 
   communityMember    CommunityMember?    @relation("CommunityMember")
   communityMembers   CommunityMember[]   @relation("CommunityOwner")
@@ -99,6 +99,16 @@ model User {
   communityReactions CommunityReaction[]
   communityReports   CommunityReport[]
   pushSubscriptions  PushSubscription[]
+
+  // Two-step login (coach accounts): an authenticator app code after the password.
+  totpSecret      String? // base32, set while setting up and once turned on
+  totpEnabledAt   DateTime?
+  totpBackupCodes String[]         @default([]) // sha256 of each unused backup code
+  loginChallenges LoginChallenge[]
+
+  lastSummaryDay String? // coach: Monday summary email last sent for this local day
+  savedReplies   SavedReply[]
+  directMessages DirectMessage[] @relation("DmAuthor")
 }
 
 model Session {
@@ -112,17 +122,17 @@ model Session {
 }
 
 model AuthToken {
-  id         String    @id @default(cuid())
-  tokenHash  String    @unique
-  kind       TokenKind
-  email      String
-  name       String
-  coachId    String
-  coach      User      @relation("TokenCreator", fields: [coachId], references: [id], onDelete: Cascade)
-  userId     String? // set for RESET tokens
-  expiresAt  DateTime
-  usedAt     DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  kind      TokenKind
+  email     String
+  name      String
+  coachId   String
+  coach     User      @relation("TokenCreator", fields: [coachId], references: [id], onDelete: Cascade)
+  userId    String? // set for RESET tokens
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }
 
 model SiteSetting {
@@ -132,29 +142,37 @@ model SiteSetting {
 }
 
 model ClientProfile {
-  id                String           @id @default(cuid())
-  userId            String           @unique
-  user              User             @relation("ClientUser", fields: [userId], references: [id], onDelete: Cascade)
-  coachId           String
-  coach             User             @relation("CoachClients", fields: [coachId], references: [id])
-  goal              Goal             @default(RECOMP)
-  startDay          String // YYYY-MM-DD
-  checkInFrequency  CheckInFrequency @default(WEEKLY)
-  checkInWeekday    Int              @default(0) // 0 = Sunday … 6 = Saturday
-  checkInMonthDay   Int              @default(1) // 1-28
-  nutritionNotes    String           @default("")
-  coachNotes        String           @default("") // private to coach
-  healthConsentAt   DateTime? // when the client agreed to health data + photo processing (UK GDPR explicit consent)
-  termsAcceptedAt   DateTime? // when the client accepted the terms and health disclaimer
+  id                 String           @id @default(cuid())
+  userId             String           @unique
+  user               User             @relation("ClientUser", fields: [userId], references: [id], onDelete: Cascade)
+  coachId            String
+  coach              User             @relation("CoachClients", fields: [coachId], references: [id])
+  goal               Goal             @default(RECOMP)
+  startDay           String // YYYY-MM-DD
+  checkInFrequency   CheckInFrequency @default(WEEKLY)
+  checkInWeekday     Int              @default(0) // 0 = Sunday … 6 = Saturday
+  checkInMonthDay    Int              @default(1) // 1-28
+  nutritionNotes     String           @default("")
+  coachNotes         String           @default("") // private to coach
+  healthConsentAt    DateTime? // when the client agreed to health data + photo processing (UK GDPR explicit consent)
+  termsAcceptedAt    DateTime? // when the client accepted the terms and health disclaimer
   lastReminderDueDay String? // check-in due date we last emailed a reminder for (prevents duplicates)
   // Body stats for the maintenance calculator (coach-entered, all optional).
-  sex               Sex?
-  birthYear         Int?
-  heightCm          Float?
-  bodyFatPct        Float?
-  activityLevel     ActivityLevel?
-  active            Boolean          @default(true)
-  createdAt         DateTime         @default(now())
+  sex                Sex?
+  birthYear          Int?
+  heightCm           Float?
+  bodyFatPct         Float?
+  activityLevel      ActivityLevel?
+  goalWeightKg       Float? // coach-set goal, shown on the weight chart
+  active             Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+
+  // Phone reminders the client can switch off in Account (sent only if they turned on notifications).
+  remindEvening        Boolean @default(true) // 8pm: steps or food not logged today
+  remindTraining       Boolean @default(true) // when the week's workouts need today to stay on track
+  lastEveningReminder  String? // local day last sent
+  lastTrainingReminder String?
+  stepsTokenHash       String? @unique // sha256 of the secret in their iPhone Shortcut link
 
   targets      NutritionTarget[]
   plans        TrainingPlan[]
@@ -167,6 +185,7 @@ model ClientProfile {
   foods        Food[]
   foodEntries  FoodEntry[]
   lead         Lead?
+  messages     DirectMessage[]
 
   @@index([coachId])
 }
@@ -211,17 +230,17 @@ model TemplateExercise {
 }
 
 model TrainingPlan {
-  id             String        @id @default(cuid())
-  clientId       String
-  client         ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  name           String
-  notes          String        @default("")
-  workoutsPerWeek Int          @default(3) // kept in step with the current block's schedule
-  startDay       String // YYYY-MM-DD, the first day of week 1
-  active         Boolean       @default(true)
-  createdAt      DateTime      @default(now())
-  blocks         PlanBlock[]
-  workouts       PlanWorkout[]
+  id              String        @id @default(cuid())
+  clientId        String
+  client          ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name            String
+  notes           String        @default("")
+  workoutsPerWeek Int           @default(3) // kept in step with the current block's schedule
+  startDay        String // YYYY-MM-DD, the first day of week 1
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  blocks          PlanBlock[]
+  workouts        PlanWorkout[]
 
   @@index([clientId, active])
 }
@@ -337,28 +356,30 @@ model CheckIn {
 }
 
 model CheckInReply {
-  id        String   @id @default(cuid())
-  checkInId String
-  checkIn   CheckIn  @relation(fields: [checkInId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  body      String
-  createdAt DateTime @default(now())
+  id           String   @id @default(cuid())
+  checkInId    String
+  checkIn      CheckIn  @relation(fields: [checkInId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body         String
+  audioKey     String? // voice note, stored privately on the volume
+  audioSeconds Int?
+  createdAt    DateTime @default(now())
 }
 
 model Measurement {
-  id       String        @id @default(cuid())
-  clientId String
-  client   ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  day      String
-  chestCm  Float?
-  waistCm  Float?
-  hipsCm   Float?
-  armCm    Float?
-  thighCm  Float?
-  neckCm   Float?
-  notes    String        @default("")
-  createdAt DateTime     @default(now())
+  id        String        @id @default(cuid())
+  clientId  String
+  client    ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  day       String
+  chestCm   Float?
+  waistCm   Float?
+  hipsCm    Float?
+  armCm     Float?
+  thighCm   Float?
+  neckCm    Float?
+  notes     String        @default("")
+  createdAt DateTime      @default(now())
 
   @@index([clientId, day])
 }
@@ -476,6 +497,7 @@ model Lead {
   consentAt     DateTime // agreed to terms, privacy and use of health answers
   coachNotes    String         @default("")
   invitedAt     DateTime?
+  remindedAt    DateTime? // coach was reminded this application is waiting
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -550,4 +572,53 @@ model PushSubscription {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+/// Between the password and the authenticator code. The cookie holds the token; this stores its hash.
+model LoginChallenge {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Coach's reusable check-in replies.
+model SavedReply {
+  id        String   @id @default(cuid())
+  coachId   String
+  coach     User     @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([coachId])
+}
+
+/// Private messages between a client and their coach (one thread per client).
+model DirectMessage {
+  id           String        @id @default(cuid())
+  clientId     String
+  client       ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User          @relation("DmAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  body         String        @default("")
+  audioKey     String?
+  audioSeconds Int?
+  readAt       DateTime? // when the other person opened it
+  createdAt    DateTime      @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+/// Public website visits: a count per page per day. No cookies, no IPs, nothing about the visitor.
+model PageStat {
+  day   String // YYYY-MM-DD (UK time)
+  path  String
+  views Int    @default(0)
+
+  @@id([day, path])
 }

@@ -85,7 +85,16 @@ function niceTicks(min: number, max: number, count = 4) {
   return { lo, hi, ticks };
 }
 
-export function TrendChart({ points, initialMetric = "calories" }: { points: DayPoint[]; initialMetric?: Metric }) {
+export function TrendChart({
+  points,
+  initialMetric = "calories",
+  goalWeightKg = null,
+}: {
+  points: DayPoint[];
+  initialMetric?: Metric;
+  /** Coach-set goal: a line on the weight chart (when it's near the weigh-ins) and "kg to go". */
+  goalWeightKg?: number | null;
+}) {
   const [metric, setMetric] = useState<Metric>(initialMetric);
   const [macro, setMacro] = useState<Macro>("proteinG");
   const [range, setRange] = useState<Range>(30);
@@ -129,8 +138,13 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
   const tVals = targets.filter((t): t is number => t !== null);
   let yMin: number, yMax: number;
   if (s.kind === "line") {
-    const lo = logged.length ? Math.min(...logged) : 70;
-    const hi = logged.length ? Math.max(...logged) : 80;
+    let lo = logged.length ? Math.min(...logged) : 70;
+    let hi = logged.length ? Math.max(...logged) : 80;
+    // Bring the goal into view if it's close; a far-off goal would flatten the line, so it's text only then.
+    if (goalWeightKg !== null && logged.length && goalWeightKg >= lo - 12 && goalWeightKg <= hi + 12) {
+      lo = Math.min(lo, goalWeightKg);
+      hi = Math.max(hi, goalWeightKg);
+    }
     yMin = lo - Math.max(0.5, (hi - lo) * 0.25);
     yMax = hi + Math.max(0.5, (hi - lo) * 0.25);
   } else {
@@ -221,7 +235,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
           {s.kind === "line" ? (
             <>
               <div className="font-display tabular text-5xl leading-none">
-                {lastW !== null ? <CountUp value={lastW} digits={1} /> : "–"}
+                {lastW !== null ? <CountUp key="weight" value={lastW} digits={1} /> : "–"}
                 <span className="ml-1 text-lg text-mute">kg</span>
               </div>
               <div className="mt-1 text-sm text-mute">
@@ -229,11 +243,14 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
                   ? `${lastW - firstW > 0 ? "+" : ""}${n1(lastW - firstW)} kg over ${range} days · ${logged.length} weigh-ins`
                   : "Latest weigh-in"}
               </div>
+              {goalWeightKg !== null && lastW !== null && (
+                <div className="mt-1 text-sm font-semibold text-gold">{goalText(goalWeightKg, lastW, firstW)}</div>
+              )}
             </>
           ) : (
             <>
               <div className="font-display tabular text-5xl leading-none">
-                {avg !== null ? <CountUp value={Math.round(avg)} /> : "–"}
+                {avg !== null ? <CountUp key={`${metric}-${macro}`} value={Math.round(avg)} /> : "–"}
                 <span className="ml-1 text-lg text-mute">{s.unit}</span>
               </div>
               <div className="mt-1 text-sm text-mute">
@@ -353,6 +370,15 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             </g>
           )}
 
+          {s.kind === "line" && goalWeightKg !== null && goalWeightKg >= lo && goalWeightKg <= hi && (
+            <g key={`goal-${range}`} className="chart-fade" style={{ animationDelay: "300ms" }}>
+              <line x1={padL} x2={padL + plotW} y1={y(goalWeightKg)} y2={y(goalWeightKg)} stroke={GOLD} strokeOpacity={0.7} strokeWidth={1.5} strokeDasharray="2 5" strokeLinecap="round" />
+              <text x={padL + plotW - 2} y={y(goalWeightKg) - 6} fontSize={12} fill={GOLD} fontWeight={600} textAnchor="end">
+                Goal {n1(goalWeightKg)} kg
+              </text>
+            </g>
+          )}
+
           {targetPath && (
             <>
               <path key={`t-${metric}-${macro}-${range}`} d={targetPath} className="chart-fade" style={{ animationDelay: "250ms" }} fill="none" stroke="#f4efe4" strokeOpacity={0.8} strokeWidth={1.5} strokeDasharray="4 4" />
@@ -452,4 +478,12 @@ function DayReadout({ p, s }: { p: DayPoint; s: Series }) {
       {p.workouts > 0 && <div className="mt-1 text-xs text-gold">✓ Workout completed</div>}
     </div>
   );
+}
+
+/** "4.2 kg to go to 78 kg", or "Goal reached" once they've got there (from either direction). */
+function goalText(goal: number, latest: number, first: number | null) {
+  const gap = Math.abs(latest - goal);
+  const crossed = first !== null && (first - goal) * (latest - goal) <= 0 && first !== latest;
+  if (gap < 0.25 || crossed) return `Goal of ${n1(goal)} kg reached`;
+  return `${n1(gap)} kg to go to ${n1(goal)} kg`;
 }

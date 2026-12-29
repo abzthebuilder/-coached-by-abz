@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -9,6 +10,9 @@ import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
 import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
 import { tipCookie } from "@/lib/tips";
+
+// Private pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = "force-dynamic";
 

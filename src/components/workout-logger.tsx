@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { logWorkoutAction } from "@/app/actions/client";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 import { Button, Field, plural } from "./ui";
+import { describePlates, platesFor } from "@/lib/plates";
 
 type Last = { day: string; sets: { weightKg: number; reps: number }[] } | undefined;
 export type LoggerExercise = { key: string; name: string; sets: number; reps: string; notes: string; last: Last };
@@ -31,6 +32,24 @@ export function WorkoutLogger({
     exercises.map((e) => ({ ...e, rows: Array.from({ length: Math.max(1, e.sets) }, () => ({ weight: "", reps: "" })) })),
   );
   const [newName, setNewName] = useState("");
+  // Plate calculator: which exercises show it, and the bar weight (remembered on this phone).
+  const [platesOn, setPlatesOn] = useState<Set<number>>(() => new Set());
+  const [bar, setBar] = useState(20);
+  useEffect(() => {
+    const saved = Number(localStorage.getItem("abz-bar-kg"));
+    if ([20, 15, 10].includes(saved)) setBar(saved);
+  }, []);
+  const chooseBar = (kgBar: number) => {
+    setBar(kgBar);
+    localStorage.setItem("abz-bar-kg", String(kgBar));
+  };
+  const togglePlates = (i: number) =>
+    setPlatesOn((s) => {
+      const n = new Set(s);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
+      return n;
+    });
 
   useEffect(() => {
     if (state?.ok) {
@@ -109,10 +128,29 @@ export function WorkoutLogger({
               <span>Weight (kg)</span>
               <span>Reps</span>
             </div>
+            {platesOn.has(i) && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-char-2 px-3 py-2 text-xs text-mute" role="group" aria-label="Bar weight">
+                <span>Bar</span>
+                {[20, 15, 10].map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    aria-pressed={bar === b}
+                    onClick={() => chooseBar(b)}
+                    className={`min-h-9 rounded-md px-2.5 font-semibold ${bar === b ? "bg-gold text-ink" : "text-mute"}`}
+                  >
+                    {b} kg
+                  </button>
+                ))}
+              </div>
+            )}
             {x.rows.map((r, j) => {
               const l = x.last?.sets[j];
+              const w = Number(r.weight || (l ? l.weightKg : NaN));
+              const load = platesOn.has(i) ? platesFor(w, bar) : null;
               return (
-                <div key={j} className="grid grid-cols-[2rem_1fr_1fr] items-center gap-2">
+                <div key={j}>
+                <div className="grid grid-cols-[2rem_1fr_1fr] items-center gap-2">
                   <span className="font-display text-lg text-mute">{j + 1}</span>
                   <input
                     className="field tabular !py-2.5"
@@ -131,6 +169,21 @@ export function WorkoutLogger({
                     onChange={(e) => update(i, j, { reps: e.target.value.replace(/[^0-9]/g, "") })}
                   />
                 </div>
+                {platesOn.has(i) && Number.isFinite(w) && w > 0 && (
+                  <p className="ml-10 mt-1 text-xs text-mute" aria-live="polite">
+                    {!load ? (
+                      `Lighter than the ${bar} kg bar`
+                    ) : load.exact ? (
+                      <>Each side: <span className="font-semibold text-gold">{describePlates(load.perSide)}</span></>
+                    ) : (
+                      <>
+                        Can&apos;t make {kg(w)} kg exactly. Nearest: {kg(load.total)} kg, each side{" "}
+                        <span className="font-semibold text-gold">{describePlates(load.perSide)}</span>
+                      </>
+                    )}
+                  </p>
+                )}
+                </div>
               );
             })}
           </div>
@@ -143,6 +196,14 @@ export function WorkoutLogger({
                 Remove set
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => togglePlates(i)}
+              aria-pressed={platesOn.has(i)}
+              className={`ml-auto min-h-11 rounded-lg px-3 text-sm font-semibold ${platesOn.has(i) ? "text-gold" : "text-mute"}`}
+            >
+              {platesOn.has(i) ? "Hide plates" : "Plates"}
+            </button>
           </div>
         </section>
       ))}

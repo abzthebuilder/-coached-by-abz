@@ -86,6 +86,15 @@ export const steps = [
   { n: "03", title: "Get your plan", body: "You get your login, your training plan and your targets. Then we get to work." },
 ];
 
+// Client results for the website. The section stays hidden until there's at least one.
+// Only add real clients who have agreed IN WRITING (a message or email is fine; keep it) to their
+// words, and photo if there is one, being shown here. Use their first name only if they prefer.
+// photo: a file you put in /public/images, e.g. a before/after side by side as "result-sam.jpg".
+// Example:
+//   { name: "Sam", detail: "Lost 8 kg in 12 weeks", quote: "I finally know what to do in the gym.", photo: { file: "result-sam.jpg", alt: "Sam before and after 12 weeks" } },
+export type Result = { name: string; detail: string; quote: string; photo?: Photo };
+export const results: Result[] = [];
+
 export const faqs = [
   { q: "I'm a complete beginner. Is this for me?", a: "Yes. Every exercise comes with coaching notes, and we build up at your pace." },
   { q: "Do I need a gym?", a: "A gym gives you the most options, but I started out training in a park, so plans can be written around home, outdoor or limited equipment. Tell me what you've got when you apply." },

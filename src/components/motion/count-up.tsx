@@ -21,6 +21,10 @@ export function CountUp({ value, digits = 0, duration = 750, className }: { valu
   const ref = useRef<HTMLSpanElement>(null);
   const raf = useRef(0);
   const mounted = useRef(false);
+  // The latest value, and whether we're still waiting for it to scroll into view before counting.
+  const latest = useRef(value);
+  latest.current = value;
+  const waiting = useRef(false);
 
   const run = (from: number, to: number, ms: number) => {
     cancelAnimationFrame(raf.current);
@@ -45,11 +49,13 @@ export function CountUp({ value, digits = 0, duration = 750, className }: { valu
     el.style.minWidth = `${r.width}px`; // so the unit beside it doesn't shuffle along while counting
     shownRef.current = 0;
     setShown(0);
+    waiting.current = true;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        run(0, value, duration);
+        waiting.current = false;
+        run(0, latest.current, duration); // whatever it is by now, not what it was at first
       },
       { threshold: 0.3 },
     );
@@ -67,6 +73,7 @@ export function CountUp({ value, digits = 0, duration = 750, className }: { valu
       mounted.current = true;
       return;
     }
+    if (waiting.current) return; // it'll count to the new value once it's on screen
     if (reducedMotion()) {
       cancelAnimationFrame(raf.current);
       shownRef.current = value;

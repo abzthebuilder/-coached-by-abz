@@ -1,6 +1,8 @@
 import { requireCoach } from "@/lib/auth";
 import { getSiteLinks } from "@/lib/settings";
-import { saveSiteLinksAction } from "@/app/actions/coach";
+import { deleteSavedReplyAction, saveSiteLinksAction } from "@/app/actions/coach";
+import { ConfirmButton } from "@/components/confirm-button";
+import { db } from "@/lib/db";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Card, CardTitle, Field, PageHeader } from "@/components/ui";
 import { ChangePasswordForm } from "@/components/change-password";
@@ -14,7 +16,12 @@ export const metadata = { title: "Settings" };
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ setup?: string }> }) {
   const coach = await requireCoach();
-  const [links, publicKey, community] = await Promise.all([getSiteLinks(), vapidPublicKey(), communityFor(coach)]);
+  const [links, publicKey, community, saved] = await Promise.all([
+    getSiteLinks(),
+    vapidPublicKey(),
+    communityFor(coach),
+    db.savedReply.findMany({ where: { coachId: coach.id }, orderBy: { title: "asc" } }),
+  ]);
   const sp = await searchParams;
   const mail = emailSetup();
   return (
@@ -26,6 +33,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ["#application-form", "Application form"],
             ["#notifications", "Notifications"],
             ["#emails", "Emails"],
+            ["#saved-replies", "Saved replies"],
             ["#password", "Password"],
           ] as const
         ).map(([href, label]) => (
@@ -99,6 +107,31 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </ul>
         )}
         {(mail.on || process.env.EMAIL_DEV_LOG) && <EmailTestButton />}
+      </Card>
+      <Card id="saved-replies" className="scroll-mt-20">
+        <CardTitle eyebrow="Check-ins" title="Saved replies" />
+        {saved.length === 0 ? (
+          <p className="text-sm text-mute">
+            None yet. When you reply to a check-in, tap <strong className="text-bone">Save for next time</strong> to keep a reply you&apos;ll use again.
+          </p>
+        ) : (
+          <ul className="divide-y divide-line/60">
+            {saved.map((r) => (
+              <li key={r.id} className="flex items-start justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <div className="font-semibold [overflow-wrap:anywhere]">{r.title}</div>
+                  <p className="line-clamp-3 whitespace-pre-line text-sm text-mute [overflow-wrap:anywhere]">{r.body}</p>
+                </div>
+                <form action={deleteSavedReplyAction}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <ConfirmButton message={`Delete the saved reply “${r.title}”?`} className="min-h-11 shrink-0 px-2 text-sm text-mute hover:text-warn">
+                    Delete
+                  </ConfirmButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
       <Card id="password" className="scroll-mt-20">
         <CardTitle eyebrow="Your login" title="Change password" />

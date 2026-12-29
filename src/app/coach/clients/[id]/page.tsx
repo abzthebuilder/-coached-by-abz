@@ -38,6 +38,8 @@ import { LinkActionForm } from "@/components/invite-form";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Badge, Card, CardTitle, Empty, Field, TabNav, cx, fmtMax, fmtNum, plural, BackLink } from "@/components/ui";
 import { ConfirmButton } from "@/components/confirm-button";
+import { streak } from "@/lib/streak";
+import { ReplyComposer } from "@/components/reply-composer";
 
 const VIEWS = ["overview", "plan", "nutrition", "tasks", "logs", "check-ins", "profile"] as const;
 type View = (typeof VIEWS)[number];
@@ -143,6 +145,11 @@ async function Overview({
   const checkIn =
     (checkinId && (await db.checkIn.findFirst({ where: { id: checkinId, clientId: profileId }, include }))) ||
     (await db.checkIn.findFirst({ where: { clientId: profileId }, orderBy: { createdAt: "desc" }, include }));
+  const [saved, client] = await Promise.all([
+    db.savedReply.findMany({ where: { coach: { coachedClients: { some: { id: profileId } } } }, orderBy: { title: "asc" }, select: { id: true, title: true, body: true } }),
+    db.clientProfile.findUnique({ where: { id: profileId }, select: { user: { select: { name: true } } } }),
+  ]);
+  const firstName = client?.user.name.split(" ")[0] ?? "";
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -171,11 +178,7 @@ async function Overview({
               <div className="border-t border-line/60 pt-4">
                 <h3 className="mb-2 font-display text-lg uppercase">Replies</h3>
                 <ReplyThread c={checkIn} viewerRole="COACH" />
-                <ActionForm action={coachReplyAction} resetOnSuccess className="mt-3 space-y-2">
-                  <input type="hidden" name="checkInId" value={checkIn.id} />
-                  <textarea name="body" className="field min-h-28" placeholder="Your reply: what went well, what to change this week…" aria-label="Reply" required />
-                  <SubmitButton className="w-full" pendingText="Sending…">Send reply</SubmitButton>
-                </ActionForm>
+                <ReplyComposer action={coachReplyAction} hidden={{ checkInId: checkIn.id }} saved={saved} firstName={firstName} />
               </div>
             </div>
           ) : (
@@ -543,7 +546,7 @@ async function NutritionView({ profile, today }: { profile: BodyProfile; today: 
 }
 
 async function TasksView({ clientId, today }: { clientId: string; today: string }) {
-  const tasks = await db.task.findMany({ where: { clientId, active: true }, orderBy: { createdAt: "desc" }, include: { completions: { orderBy: { day: "desc" }, take: 7 } } });
+  const tasks = await db.task.findMany({ where: { clientId, active: true }, orderBy: { createdAt: "desc" }, include: { completions: { orderBy: { day: "desc" }, take: 400 } } });
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
@@ -578,6 +581,12 @@ async function TasksView({ clientId, today }: { clientId: string; today: string 
                         {t.frequency === "ONCE" ? (t.completions.length ? "Done ✓" : due ? due.text : "One-off") : t.frequency === "DAILY"
                           ? `Daily · done ${t.completions.filter((c) => c.day >= addDays(today, -6)).length} of the last 7 days`
                           : `Weekly · done ${t.completions.filter((c) => c.day >= addDays(startOfWeek(today), -42)).length} of the last 7 weeks`}
+                        {(() => {
+                          if (t.frequency === "ONCE") return null;
+                          const unit = t.frequency === "DAILY" ? "day" : "week";
+                          const n = streak(t.completions.map((c) => c.day), today, unit);
+                          return n >= 2 ? <span className="font-semibold text-gold"> · {n} {unit}s in a row</span> : null;
+                        })()}
                       </div>
                     );
                   })()}
@@ -758,6 +767,9 @@ async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof req
             <select className="field" name="goal" defaultValue={profile.goal}>
               {Object.entries(GOAL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
+          </Field>
+          <Field label="Goal weight (kg)" hint="Optional. Shown as a line on their weight chart, with how far they have to go.">
+            <input className="field tabular" name="goalWeightKg" inputMode="decimal" defaultValue={profile.goalWeightKg ?? ""} placeholder="e.g. 78" />
           </Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="Check-ins">

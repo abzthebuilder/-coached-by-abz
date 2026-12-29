@@ -16,6 +16,8 @@ const ICONS: Record<Celebration["kind"], string> = {
   pr: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3",
   // calendar with tick
   week: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4",
+  // flame
+  streak: "M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3 .5-5.5.5-8Z",
   // footsteps
   steps: "M8 20c-1.5 0-2.5-1-2.5-3s1-3.5 2.5-3.5S10.5 15 10.5 17 9.5 20 8 20ZM16 13c-1.5 0-2.5-1-2.5-3s1-3.5 2.5-3.5 2.5 1.5 2.5 3.5-1 3-2.5 3ZM6 11h4M14 4h4",
 };

@@ -470,6 +470,7 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
         checkInWeekday: reqNum(fd, "checkInWeekday", "Check-in day", { min: 0, max: 6, int: true }),
         checkInMonthDay: reqNum(fd, "checkInMonthDay", "Day of month", { min: 1, max: 28, int: true }),
         coachNotes: text(fd, "coachNotes", 8000),
+        goalWeightKg: num(fd, "goalWeightKg", "Goal weight", { min: 30, max: 300 }),
         active: fd.get("active") === "on",
       },
     });
@@ -477,6 +478,7 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
     return fail(e);
   }
   revalidatePath("/coach", "layout");
+  revalidatePath("/app", "layout");
   return { ok: true, message: "Profile saved." };
 }
 
@@ -603,4 +605,28 @@ export async function deleteLeadAction(fd: FormData) {
   await db.lead.deleteMany({ where: { id: text(fd, "id", 64), coachId: coach.id, clientId: null } });
   revalidatePath("/coach", "layout");
   redirect("/coach/leads?deleted=1");
+}
+
+// ---------- Saved replies ----------
+
+const MAX_SAVED_REPLIES = 50;
+
+/** Saves a reusable check-in reply. "{name}" in the text becomes the client's first name. */
+export async function createSavedReplyAction(_: FormState, fd: FormData): Promise<FormState> {
+  const coach = await requireCoach();
+  const title = text(fd, "title", 60);
+  const body = text(fd, "body", 4000);
+  if (!title) return { error: "Give it a short name, like “Great week”." };
+  if (!body) return { error: "Write the reply to save." };
+  if ((await db.savedReply.count({ where: { coachId: coach.id } })) >= MAX_SAVED_REPLIES)
+    return { error: `You can keep up to ${MAX_SAVED_REPLIES} saved replies. Delete one in Settings first.` };
+  await db.savedReply.create({ data: { coachId: coach.id, title, body } });
+  revalidatePath("/coach", "layout");
+  return { ok: true, message: "Saved. It's in your saved replies now." };
+}
+
+export async function deleteSavedReplyAction(fd: FormData) {
+  const coach = await requireCoach();
+  await db.savedReply.deleteMany({ where: { id: text(fd, "id", 64), coachId: coach.id } });
+  revalidatePath("/coach", "layout");
 }

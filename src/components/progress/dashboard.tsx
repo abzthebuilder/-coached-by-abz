@@ -38,12 +38,16 @@ export async function ProgressDashboard({
   photoForm?: ReactNode;
   photoDelete?: (fd: FormData) => Promise<void>;
 }) {
-  const [points, plan] = await Promise.all([loadDayPoints(clientId, today), activePlan(clientId)]);
+  const [points, plan, prof] = await Promise.all([
+    loadDayPoints(clientId, today),
+    activePlan(clientId),
+    db.clientProfile.findUnique({ where: { id: clientId }, select: { goalWeightKg: true } }),
+  ]);
   const week = weekSummary(points, today, plannedPerWeek(plan, today));
 
   let body: ReactNode = null;
   if (tab === "trends") {
-    body = <TrendChart points={points.slice(-90)} />;
+    body = <TrendChart points={points.slice(-90)} goalWeightKg={prof?.goalWeightKg ?? null} />;
   } else if (tab === "lifts") {
     body = <Lifts lifts={await liftHistory(clientId)} />;
   } else if (tab === "measurements") {

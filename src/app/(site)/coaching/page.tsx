@@ -1,4 +1,5 @@
 import { ProgramsSection } from "@/components/program-cards";
+import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { Columns, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
@@ -33,6 +34,8 @@ export default async function Coaching() {
       </section>
 
       <ProgramsSection links={links} className="mt-20 md:mt-28" />
+
+      <ResultsSection className="mt-20 px-0 py-0 md:mt-28 md:py-0" />
 
       <section className="mt-20 grid gap-8 md:mt-28 md:grid-cols-[1fr_1.35fr] md:gap-16">
         <h2 className={H2}>Who it&apos;s for</h2>

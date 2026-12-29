@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { BottomNav, SideNav } from "@/components/portal-nav";
@@ -10,6 +11,9 @@ import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
 import { CommunityLink } from "@/components/community-link";
 import { CelebrationHost } from "@/components/celebrate";
+
+// Private pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = "force-dynamic";
 

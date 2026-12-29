@@ -17,6 +17,7 @@ import { entryNutrition, recomputeDiaryTotals, resolveFood } from "@/lib/food";
 import { isBarcode, isMeal } from "@/lib/food-math";
 import { z } from "zod";
 import type { Celebration } from "@/lib/celebrate";
+import { STREAK_MILESTONES, streak } from "@/lib/streak";
 import { activePlan, currentTarget, plannedPerWeek } from "@/lib/progress";
 
 // Every action here derives the client from the session. None of them accept a client id,
@@ -333,17 +334,27 @@ export async function deletePhotoAction(fd: FormData) {
   revalidatePath("/app/progress");
 }
 
-export async function toggleTaskAction(fd: FormData) {
+/** Ticks or unticks a task. Reaching a streak milestone (7 days in a row, 14…) gets a celebration. */
+export async function toggleTaskAction(_: FormState, fd: FormData): Promise<FormState> {
   const { user, profile } = await requireClient();
   const taskId = text(fd, "taskId", 64);
   const task = await db.task.findFirst({ where: { id: taskId, clientId: profile.id } });
-  if (!task) return;
+  if (!task) return { error: "That task has gone. Refresh the page." };
   const today = todayIn(user.timezone);
   const day = task.frequency === "WEEKLY" ? startOfWeek(today) : task.frequency === "DAILY" ? today : "once";
   const existing = await db.taskCompletion.findUnique({ where: { taskId_day: { taskId, day } } });
   if (existing) await db.taskCompletion.delete({ where: { id: existing.id } });
   else await db.taskCompletion.create({ data: { taskId, day } });
   revalidatePath("/app");
+  const celebrate: Celebration[] = [];
+  if (!existing && task.frequency !== "ONCE") {
+    const done = await db.taskCompletion.findMany({ where: { taskId }, select: { day: true }, orderBy: { day: "desc" }, take: 400 });
+    const unit = task.frequency === "DAILY" ? "day" : "week";
+    const n = streak(done.map((d) => d.day), today, unit);
+    if (STREAK_MILESTONES.includes(n))
+      celebrate.push({ kind: "streak", title: `${n} ${unit}s in a row!`, detail: task.title });
+  }
+  return { ok: true, celebrate };
 }
 
 // ---------- Food diary ----------
