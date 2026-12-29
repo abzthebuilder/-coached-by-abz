@@ -30,7 +30,7 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
       </nav>
     );
   return (
-    <nav aria-label="Coach" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden">
+    <nav aria-label="Coach" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden [view-transition-name:portal-nav]">
       <ul className="grid grid-cols-5">
         {ITEMS.map((i) => (
           <li key={i.href}>

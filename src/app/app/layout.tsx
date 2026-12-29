@@ -9,6 +9,7 @@ import { Logo, SkipLink } from "@/components/ui";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
 import { CommunityLink } from "@/components/community-link";
+import { CelebrationHost } from "@/components/celebrate";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,8 @@ export default async function ClientLayout({ children }: { children: React.React
   return (
     <div className="portal-shell min-h-dvh">
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
+      <CelebrationHost />
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur [view-transition-name:portal-header]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href="/app" className="flex min-h-11 shrink-0 items-center whitespace-nowrap">
             <Logo className="text-lg" />

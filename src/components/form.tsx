@@ -2,8 +2,10 @@
 import { useFormStatus } from "react-dom";
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Button, type BtnVariant } from "./ui";
+import { celebrate } from "./celebrate";
+import type { Celebration } from "@/lib/celebrate";
 
-export type FormState = { ok?: boolean; error?: string; message?: string; link?: string; ref?: string } | undefined;
+export type FormState = { ok?: boolean; error?: string; message?: string; link?: string; ref?: string; celebrate?: Celebration[] } | undefined;
 
 const PendingContext = createContext<boolean | null>(null);
 
@@ -13,6 +15,8 @@ const PendingContext = createContext<boolean | null>(null);
  */
 export function useKeepAction(action: (prev: FormState, fd: FormData) => Promise<FormState>) {
   const [state, dispatch, pending] = useActionState(action, undefined);
+  // Something worth marking (a new best lift, a full week, step goal): play it once.
+  useEffect(() => celebrate(state?.celebrate), [state]);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -65,7 +69,14 @@ export function ActionForm({
 }) {
   const { state, onSubmit, pending } = useKeepAction(action);
   const ref = useRef<HTMLFormElement>(null);
+  // Kept in a ref so this runs once per result. Callers pass a fresh function each render, and
+  // re-running on that (e.g. onSuccess → router.refresh → re-render) kept refreshing the page.
+  const latest = useRef({ resetOnSuccess, onSuccess, focusOnError });
   useEffect(() => {
+    latest.current = { resetOnSuccess, onSuccess, focusOnError };
+  });
+  useEffect(() => {
+    const { resetOnSuccess, onSuccess, focusOnError } = latest.current;
     if (state?.ok) {
       if (resetOnSuccess) ref.current?.reset();
       onSuccess?.();
@@ -74,7 +85,7 @@ export function ActionForm({
       el?.focus();
       el?.select();
     }
-  }, [state, resetOnSuccess, onSuccess, focusOnError]);
+  }, [state]);
   return (
     <form ref={ref} onSubmit={onSubmit} className={className}>
       <PendingProvider pending={pending}>

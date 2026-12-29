@@ -51,7 +51,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
   return (
     <div className="portal-shell min-h-dvh">
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur [view-transition-name:portal-header]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
           <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">
             <Logo className="text-lg" />

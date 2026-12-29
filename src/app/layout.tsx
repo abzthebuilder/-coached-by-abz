@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
+import { splashStartupImages } from "@/lib/splash";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["400", "500", "600", "700"], display: "swap" });
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   description:
     "Build muscle, lose fat, get stronger and feel more confident with online coaching from ABZ.",
   metadataBase: siteBase(),
-  appleWebApp: { capable: true, title: "ABZ", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "ABZ", statusBarStyle: "black", startupImage: splashStartupImages },
   openGraph: { type: "website", siteName: "Coached by ABZ" },
   twitter: { card: "summary_large_image" },
 };

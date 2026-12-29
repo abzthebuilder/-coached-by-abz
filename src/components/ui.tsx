@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-export function cx(...c: (string | false | null | undefined)[]) {
-  return c.filter(Boolean).join(" ");
-}
+import { cx } from "@/lib/cx";
+import { Glide } from "@/components/motion/glide";
+export { cx };
 
 /** `site`: the public site and login pages, in their headline font. */
 export function Logo({ className, site }: { className?: string; site?: boolean }) {
@@ -144,7 +144,7 @@ export type TabItem = { href: string; label: ReactNode; current: boolean; warn?:
 /** Section tabs. They wrap onto a second line on narrow phones instead of hiding off the edge. */
 export function TabNav({ label, items, scroll, className }: { label: string; items: TabItem[]; scroll?: boolean; className?: string }) {
   return (
-    <nav aria-label={label} className={cx("flex flex-wrap gap-1.5", className)}>
+    <Glide as="nav" aria-label={label} className={cx("flex flex-wrap gap-1.5", className)} pillClassName="rounded-full bg-gold">
       {items.map((t) => (
         <Link
           key={t.href}
@@ -159,6 +159,6 @@ export function TabNav({ label, items, scroll, className }: { label: string; ite
           {t.label}
         </Link>
       ))}
-    </nav>
+    </Glide>
   );
 }

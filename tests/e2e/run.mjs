@@ -123,6 +123,10 @@ const step = async (name, fn) => {
   try { await fn(); results.push(["PASS", name]); console.log("✓", name); }
   catch (e) { results.push(["FAIL", name]); console.error("✗", name, "\n  ", e.message.split("\n")[0]); throw e; }
 };
+// Waits for something to show. Portal pages can show a loading placeholder for a moment first, so a
+// one-off isVisible() straight after a page change can look too early.
+const shows = (loc, msg = "expected to be visible") =>
+  loc.waitFor({ timeout: 10000 }).catch(() => assert.fail(msg));
 // 1x1 PNG
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
@@ -144,7 +148,7 @@ try {
   await step("Public site shows Apply + Client Login, with no pricing or personal training", async () => {
     const p = await coachCtx.newPage();
     await p.goto("/");
-    for (const n of ["Apply for Online Coaching", "Client Login"]) assert.ok(await p.getByRole("link", { name: n }).first().isVisible(), n);
+    for (const n of ["Apply for Online Coaching", "Client Login"]) await shows(p.getByRole("link", { name: n }).first(), n);
     assert.equal(await p.getByRole("link", { name: "Apply for Online Coaching" }).first().getAttribute("href"), "/apply", "Apply goes to the built-in form");
     for (const u of ["/", "/coaching", "/about", "/get-started", "/privacy", "/apply"]) {
       await p.goto(u);
@@ -170,7 +174,7 @@ try {
     await p.getByRole("heading", { name: "Choose your programme" }).waitFor();
     await p.goto("/terms");
     await p.getByRole("heading", { name: "Health disclaimer", exact: true }).waitFor();
-    assert.ok(await p.getByRole("link", { name: "Terms" }).first().isVisible(), "terms link in footer");
+    await shows(p.getByRole("link", { name: "Terms" }).first(), "terms link in footer");
     const manifest = await (await p.request.get("/manifest.webmanifest")).json();
     assert.equal(manifest.name, "Coached by ABZ");
     assert.equal(manifest.display, "standalone");
@@ -182,7 +186,7 @@ try {
     await p.goto("/");
     assert.ok(await p.locator('meta[property="og:image"]').count(), "link preview image set");
     await p.goto("/privacy");
-    assert.ok(await p.getByRole("link", { name: "ablofe1@gmail.com" }).first().isVisible(), "privacy contact shown");
+    await shows(p.getByRole("link", { name: "ablofe1@gmail.com" }).first(), "privacy contact shown");
     await p.close();
   });
 
@@ -227,7 +231,7 @@ try {
       await p.locator('input[name="consent"]').check(); // health data consent (separate, as UK GDPR expects)
       await p.getByRole("button", { name: "Create my account" }).click();
       await p.waitForURL(/\/app/);
-      assert.ok(await p.getByText("You're in.").isVisible());
+      await p.getByText("You're in.").waitFor(); // a loading placeholder can show for a moment first
       const prof = await db.clientProfile.findFirst({ where: { user: { email: clients[k].email } } });
       assert.ok(prof?.healthConsentAt instanceof Date, "consent date recorded");
       assert.ok(prof?.termsAcceptedAt instanceof Date, "terms acceptance recorded");
@@ -235,7 +239,7 @@ try {
       // invite link is single-use
       const p2 = await (await phone()).newPage();
       await p2.goto(link.replace(/^https?:\/\/[^/]+/, base));
-      assert.ok(await p2.getByText("Invite expired").isVisible(), "used invite rejected");
+      await shows(p2.getByText("Invite expired"), "used invite rejected");
       await p2.context().close();
     });
   }
@@ -295,7 +299,7 @@ try {
     await coach.getByLabel("Protein (g)").fill("185");
     await coach.getByLabel("Fat (g)").fill("70");
     await coach.getByLabel("Daily step goal").fill("9000");
-    assert.ok(await coach.getByText("260", { exact: false }).first().isVisible(), "carbs = 260 g");
+    await shows(coach.getByText("260", { exact: false }).first(), "carbs = 260 g");
     await coach.getByRole("button", { name: "Review targets" }).click();
     await coach.getByText("Review before saving").waitFor();
     await coach.getByRole("button", { name: "Save to profile" }).click();
@@ -342,16 +346,16 @@ try {
     await A.reload();
     await A.getByRole("heading", { name: "Upper A" }).waitFor();
     assert.equal(await A.getByText("Use it like an app.").count(), 0, "tip stays hidden once dismissed");
-    assert.ok(await A.getByRole("heading", { name: "Upper A" }).isVisible());
-    assert.ok(await A.getByText("/ 2,410 kcal").isVisible());
-    assert.ok(await A.getByText("Walk after dinner").isVisible());
+    await shows(A.getByRole("heading", { name: "Upper A" }));
+    await shows(A.getByText("/ 2,410 kcal"));
+    await shows(A.getByText("Walk after dinner"));
     await A.getByRole("button", { name: "Log Steps" }).click();
     await A.getByLabel("Steps today").fill("10432");
     await A.getByRole("button", { name: "Save steps" }).click();
     await A.getByText("Steps saved").waitFor();
     await A.waitForTimeout(1200);
     await A.reload();
-    assert.ok(await A.getByText("10,432").first().isVisible());
+    await shows(A.getByText("10,432").first());
   });
 
   await step("Client A logs a workout, then sees last time on the next one", async () => {
@@ -367,9 +371,9 @@ try {
     const pwId = (await db.planWorkout.findFirst({ where: { plan: { clientId: profA.id } } })).id;
     clients.A.planWorkoutId = pwId;
     await A.goto(`/app/training/log/${pwId}`);
-    assert.ok(await A.getByText("60kg × 8, 62.5kg × 6").isVisible(), "last time shown");
+    await shows(A.getByText("60kg × 8, 62.5kg × 6"), "last time shown");
     await A.goto("/app/progress?tab=lifts");
-    assert.ok(await A.getByText("60kg × 8").first().isVisible() || (await A.getByText("62.5kg × 6").first().isVisible()));
+    await shows(A.getByText(/60kg × 8|62\.5kg × 6/).first(), "lift history shown");
   });
 
   await step("Client A's Training page: pick a block, week and day; today's session is ticked off", async () => {
@@ -380,14 +384,14 @@ try {
     await days.getByRole("button", { name: /Day 1/ }).click();
     const session = A.locator("section[aria-live]");
     await session.getByRole("heading", { name: "Upper A" }).waitFor();
-    assert.ok(await session.getByText("Done ✓").isVisible(), "day 1 done this week");
-    assert.ok(await session.getByText("Chest, back, shoulders").isVisible(), "focus shown");
-    assert.ok(await session.getByText("4 × 6-8").isVisible(), "sets × reps from the pickers");
-    assert.ok(await session.getByRole("link", { name: "Log Upper A again" }).isVisible());
+    await shows(session.getByText("Done ✓"), "day 1 done this week");
+    await shows(session.getByText("Chest, back, shoulders"), "focus shown");
+    await shows(session.getByText("4 × 6-8"), "sets × reps from the pickers");
+    await shows(session.getByRole("link", { name: "Log Upper A again" }));
     await days.getByRole("button", { name: /Day 2/ }).click();
     await session.getByRole("heading", { name: "Rest" }).waitFor();
     await A.getByRole("group", { name: "Blocks" }).getByRole("button", { name: /Strength/ }).click();
-    assert.ok(await A.getByRole("group", { name: "Weeks" }).getByRole("button", { name: "Week 5" }).isVisible(), "block 2 shows weeks 5-8");
+    await shows(A.getByRole("group", { name: "Weeks" }).getByRole("button", { name: "Week 5" }), "block 2 shows weeks 5-8");
     await days.getByRole("button", { name: /Day 4/ }).click();
     await session.getByText(/Week 5 starts/).waitFor();
   });
@@ -529,7 +533,7 @@ try {
     await A.getByLabel("Struggles").fill("Weekend snacking");
     await A.getByRole("button", { name: "Submit Check-in" }).click();
     await A.waitForURL(/sent=1/);
-    assert.ok(await A.getByText("Awaiting reply").first().isVisible());
+    await A.getByText("Awaiting reply").first().waitFor();
     const note = mailsTo(COACH_EMAIL).at(-1);
     assert.ok(note && note.subject === `New check-in from ${clients.A.name}`, "coach emailed about the check-in");
     assert.ok(!note.text.includes(`Hit every session ${run}`) && !note.text.includes("84.1"), "no health details in the email");
@@ -538,7 +542,7 @@ try {
   await step("Coach sees it needs a reply, opens progress + check-in side by side, replies", async () => {
     await coach.goto("/coach");
     const row = coach.getByRole("link", { name: new RegExp(clients.A.name) });
-    assert.ok(await row.getByText("Needs reply").isVisible());
+    await shows(row.getByText("Needs reply"));
     await row.click();
     await coach.getByText("This week so far").waitFor();
     await coach.getByText(`Hit every session ${run}`).waitFor();
@@ -577,7 +581,7 @@ try {
     await v.getByLabel("What's your Instagram?").fill(C.instagram);
     await nextQ(v);
     await v.getByText("Check your Instagram username.").waitFor();
-    assert.ok(await v.getByText("Step 1 of 9").isVisible(), "stays on the details screen");
+    await shows(v.getByText("Step 1 of 9"), "stays on the details screen");
     assert.equal(await v.getByLabel("Phone or WhatsApp (optional)").count(), 0, "no phone/WhatsApp field");
     await v.getByLabel("What's your Instagram?").fill("https://www.instagram.com/Charlie_Lifts/?hl=en");
     await nextQ(v);
@@ -960,10 +964,10 @@ try {
     const menu = coach.getByRole("dialog", { name: "Menu" });
     await menu.waitFor();
     for (const n of ["Clients", "Invite a client", "Leads", "Check-ins", "Templates", "Group chat", "Settings", "Your website"])
-      assert.ok(await menu.getByRole("link", { name: new RegExp(`^${n}`) }).first().isVisible(), n);
+      await shows(menu.getByRole("link", { name: new RegExp(`^${n}`) }).first(), n);
     assert.match(await menu.getByRole("link", { name: /^Leads/ }).getAttribute("aria-current"), /page/, "current page marked");
     assert.match(await menu.getByRole("link", { name: /^Templates/ }).innerText(), /Workouts you reuse/, "each item says what it's for");
-    assert.ok(await menu.getByRole("button", { name: "Log out" }).isVisible(), "log out is in the menu");
+    await shows(menu.getByRole("button", { name: "Log out" }), "log out is in the menu");
     // Shortcut straight to a section of Settings
     await menu.getByRole("link", { name: "Emails", exact: true }).click();
     await coach.waitForURL(/\/coach\/settings#emails$/);
@@ -984,7 +988,7 @@ try {
     await B.getByRole("button", { name: "Menu" }).click();
     const cMenu = B.getByRole("dialog", { name: "Menu" });
     for (const n of ["Today", "Training", "Nutrition & steps", "Progress", "Check-ins", "Group chat", "Account"])
-      assert.ok(await cMenu.getByRole("link", { name: new RegExp(`^${n}`) }).isVisible(), n);
+      await shows(cMenu.getByRole("link", { name: new RegExp(`^${n}`) }), n);
     assert.equal(await cMenu.getByRole("link", { name: /^Leads|^Templates|^Settings/ }).count(), 0, "no coach pages in a client's menu");
     await cMenu.getByRole("link", { name: /^Progress/ }).click();
     await B.waitForURL(/\/app\/progress$/);
@@ -1000,7 +1004,12 @@ try {
     await anon.close();
     for (const url of [`/app/check-ins/${ci.id}`, `/app/training/log/${clients.A.planWorkoutId}`]) {
       const r = await B.goto(url);
-      assert.equal(r.status(), 404, url);
+      // The portal's loading placeholder means the page is already streaming when access is refused,
+      // so the status can be 200; what matters is the not-found page and none of A's data.
+      assert.ok([200, 404].includes(r.status()), `${url}: ${r.status()}`);
+      await B.getByText("you don't have access to it").waitFor();
+      const html = await B.content();
+      assert.ok(!html.includes(`Hit every session ${run}`) && !html.includes("Weekend snacking"), `${url} leaks A's check-in`);
     }
     await B.goto("/coach");
     assert.match(B.url(), /\/app$/, "client bounced from coach area");
@@ -1048,9 +1057,16 @@ try {
     const ctx = await phone();
     const p = await ctx.newPage();
     await login(p, email, "other-coach-pass-1");
+    await p.waitForLoadState("networkidle");
     assert.ok(!(await p.content()).includes(clients.A.name), "not in other coach's roster");
-    assert.equal((await p.goto(`/coach/clients/${profA.id}`)).status(), 404);
-    assert.equal((await p.goto(`/coach/leads/${leadId}`)).status(), 404, "another coach can't open the application");
+    // Refused pages show the not-found page. The portal's loading placeholder means the status can be
+    // 200 rather than 404 (the page is already streaming), so check what's on the page, not the code.
+    for (const [url, secret] of [[`/coach/clients/${profA.id}`, clients.A.name], [`/coach/leads/${leadId}`, clients.C.name]]) {
+      const r = await p.goto(url);
+      assert.ok([200, 404].includes(r.status()), `${url}: ${r.status()}`);
+      await p.getByText("you don't have access to it").waitFor();
+      assert.ok(!(await p.content()).includes(secret), `${url} leaks to another coach`);
+    }
     const otherChat = await (await p.request.get("/api/community")).json();
     assert.equal(otherChat.messages.length, 0, "another coach's community is separate");
     await p.goto("/coach/community");

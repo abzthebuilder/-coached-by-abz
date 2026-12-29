@@ -1,5 +1,7 @@
 import type { WeekSummary as WS } from "@/lib/metrics";
 import { cx, fmtNum } from "@/components/ui";
+import { CountUp } from "@/components/motion/count-up";
+import { Ring } from "@/components/motion/ring";
 
 type Tone = "good" | "bad" | "neutral";
 
@@ -29,10 +31,10 @@ export function WeekSummary({ w, goal }: { w: WS; goal: "FAT_LOSS" | "MUSCLE_GAI
           : "neutral";
   const dayLabel = w.days === 1 ? "Monday only" : `Mon–${["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][w.days]}`;
   const cards = [
-    { label: "Avg weight", value: fmtNum(w.weight.thisWeek, 1), unit: "kg", m: w.weight, digits: 1, dUnit: "kg", tone: weightTone },
-    { label: "Avg calories", value: fmtNum(w.calories.thisWeek), unit: "kcal", m: w.calories, digits: 0, dUnit: "", tone: "neutral" as Tone },
-    { label: "Avg protein", value: fmtNum(w.protein.thisWeek), unit: "g", m: w.protein, digits: 0, dUnit: "g", tone: upGood(w.protein.delta) },
-    { label: "Avg steps", value: fmtNum(w.steps.thisWeek), unit: "", m: w.steps, digits: 0, dUnit: "", tone: upGood(w.steps.delta) },
+    { label: "Avg weight", unit: "kg", m: w.weight, digits: 1, dUnit: "kg", tone: weightTone },
+    { label: "Avg calories", unit: "kcal", m: w.calories, digits: 0, dUnit: "", tone: "neutral" as Tone },
+    { label: "Avg protein", unit: "g", m: w.protein, digits: 0, dUnit: "g", tone: upGood(w.protein.delta) },
+    { label: "Avg steps", unit: "", m: w.steps, digits: 0, dUnit: "", tone: upGood(w.steps.delta) },
   ];
   const wDelta = w.workouts.done - w.workouts.lastWeekDone;
   return (
@@ -42,21 +44,28 @@ export function WeekSummary({ w, goal }: { w: WS; goal: "FAT_LOSS" | "MUSCLE_GAI
         <span className="text-xs text-mute">{dayLabel} vs same days last week</span>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <div className="col-span-2 rounded-xl border-l-4 border-gold bg-char-2 p-3 sm:col-span-1">
-          <div className="text-xs text-mute">Workouts</div>
-          <div className="font-display tabular text-5xl leading-none">
-            {w.workouts.done}
-            <span className="text-2xl text-mute">/{w.workouts.assigned}</span>
+        <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border-l-4 border-gold bg-char-2 p-3 sm:col-span-1">
+          <div>
+            <div className="text-xs text-mute">Workouts</div>
+            <div className="font-display tabular text-5xl leading-none">
+              <CountUp value={w.workouts.done} />
+              <span className="text-2xl text-mute">/{w.workouts.assigned}</span>
+            </div>
+            <div className={cx("mt-1 text-xs font-semibold", wDelta > 0 ? "text-gold" : wDelta < 0 ? "text-warn" : "text-mute")}>
+              {wDelta === 0 ? "Same as" : `${wDelta > 0 ? "+" : "−"}${Math.abs(wDelta)} vs`} last week
+            </div>
           </div>
-          <div className={cx("mt-1 text-xs font-semibold", wDelta > 0 ? "text-gold" : wDelta < 0 ? "text-warn" : "text-mute")}>
-            {wDelta === 0 ? "Same as" : `${wDelta > 0 ? "+" : "−"}${Math.abs(wDelta)} vs`} last week
-          </div>
+          {w.workouts.assigned > 0 && (
+            <Ring value={w.workouts.done} max={w.workouts.assigned} size={64} stroke={6} className="sm:hidden">
+              <span className="text-xs font-semibold text-mute">{Math.min(100, Math.round((w.workouts.done / w.workouts.assigned) * 100))}%</span>
+            </Ring>
+          )}
         </div>
         {cards.map((c) => (
           <div key={c.label} className="rounded-xl bg-char-2 p-3">
             <div className="text-xs text-mute">{c.label}</div>
             <div className="font-display tabular text-3xl leading-tight">
-              {c.value}
+              {c.m.thisWeek !== null ? <CountUp value={c.m.thisWeek} digits={c.digits} /> : fmtNum(null)}
               {c.m.thisWeek !== null && c.unit && <span className="ml-0.5 text-base text-mute">{c.unit}</span>}
             </div>
             {c.m.thisWeek === null ? (

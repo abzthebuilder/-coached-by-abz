@@ -16,6 +16,8 @@ import { sendPush } from "@/lib/push";
 import { entryNutrition, recomputeDiaryTotals, resolveFood } from "@/lib/food";
 import { isBarcode, isMeal } from "@/lib/food-math";
 import { z } from "zod";
+import type { Celebration } from "@/lib/celebrate";
+import { activePlan, currentTarget, plannedPerWeek } from "@/lib/progress";
 
 // Every action here derives the client from the session. None of them accept a client id,
 // so one client can never write to another client's records.
@@ -58,7 +60,15 @@ export async function logDailyAction(_: FormState, fd: FormData): Promise<FormSt
     });
     revalidatePath("/app", "layout");
     const what = Object.keys(data).length === 1 && "steps" in data ? "Steps" : "Log";
-    return { ok: true, message: `${what} saved for ${day === today ? "today" : day}.` };
+    // Crossing today's step goal (not every save after it) gets a small celebration.
+    const celebrate: Celebration[] = [];
+    const steps = data.steps;
+    if (day === today && typeof steps === "number") {
+      const goal = (await currentTarget(profile.id, today))?.stepGoal;
+      if (goal && steps >= goal && (existing?.steps ?? 0) < goal)
+        celebrate.push({ kind: "steps", title: "Step goal hit!", detail: `${steps.toLocaleString("en-GB")} steps today. Goal was ${goal.toLocaleString("en-GB")}.` });
+    }
+    return { ok: true, message: `${what} saved for ${day === today ? "today" : day}.`, celebrate };
   } catch (e) {
     return fail(e);
   }
@@ -97,7 +107,7 @@ export async function logWorkoutAction(_: FormState, fd: FormData): Promise<Form
     const sets = parsed.filter((s) => s.reps > 0);
     if (sets.length === 0) throw new InputError("Log at least one set with reps.");
     const counters = new Map<string, number>();
-    await db.workoutLog.create({
+    const log = await db.workoutLog.create({
       data: {
         clientId: profile.id,
         planWorkoutId,
@@ -114,11 +124,72 @@ export async function logWorkoutAction(_: FormState, fd: FormData): Promise<Form
         },
       },
     });
+    revalidatePath("/app", "layout");
+    let celebrate: Celebration[] = [];
+    try {
+      celebrate = await workoutCelebrations(profile.id, log.id, day, today, sets);
+    } catch (e) {
+      console.error("[celebrate] skipped", e); // never let this get in the way of saving
+    }
+    return { ok: true, message: "Workout saved. Nice work.", celebrate };
   } catch (e) {
     return fail(e);
   }
-  revalidatePath("/app", "layout");
-  return { ok: true, message: "Workout saved. Nice work." };
+}
+
+/**
+ * New best lifts (heavier than anything logged before for that exercise; a first-ever session
+ * doesn't count) and finishing every planned workout this week.
+ */
+async function workoutCelebrations(
+  clientId: string,
+  logId: string,
+  day: string,
+  today: string,
+  sets: { exercise: string; weightKg: number }[],
+): Promise<Celebration[]> {
+  const out: Celebration[] = [];
+  const tops = new Map<string, { name: string; kg: number }>();
+  for (const s of sets) {
+    if (s.weightKg <= 0) continue;
+    const key = normaliseExercise(s.exercise);
+    if (s.weightKg > (tops.get(key)?.kg ?? 0)) tops.set(key, { name: s.exercise, kg: s.weightKg });
+  }
+  if (tops.size) {
+    const before = await db.setLog.groupBy({
+      by: ["exerciseKey"],
+      where: { exerciseKey: { in: [...tops.keys()] }, workoutLog: { clientId, id: { not: logId } } },
+      _max: { weightKg: true },
+    });
+    const prs = before
+      .filter((b) => b._max.weightKg !== null && (tops.get(b.exerciseKey)?.kg ?? 0) > b._max.weightKg)
+      .map((b) => tops.get(b.exerciseKey)!)
+      .sort((a, b) => b.kg - a.kg);
+    if (prs.length) {
+      const kg = (n: number) => `${n.toLocaleString("en-GB", { maximumFractionDigits: 2 })} kg`;
+      out.push({
+        kind: "pr",
+        title: prs.length > 1 ? `${prs.length} new bests!` : "New best!",
+        detail:
+          prs.length > 1
+            ? prs.slice(0, 3).map((p) => `${p.name} ${kg(p.kg)}`).join(" · ") + (prs.length > 3 ? ` · +${prs.length - 3} more` : "")
+            : `${prs[0].name} · ${kg(prs[0].kg)}`,
+      });
+    }
+  }
+  const weekStart = startOfWeek(today);
+  if (day >= weekStart && day <= today) {
+    const planned = plannedPerWeek(await activePlan(clientId), today);
+    const done = await db.workoutLog.count({ where: { clientId, day: { gte: weekStart, lte: today } } });
+    if (planned > 0 && done === planned)
+      out.push({
+        kind: "week",
+        title: "Week complete!",
+        detail: planned === 1 ? "Your workout for the week is done." : `All ${planned} workouts done this week.`,
+        action: { href: "/app/progress?share=week", label: "Share my week" },
+      });
+  }
+  return out;
 }
 
 export async function deleteWorkoutLogAction(fd: FormData) {

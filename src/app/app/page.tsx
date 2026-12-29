@@ -13,12 +13,14 @@ import { COMMUNITY_TAGLINE } from "@/content/community";
 import { HomeScreenTip } from "@/components/home-screen-tip";
 import { CheckInDraftReminder } from "@/components/checkin-draft-reminder";
 import { Badge, ButtonLink, Card, CardTitle, Empty, cx, fmtNum } from "@/components/ui";
+import { CountUp } from "@/components/motion/count-up";
+import { Ring } from "@/components/motion/ring";
 
 function Bar({ value, target }: { value: number | null; target: number }) {
   const pct = value === null ? 0 : Math.min(100, (value / target) * 100);
   return (
     <div className="h-2 overflow-hidden rounded-full bg-char-3" aria-hidden>
-      <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
+      <div className="bar-fill h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -112,15 +114,27 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         />
         {target ? (
           <div className="space-y-3">
-            <div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm text-mute">Calories</span>
-                <span className="tabular">
-                  <span className="font-display text-3xl">{fmtNum(todayLog?.calories)}</span>
-                  <span className="text-mute"> / {fmtNum(target.calories)} kcal</span>
+            <div className="flex items-center gap-4">
+              <Ring value={todayLog?.calories ?? null} max={target.calories} size={88} stroke={8}>
+                <span className="font-display text-xl leading-none">
+                  {target.calories > 0 ? Math.min(100, Math.round(((todayLog?.calories ?? 0) / target.calories) * 100)) : 0}%
                 </span>
+                <span className="text-xs text-mute">of target</span>
+              </Ring>
+              <div className="min-w-0">
+                <div className="text-sm text-mute">Calories</div>
+                <div className="tabular">
+                  <span className="font-display text-3xl">{todayLog?.calories != null ? <CountUp value={todayLog.calories} /> : fmtNum(null)}</span>
+                  <span className="text-mute"> / {fmtNum(target.calories)} kcal</span>
+                </div>
+                <div className="text-sm text-mute">
+                  {todayLog?.calories == null
+                    ? "Nothing logged yet today"
+                    : todayLog.calories <= target.calories
+                      ? `${fmtNum(target.calories - todayLog.calories)} left today`
+                      : `${fmtNum(todayLog.calories - target.calories)} over today`}
+                </div>
               </div>
-              <Bar value={todayLog?.calories ?? null} target={target.calories} />
             </div>
             <div className="grid grid-cols-3 gap-2">
               {(
@@ -149,21 +163,23 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       {/* Steps */}
       <Card>
         <CardTitle eyebrow="Daily goal" title="Steps" />
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="font-display tabular text-5xl leading-none">{fmtNum(todayLog?.steps)}</div>
+            <div className="font-display tabular text-5xl leading-none">{todayLog?.steps != null ? <CountUp value={todayLog.steps} /> : fmtNum(null)}</div>
             <div className="mt-1 text-sm text-mute">{target ? `of ${fmtNum(target.stepGoal)} goal` : "today"}</div>
+            <div className="mt-3 text-sm text-mute">
+              <span className="font-display tabular text-xl text-bone">{fmtNum(stepAvg)}</span> 7-day average
+            </div>
           </div>
-          <div className="text-right">
-            <div className="font-display tabular text-2xl">{fmtNum(stepAvg)}</div>
-            <div className="text-xs text-mute">7-day average</div>
-          </div>
+          {target && (
+            <Ring value={todayLog?.steps ?? null} max={target.stepGoal} size={88} stroke={8}>
+              <span className="font-display text-xl leading-none">
+                {target.stepGoal > 0 ? Math.min(100, Math.round(((todayLog?.steps ?? 0) / target.stepGoal) * 100)) : 0}%
+              </span>
+              <span className="text-xs text-mute">of goal</span>
+            </Ring>
+          )}
         </div>
-        {target && (
-          <div className="mt-3">
-            <Bar value={todayLog?.steps ?? null} target={target.stepGoal} />
-          </div>
-        )}
       </Card>
 
       {/* Tasks */}

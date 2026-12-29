@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import type { DayPoint } from "@/lib/metrics";
 import { onTarget } from "@/lib/metrics";
 import { cx, plural } from "@/components/ui";
+import { CountUp } from "@/components/motion/count-up";
+import { Glide } from "@/components/motion/glide";
 
 type Metric = "weight" | "calories" | "macros" | "steps";
 type Macro = "proteinG" | "carbsG" | "fatG";
@@ -178,7 +180,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
   return (
     <div>
       {/* Metric switcher */}
-      <div role="tablist" aria-label="Chart metric" className="flex flex-wrap gap-1.5">
+      <Glide role="tablist" aria-label="Chart metric" className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" pillClassName="rounded-xl bg-gold">
         {(["weight", "calories", "macros", "steps"] as Metric[]).map((m) => (
           <button
             key={m}
@@ -186,16 +188,16 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             aria-selected={metric === m}
             onClick={() => setMetric(m)}
             className={cx(
-              "press min-h-11 rounded-xl px-4 text-sm font-semibold capitalize",
+              "press min-h-11 rounded-xl px-1 text-sm font-semibold capitalize sm:px-4",
               metric === m ? "bg-gold text-ink" : "bg-char-2 text-mute",
             )}
           >
             {m}
           </button>
         ))}
-      </div>
+      </Glide>
       {metric === "macros" && (
-        <div className="mt-2 flex gap-1" role="group" aria-label="Macro">
+        <Glide className="mt-2 flex gap-1" role="group" aria-label="Macro" pillClassName="rounded-lg border border-gold" onColor="var(--color-gold)">
           {(Object.keys(MACRO_LABEL) as Macro[]).map((m) => (
             <button
               key={m}
@@ -209,7 +211,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
               {MACRO_LABEL[m]}
             </button>
           ))}
-        </div>
+        </Glide>
       )}
 
       {/* Headline numbers */}
@@ -219,7 +221,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
           {s.kind === "line" ? (
             <>
               <div className="font-display tabular text-5xl leading-none">
-                {lastW !== null ? n1(lastW) : "–"}
+                {lastW !== null ? <CountUp value={lastW} digits={1} /> : "–"}
                 <span className="ml-1 text-lg text-mute">kg</span>
               </div>
               <div className="mt-1 text-sm text-mute">
@@ -231,11 +233,11 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
           ) : (
             <>
               <div className="font-display tabular text-5xl leading-none">
-                {avg !== null ? s.fmt(avg) : "–"}
+                {avg !== null ? <CountUp value={Math.round(avg)} /> : "–"}
                 <span className="ml-1 text-lg text-mute">{s.unit}</span>
               </div>
               <div className="mt-1 text-sm text-mute">
-                Daily average
+                Daily average, last {range} days
                 {withTarget > 0 && (
                   <>
                     {" · "}
@@ -249,7 +251,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             </>
           )}
         </div>
-        <div className="flex shrink-0 rounded-xl bg-char-2 p-1" role="group" aria-label="Time range">
+        <Glide className="flex shrink-0 rounded-xl bg-char-2 p-1" role="group" aria-label="Time range" pillClassName="rounded-lg bg-gold">
           {([7, 30, 90] as Range[]).map((r) => (
             <button
               key={r}
@@ -260,7 +262,7 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
               {r}D
             </button>
           ))}
-        </div>
+        </Glide>
       </div>
 
       {/* Day readout */}
@@ -303,8 +305,10 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
             <rect x={padL + step * sel} y={padT} width={step} height={plotH} fill="#ffffff" opacity={0.05} />
           )}
 
-          {s.kind === "bar" &&
-            vals.map((v, i) => {
+          {s.kind === "bar" && (
+            // Keyed so the bars rise again whenever the metric or time range changes.
+            <g key={`${metric}-${macro}-${range}`}>
+            {vals.map((v, i) => {
               if (v === null) return null;
               const t = targets[i];
               const good = s.hit && t !== null ? s.hit(v, t) : true;
@@ -320,13 +324,17 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
                   rx={Math.min(barW / 2, 6)}
                   fill={good ? GOLD : OFF}
                   opacity={sel === null || sel === i ? 1 : 0.55}
+                  className="chart-bar"
+                  style={{ animationDelay: `${Math.round((i / data.length) * 280)}ms` }}
                 />
               );
             })}
+            </g>
+          )}
 
           {s.kind === "line" && (
-            <>
-              <path d={linePath} fill="none" stroke={GOLD} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            <g key={`weight-${range}`}>
+              <path d={linePath} pathLength={1} className="chart-line" fill="none" stroke={GOLD} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
               {vals.map((v, i) =>
                 v === null ? null : (
                   <circle
@@ -337,15 +345,17 @@ export function TrendChart({ points, initialMetric = "calories" }: { points: Day
                     fill={sel === i ? "#0a0a0a" : GOLD}
                     stroke={GOLD}
                     strokeWidth={2}
+                    className="chart-fade"
+                    style={{ animationDelay: `${200 + Math.round((i / data.length) * 600)}ms` }}
                   />
                 ),
               )}
-            </>
+            </g>
           )}
 
           {targetPath && (
             <>
-              <path d={targetPath} fill="none" stroke="#f4efe4" strokeOpacity={0.8} strokeWidth={1.5} strokeDasharray="4 4" />
+              <path key={`t-${metric}-${macro}-${range}`} d={targetPath} className="chart-fade" style={{ animationDelay: "250ms" }} fill="none" stroke="#f4efe4" strokeOpacity={0.8} strokeWidth={1.5} strokeDasharray="4 4" />
               {currentTarget !== null && (
                 <text x={padL + 2} y={13} fontSize={12} fill="#f4efe4" fontWeight={600}>
                   Target {s.fmt(currentTarget)} {s.unit === "steps" ? "" : s.unit}

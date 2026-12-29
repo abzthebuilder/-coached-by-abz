@@ -8,6 +8,7 @@ import { programShortName } from "@/content/programs";
 import { getSiteLinks } from "@/lib/settings";
 import { healthYeses } from "@/components/lead-answers";
 import { Badge, Card, Empty, PageHeader, TabNav, cx, plural } from "@/components/ui";
+import { Glide } from "@/components/motion/glide";
 
 export const metadata = { title: "Leads" };
 
@@ -78,7 +79,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           ),
         }))}
       />
-      <nav aria-label="Budget" className="flex flex-wrap gap-2">
+      <Glide as="nav" aria-label="Budget" className="flex flex-wrap gap-2" pillClassName="rounded-full bg-gold">
         {(
           [
             ["all", "All"],
@@ -98,7 +99,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
             {label}
           </Link>
         ))}
-      </nav>
+      </Glide>
       {leads.length === 0 ? (
         <Empty>
           {budget !== "all" ? "No applications match this filter." : status === "NEW" ? "No new applications. They'll appear here as soon as someone applies." : "Nothing here."}
