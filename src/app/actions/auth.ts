@@ -22,6 +22,7 @@ import { emails } from "@/lib/email-templates";
 import { siteUrl } from "@/lib/request-url";
 import { z } from "zod";
 import { GOALS } from "@/content/apply";
+import { checkSecondStep, currentChallenge, endChallenge, MAX_CODE_TRIES, startChallenge, useTry } from "@/lib/two-step";
 
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
 let dummyHash: Promise<string> | null = null;
@@ -40,8 +41,42 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
     return { error: "That email and password don't match." };
   }
   clearLoginFailures(key);
+  // Two-step login: the password was right, now ask for the code from their authenticator app.
+  if (user.totpEnabledAt && user.totpSecret) {
+    if (!(await startChallenge(user.id))) return { error: "Too many attempts. Try again in 15 minutes." };
+    redirect("/login/verify");
+  }
   await createSession(user.id);
   redirect(user.role === "COACH" ? "/coach" : "/app");
+}
+
+/** The second step of logging in: the 6-digit code from the app, or a backup code. */
+export async function verifyLoginAction(_: FormState, fd: FormData): Promise<FormState> {
+  const challenge = await currentChallenge();
+  // Ending the attempt clears its cookie, which reloads this page, so say why on the login page instead.
+  if (!challenge) {
+    await endChallenge();
+    redirect("/login?code=expired");
+  }
+  if (!(await useTry(challenge.id))) {
+    await endChallenge(challenge.id);
+    redirect("/login?code=locked");
+  }
+  const how = await checkSecondStep(challenge.user, String(fd.get("code") ?? "").slice(0, 40));
+  if (!how) {
+    const left = MAX_CODE_TRIES - challenge.attempts - 1;
+    if (left <= 0) {
+      await endChallenge(challenge.id);
+      redirect("/login?code=locked");
+    }
+    return {
+      error: `That code didn't work. Use the newest code in your app (they change every 30 seconds). ${left === 1 ? "1 try" : `${left} tries`} left.`,
+    };
+  }
+  await endChallenge(challenge.id);
+  await createSession(challenge.userId);
+  const home = challenge.user.role === "COACH" ? "/coach" : "/app";
+  redirect(how === "backup" && challenge.user.role === "COACH" ? "/coach/settings?backup=used#two-step" : home);
 }
 
 export async function logoutAction() {
@@ -129,6 +164,12 @@ export async function resetPasswordAction(_: FormState, fd: FormData): Promise<F
     db.user.update({ where: { id: t.userId }, data: { passwordHash } }),
     db.session.deleteMany({ where: { userId: t.userId } }),
   ]);
+  // A new password doesn't skip two-step login: the code is still needed.
+  const u = await db.user.findUnique({ where: { id: t.userId }, select: { totpEnabledAt: true } });
+  if (u?.totpEnabledAt) {
+    if (!(await startChallenge(t.userId))) redirect("/login");
+    redirect("/login/verify");
+  }
   await createSession(t.userId);
   redirect("/app");
 }

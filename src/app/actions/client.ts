@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import crypto from "node:crypto";
 import { db } from "@/lib/db";
-import { requireClient } from "@/lib/auth";
+import { randomToken, requireClient, sha256 } from "@/lib/auth";
 import { todayIn, startOfWeek } from "@/lib/dates";
 import { fail, InputError, logDay, num, rating, text } from "@/lib/parse";
 import { normaliseExercise } from "@/lib/metrics";
@@ -480,3 +480,21 @@ export async function setReminderAction(kind: "evening" | "training", on: boolea
   revalidatePath("/app/account");
   return { ok: true };
 }
+
+/** Makes the private link an Apple Shortcut uses to send steps. Shown once; only its hash is stored. */
+export async function createStepsLinkAction(): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const { profile } = await requireClient();
+  const token = randomToken();
+  await db.clientProfile.update({ where: { id: profile.id }, data: { stepsTokenHash: sha256(token) } });
+  revalidatePath("/app/account");
+  return { ok: true, url: `${await siteUrl()}/api/steps/${token}` };
+}
+
+/** Stops the link working. */
+export async function removeStepsLinkAction(): Promise<{ ok: true }> {
+  const { profile } = await requireClient();
+  await db.clientProfile.update({ where: { id: profile.id }, data: { stepsTokenHash: null } });
+  revalidatePath("/app/account");
+  return { ok: true };
+}
+

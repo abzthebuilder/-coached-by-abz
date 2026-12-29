@@ -49,7 +49,7 @@ const pages = [
     ...["overview", "plan", "logs", "check-ins", "tasks"].map((v) => `/coach/clients/${Ch.id}?view=${v}`),
     `/coach/clients/${D.id}?view=overview`, `/coach/clients/${S.id}?view=overview`, `/coach/clients/${N.id}?view=overview`,
     "/coach/templates", `/coach/templates/${bigT.id}`, `/coach/templates/${emptyT.id}`,
-    "/coach/community", "/coach/community?tab=reports", "/coach/community?tab=members", "/coach/settings", "/coach/messages", "#menu",
+    "/coach/community", "/coach/community?tab=reports", "/coach/community?tab=members", "/coach/settings", "/coach/messages", "/coach/stats", "#menu",
   ] },
   { who: { email: A.user.email, password: PW }, label: "aleksandra", paths: [
     "/app", "/app/training", `/app/training/log/${aPw.id}`, "/app/nutrition", "/app/nutrition/add?meal=SNACKS", "/app/progress",

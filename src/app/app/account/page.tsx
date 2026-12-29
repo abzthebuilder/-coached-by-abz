@@ -8,12 +8,18 @@ import { NotificationsCard } from "@/components/notifications-card";
 import { ReminderSwitches } from "@/components/reminder-switches";
 import { vapidPublicKey } from "@/lib/push";
 import { db } from "@/lib/db";
+import { todayIn } from "@/lib/dates";
+import { StepsShortcut } from "@/components/steps-shortcut";
 
 export const metadata = { title: "Account" };
 
 export default async function Account() {
   const { user, profile } = await requireClient();
-  const [publicKey, member] = await Promise.all([vapidPublicKey(), db.communityMember.findUnique({ where: { userId: user.id } })]);
+  const [publicKey, member, todayLog] = await Promise.all([
+    vapidPublicKey(),
+    db.communityMember.findUnique({ where: { userId: user.id } }),
+    db.dailyLog.findUnique({ where: { clientId_day: { clientId: profile.id, day: todayIn(user.timezone) } }, select: { steps: true } }),
+  ]);
   return (
     <div className="space-y-4">
       <PageHeader eyebrow="Your details" title="Account">
@@ -27,6 +33,11 @@ export default async function Account() {
         </p>
         <NotificationsCard publicKey={publicKey} communityNotify={member && !member.removedAt ? (member.notify as "all" | "coach" | "off") : null} />
         <ReminderSwitches evening={profile.remindEvening} training={profile.remindTraining} />
+      </Card>
+
+      <Card id="steps">
+        <CardTitle eyebrow="Apple Health" title="Steps from your iPhone" />
+        <StepsShortcut connected={!!profile.stepsTokenHash} stepsToday={todayLog?.steps ?? null} />
       </Card>
 
       <Card>

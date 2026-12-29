@@ -104,6 +104,7 @@ model User {
   totpSecret      String? // base32, set while setting up and once turned on
   totpEnabledAt   DateTime?
   totpBackupCodes String[]         @default([]) // sha256 of each unused backup code
+  totpLastStep    Int?
   loginChallenges LoginChallenge[]
 
   lastSummaryDay String? // coach: Monday summary email last sent for this local day

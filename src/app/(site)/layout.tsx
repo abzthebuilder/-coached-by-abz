@@ -2,6 +2,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SkipLink } from "@/components/ui";
 import { headingFont } from "../fonts";
 import { getSiteLinks } from "@/lib/settings";
+import { PageViewBeacon } from "@/components/page-view-beacon";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <SiteFooter links={links} />
+      <PageViewBeacon />
     </div>
   );
 }

@@ -1282,6 +1282,275 @@ try {
     clients.A.page2 = p;
   });
 
+  await step("Two-step login: coach turns it on; login needs the code; backup codes, reset and turning off all work", async () => {
+    // Our own small TOTP (RFC 6238), independent of the app's, to make the codes an authenticator app would show.
+    const b32 = (str) => {
+      let bits = 0, val = 0;
+      const out = [];
+      for (const ch of str.replace(/\s/g, "").toUpperCase()) {
+        val = (val << 5) | "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(ch);
+        bits += 5;
+        if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+      }
+      return Buffer.from(out);
+    };
+    const totp = (secret, t = Date.now()) => {
+      const msg = Buffer.alloc(8);
+      msg.writeBigUInt64BE(BigInt(Math.floor(t / 30000)));
+      const h = require("node:crypto").createHmac("sha1", b32(secret)).update(msg).digest();
+      return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1e6).padStart(6, "0");
+    };
+    const bcrypt = require(path.resolve("node_modules/bcryptjs"));
+    const email = `twostep.${run}@test.coachedbyabz.com`;
+    let password = "two-step-coach-pass-1";
+    await db.user.create({ data: { email, name: "Twostep Coach", role: "COACH", passwordHash: await bcrypt.hash(password, 10) } });
+    const ctx = await phone();
+    const p = await ctx.newPage();
+    const other = await (await phone()).newPage();
+    await login(p, email, password);
+    await login(other, email, password); // a second device, which should be signed out once it's on
+    const closeOther = () => other.context().close();
+    const enterPassword = async () => {
+      await p.goto("/login");
+      await p.getByLabel("Email").fill(email);
+      await p.getByLabel("Password").fill(password);
+      await p.getByRole("button", { name: "Log in" }).click();
+      await p.waitForURL(/\/login\/verify/);
+    };
+    const enterCode = async (code) => {
+      await p.getByLabel(/6-digit code|Backup code/).fill(code);
+      await p.getByRole("button", { name: "Log in" }).click();
+    };
+    const logout = async () => {
+      await ctx.clearCookies();
+    };
+
+    // Turn it on from Settings.
+    await p.goto("/coach/settings#two-step");
+    await p.getByRole("button", { name: "Set up two-step login" }).click();
+    const key = (await p.getByLabel(/^Setup key/).innerText()).replace(/\s/g, "");
+    assert.match(key, /^[A-Z2-7]{32}$/, "setup key shown for typing in");
+    assert.match(await p.getByRole("link", { name: "Add to authenticator app" }).getAttribute("href"), /^otpauth:\/\/totp\/.+secret=[A-Z2-7]{32}&issuer=Coached%20by%20ABZ/);
+    assert.match(await p.getByRole("img", { name: /QR code/ }).getAttribute("src"), /^data:image\/svg\+xml/);
+    await p.getByLabel("6-digit code").fill(totp(key) === "000000" ? "111111" : "000000");
+    await p.getByRole("button", { name: "Turn on two-step login" }).click();
+    await shows(p.getByText("That code didn't match."), "wrong code refused");
+    assert.equal((await db.user.findUnique({ where: { email } })).totpEnabledAt, null, "not on yet");
+    await p.getByLabel("6-digit code").fill(totp(key));
+    await p.getByRole("button", { name: "Turn on two-step login" }).click();
+    const codesList = p.getByRole("list", { name: "Backup codes" });
+    await shows(codesList, "backup codes shown");
+    const backup = (await codesList.getByRole("listitem").allInnerTexts()).map((c) => c.trim());
+    assert.equal(backup.length, 8);
+    await p.getByRole("button", { name: "I've saved them" }).click();
+    await shows(p.getByText("8 backup codes left"), "shows it's on");
+    const u = await db.user.findUnique({ where: { email } });
+    assert.ok(u.totpEnabledAt && u.totpSecret === key);
+    assert.ok(!u.totpBackupCodes.some((h) => backup.some((c) => h.includes(c.replace("-", "")))), "backup codes stored hashed");
+    await other.goto("/coach");
+    assert.match(other.url(), /\/login/, "other devices signed out");
+    await closeOther();
+
+    // Logging in now needs the code.
+    await logout();
+    await p.goto("/login/verify");
+    assert.match(p.url(), /\/login$/, "the code page needs the password first");
+    await enterPassword();
+    await p.goto("/coach");
+    assert.match(p.url(), /\/login/, "the password alone doesn't log you in");
+    await p.goto("/login/verify");
+    await enterCode("000002");
+    await shows(p.getByText(/That code didn't work.*4 tries left/), "wrong code: tries left shown");
+    const used = totp(key, Date.now() + 30000); // the next code (apps run a little ahead or behind)
+    await enterCode(used);
+    await p.waitForURL(/\/coach$/);
+
+    // The same code can't be used twice.
+    await logout();
+    await enterPassword();
+    await enterCode(used);
+    await shows(p.getByText(/That code didn't work/), "a used code is refused");
+
+    // Too many wrong codes ends the attempt.
+    for (const left of ["3 tries", "2 tries", "1 try"]) {
+      await enterCode("000001");
+      await shows(p.getByText(`${left} left`), `${left} left`);
+    }
+    await enterCode("000001");
+    await p.waitForURL(/\/login\?code=locked/);
+    await shows(p.getByText(/Too many wrong codes\. Log in again with your password/), "locked after 5 tries, and told why");
+    await p.goto("/login/verify");
+    assert.match(p.url(), /\/login$/, "has to start again");
+
+    // Lost phone: a backup code works once.
+    await enterPassword();
+    await p.getByRole("link", { name: "Lost your phone? Use a backup code" }).click();
+    await p.waitForURL(/backup=1/);
+    await shows(p.getByLabel("Backup code"), "backup code box"); // not the 6-digit box of the page before
+    await enterCode(backup[0].toUpperCase());
+    await p.waitForURL(/\/coach\/settings\?backup=used/);
+    await shows(p.getByText("You logged in with a backup code."), "told a backup code was used");
+    await shows(p.getByText("7 backup codes left"));
+    await logout();
+    await enterPassword();
+    await p.goto("/login/verify?backup=1");
+    await enterCode(backup[0]);
+    await shows(p.getByText(/That code didn't work/), "a backup code only works once");
+    await enterCode(backup[1]);
+    await p.waitForURL(/\/coach\/settings/);
+
+    // A password reset still needs the code.
+    await logout();
+    await p.goto("/forgot");
+    await p.getByLabel("Email").fill(email);
+    await p.getByRole("button", { name: "Send reset link" }).click();
+    await p.getByText(`If ${email} has an account`).waitFor();
+    await p.goto(linkIn(mailsTo(email).at(-1)).replace(/^https?:\/\/[^/]+/, base));
+    password = "two-step-reset-pass-2";
+    await p.getByLabel("New password", { exact: true }).fill(password);
+    await p.getByLabel("Confirm password").fill(password);
+    await p.getByRole("button", { name: "Save password" }).click();
+    await p.waitForURL(/\/login\/verify/);
+    await p.goto("/coach");
+    assert.match(p.url(), /\/login/, "reset alone doesn't log you in");
+    await p.goto("/login/verify?backup=1"); // the code step the reset started is still waiting
+    await enterCode(backup[2]);
+    await p.waitForURL(/\/coach/);
+
+    // New backup codes replace the old ones.
+    await p.goto("/coach/settings#two-step");
+    await p.getByText("New backup codes", { exact: true }).click();
+    await p.getByLabel("Code", { exact: true }).fill(backup[3]);
+    await p.getByRole("button", { name: "Get new backup codes" }).click();
+    await shows(codesList, "new backup codes shown");
+    const fresh = (await codesList.getByRole("listitem").allInnerTexts()).map((c) => c.trim());
+    assert.equal(fresh.length, 8);
+    assert.ok(!fresh.includes(backup[4]));
+    await p.getByRole("button", { name: "I've saved them" }).click();
+    await shows(p.getByText("8 backup codes left"));
+
+    // Turning it off needs the password; then the password alone works again.
+    await p.getByText("Turn off two-step login", { exact: true }).click();
+    await p.getByLabel("Your password").fill("not-my-password");
+    await p.getByRole("button", { name: "Turn off" }).click();
+    await shows(p.getByText("That password isn't right."));
+    await p.getByLabel("Your password").fill(password);
+    await p.getByRole("button", { name: "Turn off" }).click();
+    await shows(p.getByRole("button", { name: "Set up two-step login" }), "off again");
+    await logout();
+    await login(p, email, password);
+    assert.match(p.url(), /\/coach/);
+    await ctx.close();
+  });
+
+  await step("Website visitor counts: pages and where visits came from, no cookies; bots, repeats and junk don't count", async () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: process.env.APP_TIMEZONE || "Europe/London" }).format(new Date());
+    const views = async (p) => (await db.pageStat.findUnique({ where: { day_path: { day: today, path: p } } }))?.views ?? 0;
+    const until = async (fn, msg) => {
+      for (let i = 0; i < 40; i++) {
+        if (await fn()) return;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      assert.fail(msg);
+    };
+    const n = Math.floor(Math.random() * 200) + 20;
+    const before = { home: await views("/"), coaching: await views("/coaching"), apply: await views("/apply"), insta: await views("@instagram"), direct: await views("@direct") };
+    // A visitor on an iPhone, arriving from Instagram. Each test visitor gets its own address, as real ones do.
+    const ctx = await browser.newContext({ ...devices["iPhone 13"], baseURL: base, extraHTTPHeaders: { "x-forwarded-for": `10.77.${n}.1` } });
+    const p = await ctx.newPage();
+    await p.goto("/", { referer: "https://l.instagram.com/" });
+    await until(async () => (await views("/")) === before.home + 1, "home page view counted");
+    await until(async () => (await views("@instagram")) === before.insta + 1, "visit from Instagram counted");
+    // Moving around the site counts the page, but isn't a new visit.
+    await p.getByRole("contentinfo").getByRole("link", { name: "Coaching", exact: true }).click();
+    await p.waitForURL(/\/coaching$/);
+    await until(async () => (await views("/coaching")) === before.coaching + 1, "next page counted");
+    await p.waitForTimeout(500);
+    assert.equal(await views("@instagram"), before.insta + 1, "still one visit");
+    assert.equal(await views("@direct"), before.direct, "no extra visit");
+    // Reloading doesn't count again.
+    await p.goto("/");
+    await p.waitForTimeout(700);
+    assert.equal(await views("/"), before.home + 1, "a reload isn't another view");
+    assert.deepEqual(await ctx.cookies(), [], "no cookies on the public website");
+    await ctx.close();
+    // Bots don't count (this browser says it's HeadlessChrome), and neither do pages that aren't on the site.
+    const bot = await browser.newContext({ baseURL: base, extraHTTPHeaders: { "x-forwarded-for": `10.78.${n}.1` } });
+    const bp = await bot.newPage();
+    await bp.goto("/apply");
+    await bp.waitForTimeout(700);
+    assert.equal(await views("/apply"), before.apply, "bots aren't counted");
+    const ua = devices["iPhone 13"].userAgent;
+    for (const data of [JSON.stringify({ p: "/wp-admin" }), JSON.stringify({ p: "/coach" }), "not json", JSON.stringify({ p: "/".repeat(500) })]) {
+      const r = await bp.request.post("/api/stats", { data, headers: { "user-agent": ua, "content-type": "text/plain", "x-forwarded-for": `10.79.${n}.1` } });
+      assert.equal(r.status(), 204);
+    }
+    assert.equal(await db.pageStat.count({ where: { path: { in: ["/wp-admin", "/coach"] } } }), 0, "junk not stored");
+    await bot.close();
+    // The coach sees it.
+    await coach.goto("/coach/stats");
+    await shows(coach.getByRole("heading", { name: "Visitors" }));
+    await shows(coach.getByText("Instagram", { exact: true }), "Instagram listed as a source");
+    await coach.getByText("Show as a table").click();
+    await shows(coach.getByRole("table").getByRole("row").nth(1), "a table of the numbers");
+  });
+
+  await step("Steps from an iPhone Shortcut: private link saves today's steps; old and stopped links stop working", async () => {
+    const userB = await db.user.findUnique({ where: { email: clients.B.email } });
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: userB.timezone }).format(new Date());
+    const stepsB = async () => (await db.dailyLog.findUnique({ where: { clientId_day: { clientId: profB.id, day: today } } }))?.steps ?? null;
+    await db.dailyLog.updateMany({ where: { clientId: profB.id, day: today }, data: { steps: null } });
+    await B.goto("/app/account#steps");
+    await B.getByRole("button", { name: "Set it up" }).click();
+    const link = B.locator("p.select-all");
+    await shows(link, "private link shown");
+    const url = (await link.innerText()).trim();
+    assert.match(url, /\/api\/steps\/[A-Za-z0-9_-]{40,}$/);
+    const path1 = url.replace(/^https?:\/\/[^/]+/, "");
+    assert.equal((await db.clientProfile.findUnique({ where: { id: profB.id } })).stepsTokenHash.length, 64, "only a hash is stored");
+    await shows(B.getByText("Find Health Samples"), "setup steps shown");
+    const anon = await browser.newContext({ baseURL: base });
+    const post = (p, opts) => anon.request.post(p, opts);
+    // The way the Shortcut sends it: a form field called steps.
+    let r = await post(path1, { form: { steps: "8,421" } });
+    assert.equal(r.status(), 200);
+    assert.equal(await r.text(), "Saved 8,421 steps for today.");
+    assert.equal(await stepsB(), 8421);
+    // A lower number later (or a re-run) never lowers it; a higher one replaces it.
+    r = await post(path1, { form: { steps: "5000" } });
+    assert.match(await r.text(), /already have 8,421 steps for today/);
+    assert.equal(await stepsB(), 8421);
+    r = await post(path1, { data: { steps: 9100 } }); // JSON works too
+    assert.equal(await r.text(), "Saved 9,100 steps for today.");
+    r = await post(path1, { data: "9302.0", headers: { "content-type": "text/plain" } }); // and a plain number
+    assert.equal(await stepsB(), 9302);
+    r = await post(path1, { form: { steps: "lots" } });
+    assert.equal(r.status(), 400, "nonsense refused");
+    r = await post(path1, { form: { steps: "6000", day: "yesterday" } });
+    assert.match(await r.text(), /^Saved 6,000 steps for /, "an after-midnight run can save yesterday");
+    assert.equal(await stepsB(), 9302, "today untouched");
+    assert.equal((await anon.request.get(path1)).status(), 405, "only the Shortcut's POST does anything");
+    // Account shows it's on, with today's number.
+    await B.getByRole("button", { name: "Done" }).click();
+    await shows(B.getByText("9,302"), "today's steps shown in Account");
+    // A new link replaces the old one; Stop turns it off.
+    B.once("dialog", (d) => d.accept());
+    await B.getByRole("button", { name: "Get a new link" }).click();
+    await shows(link);
+    const path2 = (await link.innerText()).trim().replace(/^https?:\/\/[^/]+/, "");
+    assert.notEqual(path2, path1);
+    assert.equal((await post(path1, { form: { steps: "9999" } })).status(), 404, "old link stops working");
+    assert.equal((await post(path2, { form: { steps: "9400" } })).status(), 200);
+    await B.getByRole("button", { name: "Done" }).click();
+    B.once("dialog", (d) => d.accept());
+    await B.getByRole("button", { name: "Stop" }).click();
+    await shows(B.getByRole("button", { name: "Set it up" }), "turned off");
+    assert.equal((await post(path2, { form: { steps: "9999" } })).status(), 404, "stopped link doesn't work");
+    assert.equal(await stepsB(), 9400);
+    assert.equal((await post("/api/steps/not-a-real-token", { form: { steps: "100" } })).status(), 404);
+    await anon.close();
+  });
+
   await step("Check-in reminder is emailed the day before it's due, only once", async () => {
     const tz = "Europe/London";
     const T = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());

@@ -383,6 +383,22 @@ async function main() {
       await db.directMessage.create({ data: { clientId: aleks.id, authorId: aleks.userId, createdAt: new Date(Date.now() - mins * 60000), ...extra } });
   }
 
+  // Website visitors: a viral spike, quiet days with nothing, every page and every source (some with huge numbers).
+  {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    const day = (n: number) => new Date(Date.parse(today + "T12:00:00Z") - n * 86400000).toISOString().slice(0, 10);
+    const pages = ["/", "/coaching", "/about", "/get-started", "/apply", "/privacy", "/terms"];
+    const sources = ["@instagram", "@tiktok", "@facebook", "@youtube", "@google", "@bing", "@duckduckgo", "@x", "@whatsapp", "@linktree", "@email", "@other", "@direct"];
+    const rows: { day: string; path: string; views: number }[] = [];
+    for (let n = 0; n < 35; n++) {
+      if (n % 9 === 4) continue; // days with no visitors at all
+      const spike = n === 6 ? 180 : 1; // one post went viral
+      pages.forEach((path, i) => rows.push({ day: day(n), path, views: Math.round(((n * 37 + i * 11) % 90) * spike / (i + 1)) + 1 }));
+      sources.forEach((path, i) => rows.push({ day: day(n), path, views: Math.round(((n * 13 + i * 7) % 40) * spike / (i + 1)) + 1 }));
+    }
+    await db.pageStat.createMany({ data: rows });
+  }
+
   console.log("Loaded worst-case data. Coach:", WORST.coach.email, "/", WORST.coach.password, "· clients use", WORST.password);
 }
 

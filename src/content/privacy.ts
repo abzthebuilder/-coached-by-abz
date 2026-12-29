@@ -2,7 +2,7 @@
 // Retention periods and the 18+ rule are business choices: change them here if you decide differently.
 
 export const PRIVACY_CONTACT = "ablofe1@gmail.com";
-export const PRIVACY_UPDATED = "29 December 2026";
+export const PRIVACY_UPDATED = "30 December 2026";
 
 export type PrivacySection = { heading: string; paragraphs?: string[]; bullets?: string[] };
 
@@ -24,6 +24,8 @@ export const privacySections: PrivacySection[] = [
       "Private messages between you and me, including any voice notes either of us records (in messages or check-in replies). Voice notes are stored privately, like progress photos, and only you and I can play them. They're deleted with your account.",
       "What I add as your coach: your training plan, nutrition targets, tasks, replies to your check-ins and private notes to help me coach you. To work out your calorie needs I also use your sex, age and height and, if you know it, your body-fat percentage.",
       "Technical information: a cookie that keeps you logged in, one that remembers if you've hidden a tip, and basic server logs (such as IP addresses) that my hosting provider keeps for security.",
+      "If you set up the iPhone steps shortcut (optional): just your daily step count, sent from Apple Health by a shortcut you control. Nothing else from Apple Health is read or sent, and you can stop it any time in Account.",
+      "Visitor counts: when someone visits the public website, it counts which page was viewed and, for the first page of a visit, which site they came from (for example Instagram or Google). This uses no cookies and stores nothing that identifies anyone: no IP address, device ID or account.",
     ],
   },
   {
@@ -82,7 +84,7 @@ export const privacySections: PrivacySection[] = [
   {
     heading: "Cookies",
     paragraphs: [
-      "This site uses one essential cookie to keep you logged in, and a small one that remembers when you've hidden a tip so it doesn't come back. There are no advertising or tracking cookies, and no analytics. Your browser may also remember other small choices you make, such as hiding the \"Add to Home Screen\" tip. If you start the application form or a check-in and leave before sending it, your device keeps your unfinished answers so you don't lose them. They stay on your device and are only sent when you press Send or Submit. Application answers are deleted once you send it (or after 14 days, or when you tap Start again); check-in answers once the check-in is sent or you log out.",
+      "This site uses one essential cookie to keep you logged in (plus a short-lived one while you type a two-step login code, if your account uses one), and a small one that remembers when you've hidden a tip so it doesn't come back. There are no advertising or tracking cookies, and no third-party analytics. The website keeps simple visitor counts without any cookies (see What I collect). Your browser may also remember other small choices you make, such as hiding the \"Add to Home Screen\" tip. If you start the application form or a check-in and leave before sending it, your device keeps your unfinished answers so you don't lose them. They stay on your device and are only sent when you press Send or Submit. Application answers are deleted once you send it (or after 14 days, or when you tap Start again); check-in answers once the check-in is sent or you log out.",
     ],
   },
   {

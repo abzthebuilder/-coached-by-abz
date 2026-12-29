@@ -11,10 +11,12 @@ import { vapidPublicKey } from "@/lib/push";
 import { communityFor } from "@/lib/community";
 import { emailSetup } from "@/lib/email";
 import { EmailTestButton } from "@/components/email-test";
+import { fmtDay, todayIn } from "@/lib/dates";
+import { TwoStepSettings } from "@/components/two-step-settings";
 
 export const metadata = { title: "Settings" };
 
-export default async function Settings({ searchParams }: { searchParams: Promise<{ setup?: string }> }) {
+export default async function Settings({ searchParams }: { searchParams: Promise<{ setup?: string; backup?: string }> }) {
   const coach = await requireCoach();
   const [links, publicKey, community, saved] = await Promise.all([
     getSiteLinks(),
@@ -34,6 +36,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ["#notifications", "Notifications"],
             ["#emails", "Emails"],
             ["#saved-replies", "Saved replies"],
+            ["#two-step", "Two-step login"],
             ["#password", "Password"],
           ] as const
         ).map(([href, label]) => (
@@ -132,6 +135,15 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         )}
+      </Card>
+      <Card id="two-step" className="scroll-mt-20">
+        <CardTitle eyebrow="Your login" title="Two-step login" />
+        <TwoStepSettings
+          enabled={!!coach.totpEnabledAt}
+          since={coach.totpEnabledAt ? fmtDay(todayIn(coach.timezone, coach.totpEnabledAt), { year: true }) : null}
+          backupLeft={coach.totpBackupCodes.length}
+          usedBackup={sp.backup === "used"}
+        />
       </Card>
       <Card id="password" className="scroll-mt-20">
         <CardTitle eyebrow="Your login" title="Change password" />
