@@ -30,8 +30,7 @@ export default async function VerifyLogin({ searchParams }: { searchParams: Prom
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
-              pattern="[0-9 ]{6,7}"
-              maxLength={7}
+              maxLength={9}
               placeholder="123456"
               required
               autoFocus

@@ -1,7 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createStepsLinkAction, removeStepsLinkAction } from "@/app/actions/client";
+import { copyText } from "@/lib/clipboard";
+import { cx } from "@/lib/cx";
+import { useFitHeight } from "@/lib/use-fit-height";
 
 const btn = "press inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold disabled:opacity-50";
 
@@ -10,8 +13,11 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
   const router = useRouter();
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
   const [error, setError] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+  useFitHeight(field, url ?? "");
 
   async function create() {
     if (connected && !window.confirm("Get a new link? The old one stops working, so you'll need to paste the new one into your shortcut.")) return;
@@ -21,7 +27,7 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setUrl(r.url);
-    setCopied(false);
+    setCopy("idle");
   }
   async function stop() {
     if (!window.confirm("Stop your iPhone sending steps? The link stops working. Steps already saved stay.")) return;
@@ -36,21 +42,36 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
     return (
       <div className="space-y-4">
         <div>
-          <div className="mb-1 text-sm font-semibold">Your private link</div>
-          <p className="select-all break-all rounded-lg bg-ink px-3 py-2 font-mono text-sm text-bone">{url}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className={`${btn} bg-gold text-ink`}
-              onClick={async () => {
-                await navigator.clipboard?.writeText(url).catch(() => {});
-                setCopied(true);
-              }}
-            >
-              {copied ? "Copied ✓" : "Copy link"}
-            </button>
-            <span className="text-xs text-faint">Keep it to yourself: anyone with it can add steps to your log.</span>
-          </div>
+          <label htmlFor={`${id}-link`} className="mb-1 block text-sm font-semibold">
+            Your private link
+          </label>
+          <textarea
+            id={`${id}-link`}
+            ref={field}
+            readOnly
+            rows={1}
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-describedby={`${id}-keep ${id}-copy`}
+            className="block w-full resize-none overflow-hidden break-all rounded-lg border-0 bg-ink px-3 py-2 font-mono text-sm text-bone"
+          />
+          <p id={`${id}-keep`} className="mt-1 text-xs text-faint">
+            Keep it to yourself: anyone with it can add steps to your log.
+          </p>
+          <button
+            type="button"
+            className={cx(btn, "mt-2", copy === "copied" ? "border border-gold text-gold" : "bg-gold text-ink")}
+            onClick={async () => setCopy((await copyText(url, field.current)) ? "copied" : "failed")}
+          >
+            {copy === "copied" ? "Copied ✓" : "Copy link"}
+          </button>
+          <p id={`${id}-copy`} role="status" className={cx("mt-1 text-xs", copy === "failed" ? "text-warn" : "text-mute")}>
+            {copy === "failed"
+              ? "Your phone didn't let me copy it. Press and hold the link above, tap Select All, then Copy."
+              : copy === "copied"
+                ? "Copied. You'll paste it in step 3."
+                : ""}
+          </p>
         </div>
         <ol className="list-decimal space-y-2 pl-5 text-sm text-mute marker:font-semibold marker:text-gold">
           <li>
@@ -109,7 +130,7 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
           {busy ? "One moment…" : connected ? "Get a new link" : "Set it up"}
         </button>
         {connected && (
-          <button type="button" disabled={busy} onClick={stop} className={`${btn} text-mute hover:text-bone`}>
+          <button type="button" disabled={busy} onClick={stop} className={`${btn} ml-auto border border-warn/60 text-warn`}>
             Stop
           </button>
         )}

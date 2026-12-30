@@ -59,3 +59,16 @@ describe("steps from an Apple Shortcut", () => {
     for (const bad of ["", "abc", "-5", "8421 calories", "1e9", "200000", 200000, -1, NaN, null, undefined, {}, ["1", "x"]]) expect(parseSteps(bad)).toBeNull();
   });
 });
+
+import { summarise } from "../../src/components/daily-bars";
+describe("visitor chart summary", () => {
+  const days = (views: number[]) => views.map((v, i) => ({ day: `2026-12-${String(i + 1).padStart(2, "0")}`, views: v }));
+  it("names the busiest day and compares this week with last week", () => {
+    const s = summarise(days([10, 10, 10, 10, 10, 10, 10, 5, 5, 5, 4000, 5, 5, 5]));
+    expect(s).toBe("Busiest day: Fri 11 Dec, 4,000 views. Last 7 days: 4,030 views, 58× the week before.");
+    expect(summarise(days([2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1]))).toMatch(/down 50% on the week before\.$/);
+    expect(summarise(days([2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3]))).toMatch(/up 50% on the week before\.$/);
+    expect(summarise(days([0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0]))).toBe("Busiest day: Tue 8 Dec, 3 views. Last 7 days: 3 views.");
+    expect(summarise(days([0, 0, 0]))).toBe("");
+  });
+});

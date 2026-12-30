@@ -3,33 +3,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormState } from "./form";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 import { Field, cx } from "./ui";
+import { copyText } from "@/lib/clipboard";
 
 type Purpose = "invite" | "reset";
-
-/**
- * Puts text on the clipboard. Uses the Clipboard API where the browser has it, and otherwise selects the link
- * box and copies that (older phones, in-app browsers). Returns false if the phone refused, so we can say so
- * instead of leaving an old link on the clipboard to be pasted by mistake.
- */
-async function copyText(text: string, field: HTMLTextAreaElement | null): Promise<boolean> {
-  if (!navigator.clipboard?.writeText) {
-    // Must run straight away in the tap, before any await, or the phone blocks it.
-    if (!field) return false;
-    field.focus();
-    field.setSelectionRange(0, field.value.length);
-    try {
-      return document.execCommand("copy");
-    } catch {
-      return false;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /** The one-time link, with Share (the phone's share sheet: WhatsApp, Messages…), Copy and Text it. */
 export function CopyLink({ link, name, purpose = "invite" }: { link: string; name?: string; purpose?: Purpose }) {

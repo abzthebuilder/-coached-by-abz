@@ -66,7 +66,7 @@ const same = (a: string, b: string) => a.length === b.length && crypto.timingSaf
  * Returns the step it matched (save it, so the same code can't be used again), or null.
  */
 export function checkTotp(secret: string, code: string, now: Date | number = Date.now(), lastStep: number | null = null): number | null {
-  const c = code.replace(/\s/g, "");
+  const c = code.replace(/[\s.\-–]/g, ""); // "123 456", "123-456" and pasted spaces are all fine
   if (!/^\d{6}$/.test(c)) return null;
   const t = totpStep(now);
   for (const step of [t, t - 1, t + 1]) {

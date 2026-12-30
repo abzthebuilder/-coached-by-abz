@@ -19,7 +19,7 @@ export function PasswordField({ label, hint, ...input }: { label: string; hint?:
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-describedby={[hint ? `${id}-hint` : "", input["aria-describedby"] ?? ""].filter(Boolean).join(" ") || undefined}
         />
         <button
           type="button"

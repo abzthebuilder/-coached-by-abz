@@ -53,3 +53,15 @@ describe("two-step login codes", () => {
     expect(normaliseBackupCode(" ABCDE-fghjk ")).toBe("abcdefghjk");
   });
 });
+
+import { checkTotp as check2, hotp as hotp2, totpStep as step2 } from "../../src/lib/totp";
+describe("app codes are forgiving about spaces and dashes", () => {
+  it("accepts 123 456, 123-456 and pasted spaces", () => {
+    const secret = "JBSWY3DPEHPK3PXP";
+    const now = Date.UTC(2026, 11, 30, 12, 0, 0);
+    const code = hotp2(secret, step2(now));
+    for (const typed of [code, `${code.slice(0, 3)} ${code.slice(3)}`, `${code.slice(0, 3)}-${code.slice(3)}`, ` ${code} `]) expect(check2(secret, typed, now)).not.toBeNull();
+    expect(check2(secret, `${code.slice(0, 5)}`, now)).toBeNull();
+    expect(check2(secret, `${code}1`, now)).toBeNull();
+  });
+});

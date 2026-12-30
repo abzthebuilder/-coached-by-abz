@@ -1328,13 +1328,16 @@ try {
     // Turn it on from Settings.
     await p.goto("/coach/settings#two-step");
     await p.getByRole("button", { name: "Set up two-step login" }).click();
-    const key = (await p.getByLabel(/^Setup key/).innerText()).replace(/\s/g, "");
+    const key = (await p.getByLabel(/setup key into the app/).inputValue()).replace(/\s/g, "");
     assert.match(key, /^[A-Z2-7]{32}$/, "setup key shown for typing in");
     assert.match(await p.getByRole("link", { name: "Add to authenticator app" }).getAttribute("href"), /^otpauth:\/\/totp\/.+secret=[A-Z2-7]{32}&issuer=Coached%20by%20ABZ/);
     assert.match(await p.getByRole("img", { name: /QR code/ }).getAttribute("src"), /^data:image\/svg\+xml/);
     await p.getByLabel("6-digit code").fill(totp(key) === "000000" ? "111111" : "000000");
     await p.getByRole("button", { name: "Turn on two-step login" }).click();
     await shows(p.getByText("That code didn't match."), "wrong code refused");
+    assert.equal(await p.getByLabel("6-digit code").getAttribute("aria-invalid"), "true", "the box is marked wrong");
+    await assert.doesNotReject(p.getByLabel("6-digit code").and(p.locator(":focus")).waitFor({ timeout: 3000 }), "focus goes back to the code box");
+    assert.match(await p.getByLabel("6-digit code").getAttribute("aria-describedby"), /err/, "and linked to the message under it");
     assert.equal((await db.user.findUnique({ where: { email } })).totpEnabledAt, null, "not on yet");
     await p.getByLabel("6-digit code").fill(totp(key));
     await p.getByRole("button", { name: "Turn on two-step login" }).click();
@@ -1491,6 +1494,10 @@ try {
     await coach.goto("/coach/stats");
     await shows(coach.getByRole("heading", { name: "Visitors" }));
     await shows(coach.getByText("Instagram", { exact: true }), "Instagram listed as a source");
+    await shows(coach.getByText(/^Busiest day: /), "chart summary");
+    await coach.getByRole("group", { name: /Chart of views per day/ }).focus();
+    await coach.keyboard.press("End");
+    await shows(coach.getByRole("status").filter({ hasText: /: \d[\d,]* views?$/ }), "the keyboard reads a day aloud");
     await coach.getByText("Show as a table").click();
     await shows(coach.getByRole("table").getByRole("row").nth(1), "a table of the numbers");
   });
@@ -1502,9 +1509,9 @@ try {
     await db.dailyLog.updateMany({ where: { clientId: profB.id, day: today }, data: { steps: null } });
     await B.goto("/app/account#steps");
     await B.getByRole("button", { name: "Set it up" }).click();
-    const link = B.locator("p.select-all");
+    const link = B.getByLabel("Your private link");
     await shows(link, "private link shown");
-    const url = (await link.innerText()).trim();
+    const url = (await link.inputValue()).trim();
     assert.match(url, /\/api\/steps\/[A-Za-z0-9_-]{40,}$/);
     const path1 = url.replace(/^https?:\/\/[^/]+/, "");
     assert.equal((await db.clientProfile.findUnique({ where: { id: profB.id } })).stepsTokenHash.length, 64, "only a hash is stored");
@@ -1537,7 +1544,7 @@ try {
     B.once("dialog", (d) => d.accept());
     await B.getByRole("button", { name: "Get a new link" }).click();
     await shows(link);
-    const path2 = (await link.innerText()).trim().replace(/^https?:\/\/[^/]+/, "");
+    const path2 = (await link.inputValue()).trim().replace(/^https?:\/\/[^/]+/, "");
     assert.notEqual(path2, path1);
     assert.equal((await post(path1, { form: { steps: "9999" } })).status(), 404, "old link stops working");
     assert.equal((await post(path2, { form: { steps: "9400" } })).status(), 200);
