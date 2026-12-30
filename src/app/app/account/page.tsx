@@ -10,15 +10,17 @@ import { vapidPublicKey } from "@/lib/push";
 import { db } from "@/lib/db";
 import { todayIn } from "@/lib/dates";
 import { StepsShortcut } from "@/components/steps-shortcut";
+import { getStepsShortcutUrl } from "@/lib/settings";
 
 export const metadata = { title: "Account" };
 
 export default async function Account() {
   const { user, profile } = await requireClient();
-  const [publicKey, member, todayLog] = await Promise.all([
+  const [publicKey, member, todayLog, shortcutUrl] = await Promise.all([
     vapidPublicKey(),
     db.communityMember.findUnique({ where: { userId: user.id } }),
     db.dailyLog.findUnique({ where: { clientId_day: { clientId: profile.id, day: todayIn(user.timezone) } }, select: { steps: true } }),
+    getStepsShortcutUrl(),
   ]);
   return (
     <div className="space-y-4">
@@ -37,7 +39,7 @@ export default async function Account() {
 
       <Card id="steps">
         <CardTitle eyebrow="Apple Health" title="Steps from your iPhone" />
-        <StepsShortcut connected={!!profile.stepsTokenHash} stepsToday={todayLog?.steps ?? null} />
+        <StepsShortcut connected={!!profile.stepsTokenHash} stepsToday={todayLog?.steps ?? null} shortcutUrl={shortcutUrl} />
       </Card>
 
       <Card>

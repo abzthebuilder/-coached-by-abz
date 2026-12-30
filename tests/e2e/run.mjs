@@ -1601,6 +1601,49 @@ try {
     await anon.close();
   });
 
+  await step("Steps Shortcut button: coach adds the shared Shortcut; clients get Add the Shortcut, with their link copied", async () => {
+    const ctx = await phone();
+    const c = await ctx.newPage();
+    await login(c, COACH_EMAIL, "coach-demo-pass-1");
+    await c.goto("/coach/settings#steps-shortcut");
+    const card = c.locator("#steps-shortcut");
+    const box = card.getByLabel("Shortcut iCloud link");
+    await box.fill("https://example.com/not-a-shortcut");
+    await card.getByRole("button", { name: "Save" }).click();
+    await shows(card.getByText(/^That isn't a Shortcut link/), "wrong link refused");
+    const sid = "0123456789abcdef0123456789abcdef";
+    await box.fill(`https://icloud.com/shortcuts/${sid.toUpperCase()}/`);
+    await card.getByRole("button", { name: "Save" }).click();
+    await shows(card.getByText(/^Saved\. Clients now see an Add the Shortcut button/), "saved");
+    const want = `https://www.icloud.com/shortcuts/${sid}`;
+    assert.equal((await db.siteSetting.findUnique({ where: { key: "stepsShortcutUrl" } }))?.value, want, "stored tidied");
+    // The client: one button to add it, the build-it-yourself steps folded away, the link copied on tap.
+    await B.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+    await B.goto("/app/account#steps");
+    await B.getByRole("button", { name: "Set it up" }).click();
+    const link = (await B.getByLabel("Your private link").inputValue()).trim();
+    const add = B.getByRole("link", { name: "Add the Shortcut" });
+    assert.equal(await add.getAttribute("href"), want);
+    assert.equal(await add.getAttribute("target"), "_blank");
+    await shows(B.getByText("Or build it yourself"), "manual steps still there, folded");
+    await B.context().route("https://www.icloud.com/**", (r) => r.fulfill({ body: "Shortcuts" })); // stay offline
+    const [popup] = await Promise.all([B.context().waitForEvent("page").catch(() => null), add.click()]);
+    await popup?.close();
+    await B.context().unroute("https://www.icloud.com/**");
+    await shows(B.getByText("Copied. Paste it when your iPhone asks for your link."), "link copied on tap");
+    assert.equal(await B.evaluate(() => navigator.clipboard.readText()), link, "the private link is on the clipboard");
+    await B.getByRole("button", { name: "Done" }).click();
+    B.once("dialog", (d) => d.accept());
+    await B.getByRole("button", { name: "Stop" }).click();
+    await shows(B.getByRole("button", { name: "Set it up" }), "turned off again");
+    // Clearing the box takes the button away.
+    await box.fill("");
+    await card.getByRole("button", { name: "Save" }).click();
+    await shows(card.getByText(/^Removed\./), "removed");
+    assert.equal(await db.siteSetting.count({ where: { key: "stepsShortcutUrl" } }), 0);
+    await ctx.close();
+  });
+
   await step("Check-in reminder is emailed the day before it's due, only once", async () => {
     const tz = "Europe/London";
     const T = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());

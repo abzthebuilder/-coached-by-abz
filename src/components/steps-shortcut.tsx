@@ -9,7 +9,7 @@ import { useFitHeight } from "@/lib/use-fit-height";
 const btn = "press inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold disabled:opacity-50";
 
 /** Account: send steps from Apple Health automatically, with an iPhone Shortcut and a private link. */
-export function StepsShortcut({ connected, stepsToday }: { connected: boolean; stepsToday: number | null }) {
+export function StepsShortcut({ connected, stepsToday, shortcutUrl }: { connected: boolean; stepsToday: number | null; shortcutUrl: string | null }) {
   const router = useRouter();
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,9 +58,20 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
           <p id={`${id}-keep`} className="mt-1 text-xs text-faint">
             Keep it to yourself: anyone with it can add steps to your log.
           </p>
+          {shortcutUrl && (
+            <a
+              href={shortcutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cx(btn, "mt-3 w-full bg-gold text-ink")}
+              onClick={() => void copyText(url, field.current).then((ok) => setCopy(ok ? "copied" : "failed"))}
+            >
+              Add the Shortcut
+            </a>
+          )}
           <button
             type="button"
-            className={cx(btn, "mt-2", copy === "copied" ? "border border-gold text-gold" : "bg-gold text-ink")}
+            className={cx(btn, "mt-2", copy === "copied" ? "border border-gold text-gold" : shortcutUrl ? "border border-line" : "bg-gold text-ink")}
             onClick={async () => setCopy((await copyText(url, field.current)) ? "copied" : "failed")}
           >
             {copy === "copied" ? "Copied ✓" : "Copy link"}
@@ -69,10 +80,60 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
             {copy === "failed"
               ? "Your phone didn't let me copy it. Press and hold the link above, tap Select All, then Copy."
               : copy === "copied"
-                ? "Copied. You'll paste it in step 3."
+                ? shortcutUrl
+                  ? "Copied. Paste it when your iPhone asks for your link."
+                  : "Copied. You'll paste it in step 3."
                 : ""}
           </p>
         </div>
+        {shortcutUrl ? (
+          <>
+            <ol className="list-decimal space-y-2 pl-5 text-sm text-mute marker:font-semibold marker:text-gold">
+              <li>
+                Tap <strong className="text-bone">Add the Shortcut</strong> above. Your link is copied for you.
+              </li>
+              <li>
+                In Shortcuts, tap <strong className="text-bone">Add Shortcut</strong>. When it asks for your link, paste it.
+              </li>
+              <li>
+                Tap the new shortcut once and allow it to read your steps. It should say <em>Saved … steps for today</em>.
+              </li>
+              <li>
+                To make it automatic: <strong className="text-bone">Automation</strong> tab → <strong className="text-bone">+</strong> →{" "}
+                <strong className="text-bone">Time of Day</strong>, 9:30pm, Daily → <strong className="text-bone">Run Immediately</strong> → choose{" "}
+                <strong className="text-bone">Send steps to ABZ</strong>.
+              </li>
+            </ol>
+            <details className="rounded-xl bg-char-2 p-3">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Or build it yourself</summary>
+              <div className="mt-2">
+                <ol className="list-decimal space-y-2 pl-5 text-sm text-mute marker:font-semibold marker:text-gold">
+                  <li>
+                    Open the <strong className="text-bone">Shortcuts</strong> app and tap <strong className="text-bone">+</strong>.
+                  </li>
+                  <li>
+                    Add <strong className="text-bone">Find Health Samples</strong>. Set the type to <strong className="text-bone">Steps</strong>, add the filter{" "}
+                    <strong className="text-bone">Start Date is Today</strong>, and set <strong className="text-bone">Group By</strong> to{" "}
+                    <strong className="text-bone">Day</strong>.
+                  </li>
+                  <li>
+                    Add <strong className="text-bone">Get Contents of URL</strong> and paste your link. Tap the arrow to show more: set Method to{" "}
+                    <strong className="text-bone">POST</strong> and Request Body to <strong className="text-bone">Form</strong>. Add a Text field called{" "}
+                    <strong className="text-bone">steps</strong> and set its value to <strong className="text-bone">Health Samples</strong>.
+                  </li>
+                  <li>
+                    Name it &ldquo;Send steps to ABZ&rdquo; and tap ▶ to test. It should say <em>Saved … steps for today</em>.
+                  </li>
+                  <li>
+                    To make it automatic: <strong className="text-bone">Automation</strong> tab → <strong className="text-bone">+</strong> →{" "}
+                    <strong className="text-bone">Time of Day</strong>, 9:30pm, Daily → <strong className="text-bone">Run Immediately</strong> → choose your
+                    shortcut.
+                  </li>
+                </ol>
+              </div>
+            </details>
+          </>
+        ) : (
         <ol className="list-decimal space-y-2 pl-5 text-sm text-mute marker:font-semibold marker:text-gold">
           <li>
             Open the <strong className="text-bone">Shortcuts</strong> app and tap <strong className="text-bone">+</strong>.
@@ -96,6 +157,7 @@ export function StepsShortcut({ connected, stepsToday }: { connected: boolean; s
             shortcut.
           </li>
         </ol>
+        )}
         <p className="text-xs text-faint">
           Menus can look a little different on older iPhones. It&apos;s fine to run it more than once a day: the app keeps the highest number for the day.
         </p>

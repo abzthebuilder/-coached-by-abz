@@ -1,6 +1,6 @@
 import { requireCoach } from "@/lib/auth";
-import { getSiteLinks } from "@/lib/settings";
-import { deleteSavedReplyAction, saveSiteLinksAction } from "@/app/actions/coach";
+import { getSiteLinks, getStepsShortcutUrl } from "@/lib/settings";
+import { deleteSavedReplyAction, saveSiteLinksAction, saveStepsShortcutAction } from "@/app/actions/coach";
 import { ConfirmButton } from "@/components/confirm-button";
 import { db } from "@/lib/db";
 import { ActionForm, SubmitButton } from "@/components/form";
@@ -18,11 +18,12 @@ export const metadata = { title: "Settings" };
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ setup?: string; backup?: string }> }) {
   const coach = await requireCoach();
-  const [links, publicKey, community, saved] = await Promise.all([
+  const [links, publicKey, community, saved, shortcutUrl] = await Promise.all([
     getSiteLinks(),
     vapidPublicKey(),
     communityFor(coach),
     db.savedReply.findMany({ where: { coachId: coach.id }, orderBy: { title: "asc" } }),
+    getStepsShortcutUrl(),
   ]);
   const sp = await searchParams;
   const mail = emailSetup();
@@ -36,6 +37,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ["#notifications", "Notifications"],
             ["#emails", "Emails"],
             ["#saved-replies", "Saved replies"],
+            ["#steps-shortcut", "Steps Shortcut"],
             ["#two-step", "Two-step login"],
             ["#password", "Password"],
           ] as const
@@ -135,6 +137,50 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         )}
+      </Card>
+      <Card id="steps-shortcut" className="scroll-mt-20">
+        <CardTitle eyebrow="Clients' iPhones" title="Steps Shortcut" />
+        <p className="mb-4 text-sm text-mute">
+          {shortcutUrl
+            ? "Clients see an Add the Shortcut button on their Account page, so they don't have to build it themselves."
+            : "Add your shared Shortcut and clients get a one-tap Add the Shortcut button instead of building it themselves."}
+        </p>
+        <ActionForm action={saveStepsShortcutAction} className="space-y-3">
+          <Field label="Shortcut iCloud link">
+            <input className="field" name="shortcutUrl" type="url" inputMode="url" defaultValue={shortcutUrl ?? ""} placeholder="https://www.icloud.com/shortcuts/…" />
+          </Field>
+          <SubmitButton className="w-full">Save</SubmitButton>
+        </ActionForm>
+        <details className="mt-4 rounded-xl bg-char-2 p-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">How to make the link (once, on your iPhone)</summary>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-mute marker:font-semibold marker:text-gold">
+            <li>
+              Open the <strong className="text-bone">Shortcuts</strong> app and tap <strong className="text-bone">+</strong>.
+            </li>
+            <li>
+              Add <strong className="text-bone">Find Health Samples</strong>. Set the type to <strong className="text-bone">Steps</strong>, add the filter{" "}
+              <strong className="text-bone">Start Date is Today</strong>, and set <strong className="text-bone">Group By</strong> to{" "}
+              <strong className="text-bone">Day</strong>.
+            </li>
+            <li>
+              Add <strong className="text-bone">Get Contents of URL</strong>. In the link box type <span className="break-all font-mono text-bone">https://coachedbyabz.com/api/steps/link</span>.
+              Tap the arrow to show more: Method <strong className="text-bone">POST</strong>, Request Body <strong className="text-bone">Form</strong>, add a
+              Text field called <strong className="text-bone">steps</strong> set to <strong className="text-bone">Health Samples</strong>.
+            </li>
+            <li>
+              Name it <strong className="text-bone">Send steps to ABZ</strong>.
+            </li>
+            <li>
+              Make the link a question, so each client puts in their own: open the shortcut&apos;s details (the <strong className="text-bone">ⓘ</strong>{" "}
+              button, or tap its name at the top), go to <strong className="text-bone">Setup</strong>, tap <strong className="text-bone">Add Question</strong>,
+              then tap the link box. Make the question: <em>Paste your private link from the ABZ app</em>.
+            </li>
+            <li>
+              Tap <strong className="text-bone">Share</strong> → <strong className="text-bone">Copy iCloud Link</strong>, paste it above and tap Save.
+            </li>
+          </ol>
+          <p className="mt-2 text-xs text-faint">Menus move a little between iPhone updates. If you can&apos;t see Setup, look for Import Questions in the shortcut&apos;s details.</p>
+        </details>
       </Card>
       <Card id="two-step" className="scroll-mt-20">
         <CardTitle eyebrow="Your login" title="Two-step login" />

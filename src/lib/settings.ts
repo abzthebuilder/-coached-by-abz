@@ -34,3 +34,13 @@ export function isSafeHttpUrl(v: string): boolean {
     return false;
   }
 }
+
+/** The coach's shared iPhone steps Shortcut (an iCloud link), or null if they haven't added one. */
+export async function getStepsShortcutUrl(): Promise<string | null> {
+  try {
+    const row = await db.siteSetting.findUnique({ where: { key: "stepsShortcutUrl" } });
+    return row?.value || null;
+  } catch {
+    return null;
+  }
+}

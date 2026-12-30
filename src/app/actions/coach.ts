@@ -15,6 +15,7 @@ import { ACTIVITY, type ActivityKey, type Sex } from "@/lib/energy";
 import { cleanDays, DAYS, MAX_BLOCK_WEEKS } from "@/lib/programme";
 import { calculateMacros } from "@/lib/macros";
 import { isSafeHttpUrl } from "@/lib/settings";
+import { parseShortcutLink } from "@/lib/shortcut-link";
 import { deleteObject } from "@/lib/storage";
 import { readVoiceNote, saveVoiceNote } from "@/lib/audio";
 import type { FormState } from "@/components/form";
@@ -100,6 +101,17 @@ export async function saveSiteLinksAction(_: FormState, fd: FormData): Promise<F
     ok: true,
     message: applyMode === "builtin" ? "Apply buttons now open your own application form." : "Apply buttons now open your Tally form.",
   };
+}
+
+export async function saveStepsShortcutAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireCoach();
+  const r = parseShortcutLink(text(fd, "shortcutUrl", 500));
+  if (!r.ok) return { error: "That isn't a Shortcut link. In the Shortcuts app, tap Share, then Copy iCloud Link, and paste it here." };
+  if (r.url) await db.siteSetting.upsert({ where: { key: "stepsShortcutUrl" }, create: { key: "stepsShortcutUrl", value: r.url }, update: { value: r.url } });
+  else await db.siteSetting.deleteMany({ where: { key: "stepsShortcutUrl" } });
+  revalidatePath("/app/account");
+  revalidatePath("/coach/settings");
+  return { ok: true, message: r.url ? "Saved. Clients now see an Add the Shortcut button." : "Removed. Clients see the build-it-yourself steps again." };
 }
 
 // ---------- Templates ----------
