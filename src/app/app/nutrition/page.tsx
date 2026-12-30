@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
-import { addDays, fmtDay, isDay, startOfWeek, todayIn } from "@/lib/dates";
+import { addDays, diffDays, fmtDay, isDay, startOfWeek, todayIn } from "@/lib/dates";
+import { DayNav } from "@/components/day-nav";
 import { currentTarget, loadDayPoints } from "@/lib/progress";
 import { mean } from "@/lib/metrics";
 import { deleteFoodEntryAction, logDailyAction } from "@/app/actions/client";
@@ -48,6 +49,8 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
   const totals = { kcal: sum("kcal"), proteinG: sum("proteinG"), carbsG: sum("carbsG"), fatG: sum("fatG") };
   const usingDiary = entries.length > 0;
   const remaining = target ? target.calories - Math.round(totals.kcal) : null;
+  // No diary entries but daily totals typed in below: show those instead of zeros.
+  const fromTotals = !usingDiary && sel?.calories != null;
 
   return (
     <div className="space-y-4">
@@ -59,45 +62,58 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
       )}
 
       {/* Day picker */}
-      <div className="flex items-center justify-between gap-2">
-        <Link href={`/app/nutrition?day=${addDays(day, -1)}`} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line" aria-label="Previous day">
-          ‹
-        </Link>
-        <form method="get" className="flex flex-1 items-center justify-center gap-2">
-          <input className="field min-h-11 !w-auto !py-2 text-sm" type="date" name="day" defaultValue={day} max={today} aria-label="Choose a day" />
-          <button className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold">Go</button>
-        </form>
-        {day < today ? (
-          <Link href={`/app/nutrition?day=${addDays(day, 1)}`} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line" aria-label="Next day">
-            ›
-          </Link>
-        ) : (
-          <span className="min-w-11" />
-        )}
-      </div>
+      <DayNav
+        day={day}
+        today={today}
+        min={addDays(today, -365)}
+        label={day === today ? "Today" : diffDays(day, today) === -1 ? "Yesterday" : fmtDay(day, { weekday: true })}
+        sub={day === today || diffDays(day, today) === -1 ? fmtDay(day, { weekday: true }) : day.slice(0, 4) !== today.slice(0, 4) ? day.slice(0, 4) : ""}
+        prevHref={day > addDays(today, -365) ? `/app/nutrition?day=${addDays(day, -1)}` : null}
+        nextHref={day < today ? `/app/nutrition?day=${addDays(day, 1)}` : null}
+      />
 
       {/* Food diary */}
       <Card>
         <CardTitle eyebrow={day === today ? "Today" : fmtDay(day, { weekday: true, year: true })} title="Food diary" />
-        <div className="flex items-end justify-between gap-3">
+        {usingDiary || !target ? (
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="font-display tabular text-5xl leading-none">
+                {fmtNum(totals.kcal)}
+                {target && <span className="text-xl text-mute"> / {fmtNum(target.calories)}</span>}
+              </div>
+              <div className="mt-1 text-sm text-mute">kcal eaten</div>
+            </div>
+            {remaining !== null && (
+              <div className="text-right">
+                <div className={cx("font-display tabular text-2xl", remaining < 0 ? "text-warn" : "text-gold")}>{fmtNum(Math.abs(remaining))}</div>
+                <div className="text-xs text-mute">{remaining < 0 ? "kcal over" : "kcal left"}</div>
+              </div>
+            )}
+          </div>
+        ) : fromTotals && sel?.calories != null ? (
           <div>
             <div className="font-display tabular text-5xl leading-none">
-              {fmtNum(totals.kcal)}
-              {target && <span className="text-xl text-mute"> / {fmtNum(target.calories)}</span>}
+              {fmtNum(sel.calories)}
+              <span className="text-xl text-mute"> / {fmtNum(target.calories)}</span>
             </div>
-            <div className="mt-1 text-sm text-mute">kcal eaten</div>
+            <div className="mt-1 text-sm text-mute">kcal eaten, from your daily totals below</div>
           </div>
-          {remaining !== null && (
-            <div className="text-right">
-              <div className={cx("font-display tabular text-2xl", remaining < 0 ? "text-warn" : "text-gold")}>{fmtNum(Math.abs(remaining))}</div>
-              <div className="text-xs text-mute">{remaining < 0 ? "kcal over" : "kcal left"}</div>
-            </div>
-          )}
-        </div>
+        ) : day === today ? (
+          <div>
+            <div className="font-display tabular text-5xl leading-none text-gold">{fmtNum(target.calories)}</div>
+            <div className="mt-1 text-sm text-mute">kcal to go. Nothing logged yet: tap Add on a meal to start.</div>
+          </div>
+        ) : (
+          <div>
+            <div className="font-display text-3xl uppercase leading-none">Nothing logged</div>
+            <div className="mt-1 text-sm text-mute">Nothing in the diary for this day. You can still add food below.</div>
+          </div>
+        )}
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <MacroBar label="Protein" value={r1(totals.proteinG)} target={target?.proteinG} />
-          <MacroBar label="Carbs" value={r1(totals.carbsG)} target={target?.carbsG} />
-          <MacroBar label="Fat" value={r1(totals.fatG)} target={target?.fatG} />
+          <MacroBar label="Protein" value={r1(fromTotals ? (sel?.proteinG ?? 0) : totals.proteinG)} target={target?.proteinG} />
+          <MacroBar label="Carbs" value={r1(fromTotals ? (sel?.carbsG ?? 0) : totals.carbsG)} target={target?.carbsG} />
+          <MacroBar label="Fat" value={r1(fromTotals ? (sel?.fatG ?? 0) : totals.fatG)} target={target?.fatG} />
         </div>
 
         <div className="mt-4 space-y-3">

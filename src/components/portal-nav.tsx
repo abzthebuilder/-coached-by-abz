@@ -14,7 +14,7 @@ const ICONS: Record<string, React.ReactNode> = {
 export function BottomNav({ items }: { items: { href: string; label: string; icon: keyof typeof ICONS; badge?: boolean }[] }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden [view-transition-name:portal-nav]">
+    <nav aria-label="Main" className="@container safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden [view-transition-name:portal-nav]">
       <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map((i) => {
           const active = i.href === path || (i.href !== items[0].href && path.startsWith(i.href));
@@ -23,7 +23,7 @@ export function BottomNav({ items }: { items: { href: string; label: string; ico
               <Link
                 href={i.href}
                 aria-current={active ? "page" : undefined}
-                className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-gold" : "text-mute")}
+                className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold @max-[19rem]:text-[0.65rem] @max-[19rem]:tracking-tight @max-[19rem]:whitespace-nowrap", active ? "text-gold" : "text-mute")}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {ICONS[i.icon]}

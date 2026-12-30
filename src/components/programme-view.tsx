@@ -15,6 +15,7 @@ import {
   type ProgLog,
 } from "@/lib/programme";
 import { ButtonLink, cx } from "./ui";
+import { Check } from "./icons";
 
 type Ex = { id: string; name: string; sets: number; reps: string; notes: string };
 type W = { id: string; name: string; focus: string; notes: string; days: number[]; exercises: Ex[] };
@@ -101,7 +102,7 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
       </div>
 
       {blocks.length > 1 && (
-        <div ref={blockRow} role="group" aria-label="Blocks" className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div ref={blockRow} role="group" aria-label="Blocks" className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-28px),transparent)]">
           {blocks.map((b, i) => (
             <button
               key={b.id}
@@ -125,7 +126,7 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
 
       {/* Weeks */}
       <div>
-        <div ref={weekRow} role="group" aria-label="Weeks" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div ref={weekRow} role="group" aria-label="Weeks" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-28px),transparent)]">
           {weeksOf(bi).map((w) => {
             const sel = w === week;
             const complete = weekComplete(w);
@@ -150,7 +151,7 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
                   {w === now.week ? "Now" : complete ? "Done" : <span aria-hidden>Wk</span>}
                 </span>
                 {w === now.week && complete && <span className="sr-only">, done</span>}
-                {complete && <span className={cx("absolute right-1 top-0.5 text-xs", sel ? "text-ink" : "text-gold")} aria-hidden>✓</span>}
+                {complete && <Check size={12} className={cx("absolute right-1 top-1", sel ? "text-ink" : "text-gold")} />}
               </button>
             );
           })}
@@ -175,16 +176,16 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
               onClick={() => setDay(d)}
               className={cx(
                 "press relative flex min-h-16 flex-col justify-center rounded-xl border px-2.5 py-2 text-left",
-                sel ? "border-bone bg-bone text-ink" : rest ? "border-line/60 bg-ink text-faint" : "border-line bg-char text-bone",
+                sel ? "border-gold bg-gold text-ink" : rest ? "border-line/60 bg-ink text-faint" : "border-line bg-char text-bone",
               )}
             >
-              <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", sel ? "text-ink/60" : rest ? "text-faint" : "text-gold")}>Day {d}</span>
+              <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", sel ? "text-ink/70" : rest ? "text-faint" : "text-gold")}>Day {d}</span>
               <span className="font-display text-[15px] uppercase leading-tight [hyphens:auto] [overflow-wrap:anywhere]">
                 {rest ? "Rest" : ws.map((w) => w.name).join(" + ")}
               </span>
               {dayDone && (
-                <span className={cx("absolute right-1.5 top-1 text-xs", sel ? "text-ink" : "text-gold")} role="img" aria-label="done">
-                  ✓
+                <span className={cx("absolute right-1.5 top-1.5", sel ? "text-ink" : "text-gold")} role="img" aria-label="done">
+                  <Check size={13} />
                 </span>
               )}
             </button>
@@ -197,12 +198,16 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
             onClick={() => setDay(ANY)}
             className={cx(
               "press relative flex min-h-16 flex-col justify-center rounded-xl border border-dashed px-2.5 py-2 text-left",
-              day === ANY ? "border-bone bg-bone text-ink" : "border-gold/60 bg-char text-bone",
+              day === ANY ? "border-gold bg-gold text-ink" : "border-gold/60 bg-char text-bone",
             )}
           >
-            <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", day === ANY ? "text-ink/60" : "text-gold")}>Any day</span>
+            <span className={cx("text-xs font-semibold uppercase tracking-[0.14em]", day === ANY ? "text-ink/70" : "text-gold")}>Any day</span>
             <span className="font-display text-[15px] uppercase leading-tight">Optional</span>
-            {optional.every((w) => done.has(`${w.id}:any`)) && <span className="absolute right-1.5 top-1 text-xs text-gold" role="img" aria-label="done">✓</span>}
+            {optional.every((w) => done.has(`${w.id}:any`)) && (
+              <span className={cx("absolute right-1.5 top-1.5", day === ANY ? "text-ink" : "text-gold")} role="img" aria-label="done">
+                <Check size={13} />
+              </span>
+            )}
           </button>
         )}
       </div>
@@ -224,7 +229,7 @@ export function ProgrammeView({ startDay, today, blocks, logs }: { startDay: str
               <div key={w.id} className={cx(wi > 0 && "mt-6 border-t border-line/60 pt-5")}>
                 <div className="mt-1 flex items-start justify-between gap-3">
                   <h2 className="min-w-0 font-display text-4xl uppercase leading-none [overflow-wrap:anywhere]">{w.name}</h2>
-                  {isDone && <span className="mt-1 shrink-0 rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold">Done ✓</span>}
+                  {isDone && <span className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold">Done <Check size={12} /></span>}
                 </div>
                 {w.focus && <p className="mt-1.5 text-mute">{w.focus}</p>}
                 {w.notes && <p className="mt-3 whitespace-pre-line rounded-xl bg-char-2 p-3 text-sm text-mute">{w.notes}</p>}

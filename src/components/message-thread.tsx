@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { deleteDirectMessageAction, sendDirectMessageAction } from "@/app/actions/messages";
 import { AudioPlayer, VoiceRecorder } from "./voice-note";
 import { cx } from "@/lib/cx";
+import { CoachAvatar } from "./coach-avatar";
 
 type Dm = { id: string; body: string; at: string; mine: boolean; fromCoach: boolean; audio: { url: string; seconds: number | null } | null; seen: boolean };
 type Thread = { messages: Dm[]; hasEarlier: boolean };
@@ -24,7 +25,20 @@ const scrollToEnd = (smooth = false) => window.scrollTo({ top: document.document
  * The private conversation between a client and their coach: text and voice notes, newest at the bottom.
  * `clientId` is only passed on the coach's side (the client's thread is always their own).
  */
-export function MessageThread({ initial, clientId, otherName, emptyText }: { initial: Thread; clientId?: string; otherName: string; emptyText: string }) {
+export function MessageThread({
+  initial,
+  clientId,
+  otherName,
+  emptyText,
+  empty,
+}: {
+  initial: Thread;
+  clientId?: string;
+  otherName: string;
+  emptyText: string;
+  /** Shown instead of emptyText when there are no messages yet. */
+  empty?: ReactNode;
+}) {
   const [messages, setMessages] = useState(initial.messages);
   const [hasEarlier, setHasEarlier] = useState(initial.hasEarlier);
   const [draft, setDraft] = useState("");
@@ -124,7 +138,7 @@ export function MessageThread({ initial, clientId, otherName, emptyText }: { ini
           Load earlier messages
         </button>
       )}
-      {messages.length === 0 && <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-mute">{emptyText}</p>}
+      {messages.length === 0 && (empty ?? <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-mute">{emptyText}</p>)}
 
       <ol className="space-y-2" aria-label={`Messages with ${otherName}`} aria-live="polite">
         {messages.map((m, i) => {
@@ -138,6 +152,7 @@ export function MessageThread({ initial, clientId, otherName, emptyText }: { ini
               <div className={cx("flex flex-col", m.mine ? "items-end" : "items-start")}>
                 {!grouped && (
                   <div className={cx("mb-1 flex items-center gap-2 px-1 text-xs", m.mine && "flex-row-reverse")}>
+                    {m.fromCoach && !m.mine && <CoachAvatar size={22} />}
                     <span className={cx("font-semibold", m.fromCoach && !m.mine ? "text-gold" : "text-mute")}>{who}</span>
                     <span className="text-faint">{mounted ? timeLabel(m.at) : ""}</span>
                   </div>

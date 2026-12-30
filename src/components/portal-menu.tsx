@@ -87,7 +87,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        Menu
+        <span className="@max-[17rem]:sr-only">Menu</span>
         {attention && (
           <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-gold ring-2 ring-ink">
             <span className="sr-only">, something new inside</span>

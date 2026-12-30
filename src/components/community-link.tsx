@@ -23,7 +23,8 @@ export function CommunityLink({ href, unread: count }: { href: string; unread: n
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
         <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" />
       </svg>
-      Chat
+      {/* Icon only when the header runs out of room (small phone with large text). */}
+      <span className="@max-[17rem]:sr-only">Chat</span>
       {unread > 0 && (
         <span aria-hidden className="min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold leading-5 text-ink">
           {unread > 99 ? "99+" : unread}

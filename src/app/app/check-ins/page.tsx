@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { fmtDay, relativeDay, todayIn } from "@/lib/dates";
+import { diffDays, fmtDay, relativeDay, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { statusForProfile } from "@/lib/checkins";
-import { Badge, ButtonLink, Card, Empty, PageHeader } from "@/components/ui";
+import { Badge, ButtonLink, Card, Empty, PageHeader, cx } from "@/components/ui";
 
 export const metadata = { title: "Check-ins" };
 
@@ -23,16 +23,22 @@ export default async function CheckIns({ searchParams }: { searchParams: Promise
     <div className="space-y-4">
       <PageHeader eyebrow={profile.checkInFrequency === "WEEKLY" ? "Weekly" : "Monthly"} title="Check-ins" />
       {sp.sent && <div role="status" className="rounded-xl bg-gold/10 p-3 text-sm text-gold">Check-in sent. Your coach will reply here.</div>}
-      <Card className="flex items-center justify-between gap-3">
-        <div>
-          <div className="text-sm text-mute">Next check-in</div>
-          <div className="font-display text-3xl uppercase">{relativeDay(status.dueDay, today)}</div>
-          <div className="text-sm text-mute">{fmtDay(status.dueDay, { weekday: true })}</div>
+      <Card>
+        <div className={cx("text-sm font-semibold", status.state === "overdue" ? "text-warn" : status.state === "due_today" ? "text-gold" : "text-mute")}>
+          {status.state === "overdue" ? "Check-in overdue" : status.state === "due_today" ? "Check-in due today" : "Next check-in"}
         </div>
-        {status.state === "overdue" ? <Badge tone="warn">Overdue</Badge> : status.state === "due_today" ? <Badge tone="good">Due today</Badge> : null}
+        <div className="font-display text-3xl uppercase leading-tight">
+          {status.state === "overdue" ? `Due ${fmtDay(status.dueDay, { weekday: true })}` : relativeDay(status.dueDay, today)}
+        </div>
+        <div className="text-sm text-mute">
+          {status.state === "overdue"
+            ? `${-diffDays(status.dueDay, today)} ${-diffDays(status.dueDay, today) === 1 ? "day" : "days"} ago. Send it when you're ready.`
+            : fmtDay(status.dueDay, { weekday: true })}
+          {status.state !== "overdue" && profile.checkInFrequency === "WEEKLY" ? ` · every ${WEEKDAY_NAMES[profile.checkInWeekday]}` : ""}
+        </div>
       </Card>
-      <ButtonLink href="/app/check-ins/new" className="w-full">
-        Submit Check-in
+      <ButtonLink href="/app/check-ins/new" variant={status.state === "upcoming" ? "ghost" : "gold"} className="w-full">
+        {status.state === "upcoming" ? "Start check-in early" : "Start check-in"}
       </ButtonLink>
       <section>
         <h2 className="mb-2 mt-6 font-display text-2xl uppercase">History</h2>

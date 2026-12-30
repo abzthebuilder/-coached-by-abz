@@ -30,11 +30,11 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
       </nav>
     );
   return (
-    <nav aria-label="Coach" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur lg:hidden [view-transition-name:portal-nav]">
+    <nav aria-label="Coach" className="@container safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur lg:hidden [view-transition-name:portal-nav]">
       <ul className="grid grid-cols-5">
         {ITEMS.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", isActive(i.href) ? "text-gold" : "text-mute")}>
+            <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold @max-[19rem]:text-[0.65rem] @max-[19rem]:tracking-tight @max-[19rem]:whitespace-nowrap", isActive(i.href) ? "text-gold" : "text-mute")}>
               {i.href === "/coach/leads" && newLeads > 0 && (
                 <span className="absolute right-[18%] top-2 min-w-5 rounded-full bg-gold px-1 text-center text-xs leading-5 text-ink" role="img" aria-label={`${newLeads} new`}>
                   {newLeads}

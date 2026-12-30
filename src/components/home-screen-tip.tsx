@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Close, Share } from "./icons";
 
 const KEY = "abz-home-tip-dismissed";
 
-/** On iPhone/iPad Safari, suggests adding the portal to the home screen. Shown until dismissed. */
+/** On iPhone/iPad Safari, a slim line suggesting adding the portal to the home screen. Shown until dismissed. */
 export function HomeScreenTip() {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -17,13 +18,10 @@ export function HomeScreenTip() {
   }, []);
   if (!show) return null;
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-sm">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="mt-0.5 shrink-0">
-        <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-      </svg>
-      <p className="flex-1 text-mute">
-        <strong className="text-bone">Use it like an app.</strong> Tap the <strong className="text-bone">Share</strong> button in Safari,
-        then <strong className="text-bone">Add to Home Screen</strong>.
+    <div className="flex items-center gap-3 rounded-xl border border-line/70 bg-char py-1 pl-3 pr-1 text-sm">
+      <Share size={18} className="shrink-0 text-gold" />
+      <p className="flex-1 py-2 text-mute">
+        <strong className="text-bone">Use it like an app.</strong> In Safari, tap Share, then Add to Home Screen.
       </p>
       <button
         type="button"
@@ -33,10 +31,10 @@ export function HomeScreenTip() {
           } catch {}
           setShow(false);
         }}
-        className="-m-2 min-h-11 min-w-11 text-mute"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-mute hover:text-bone"
         aria-label="Hide this tip"
       >
-        ✕
+        <Close size={18} />
       </button>
     </div>
   );

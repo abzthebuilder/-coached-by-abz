@@ -347,7 +347,8 @@ try {
     await A.getByRole("heading", { name: "Upper A" }).waitFor();
     assert.equal(await A.getByText("Use it like an app.").count(), 0, "tip stays hidden once dismissed");
     await shows(A.getByRole("heading", { name: "Upper A" }));
-    await shows(A.getByText("/ 2,410 kcal"));
+    await shows(A.getByText("kcal to go"), "nothing eaten yet: what's left, not a dash");
+    await shows(A.getByText("2,410", { exact: true }).first());
     await shows(A.getByText("Walk after dinner"));
     await A.getByRole("button", { name: "Log Steps" }).click();
     await A.getByLabel("Steps today").fill("10432");
@@ -384,7 +385,7 @@ try {
     await days.getByRole("button", { name: /Day 1/ }).click();
     const session = A.locator("section[aria-live]");
     await session.getByRole("heading", { name: "Upper A" }).waitFor();
-    await shows(session.getByText("Done ✓"), "day 1 done this week");
+    await shows(session.getByText("Done", { exact: true }), "day 1 done this week");
     await shows(session.getByText("Chest, back, shoulders"), "focus shown");
     await shows(session.getByText("4 × 6-8"), "sets × reps from the pickers");
     await shows(session.getByRole("link", { name: "Log Upper A again" }));
@@ -527,7 +528,7 @@ try {
 
   await step("Client A submits a check-in", async () => {
     await A.goto("/app");
-    await A.getByRole("link", { name: "Submit Check-in" }).first().click();
+    await A.getByRole("link", { name: /Start check-in/i }).first().click();
     await A.getByLabel("Body weight (kg)").fill("84.1");
     for (const n of ["sleepQuality", "energy", "trainingRating", "nutritionRating"]) await A.locator(`label:has(input[name=${n}][value="4"])`).click();
     await A.getByLabel("Wins this period").fill(`Hit every session ${run}`);
@@ -1108,7 +1109,7 @@ try {
       assert.ok(!text.includes(run), `B can't read A's messages via ${u}`);
     }
     await B.goto("/app/messages");
-    await shows(B.getByText("No messages yet."), "B's own thread is empty");
+    await shows(B.getByRole("heading", { name: "Message me any time" }), "B's own thread is empty");
     // A message can be deleted by whoever sent it.
     await A.goto("/app/messages");
     await A.getByLabel("Message ABZ").fill(`Oops wrong chat ${run}`);

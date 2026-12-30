@@ -2,6 +2,7 @@ import type { CheckIn, CheckInReply, User } from "@prisma/client";
 import { fmtDay } from "@/lib/dates";
 import { cx } from "./ui";
 import { AudioPlayer } from "./voice-note";
+import { CoachAvatar } from "./coach-avatar";
 
 type Full = CheckIn & { replies: (CheckInReply & { author: Pick<User, "name" | "role"> })[] };
 
@@ -56,8 +57,11 @@ export function ReplyThread({ c, viewerRole }: { c: Full; viewerRole: "COACH" | 
         const fromCoach = r.author.role === "COACH";
         return (
           <li key={r.id} className={cx("rounded-2xl p-3", fromCoach ? "border border-gold/40 bg-gold/5" : "ml-6 bg-char-2")}>
-            <div className="mb-1 flex justify-between text-xs">
-              <span className={fromCoach ? "font-semibold text-gold" : "font-semibold text-mute"}>{fromCoach ? "Coach ABZ" : r.author.name}</span>
+            <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+              <span className={cx("flex items-center gap-2 font-semibold", fromCoach ? "text-gold" : "text-mute")}>
+                {fromCoach && <CoachAvatar size={24} />}
+                {fromCoach ? "Coach ABZ" : r.author.name}
+              </span>
               <span className="text-faint">{fmtDay(r.createdAt.toISOString().slice(0, 10))}</span>
             </div>
             {r.audioKey && (
