@@ -29,6 +29,8 @@ import {
 } from "@/app/actions/coach";
 import { ProgressDashboard, asTab } from "@/components/progress/dashboard";
 import { CheckInSummary, ReplyThread } from "@/components/checkin-view";
+import { CheckInReview } from "@/components/checkin-review";
+import { loadCheckInReview } from "@/lib/checkin-review";
 import { NutritionPlanner } from "@/components/nutrition-planner";
 import { maintenanceFromLogs } from "@/lib/energy";
 import { LeadAnswers } from "@/components/lead-answers";
@@ -162,10 +164,19 @@ async function Overview({
     db.clientProfile.findUnique({ where: { id: profileId }, select: { user: { select: { name: true } } } }),
   ]);
   const firstName = client?.user.name.split(" ")[0] ?? "";
+  const review = checkIn ? await loadCheckInReview(profileId, checkIn.id) : null;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <div className="min-w-0">
+      {/* On a phone the columns stack: the check-in's photos and numbers, then its answers and the reply box,
+          then everything else. On wider screens the answers and reply box sit alongside. */}
+      <div className="min-w-0 max-lg:contents lg:space-y-4">
+        {review && (
+          <div className={cx("min-w-0", checkinId && "max-lg:order-first")}>
+            <CheckInReview d={review} goal={goal} base={base} />
+          </div>
+        )}
+        <div className="min-w-0">
         <ProgressDashboard
           clientId={profileId}
           today={today}
@@ -173,9 +184,8 @@ async function Overview({
           tab={asTab(tab)}
           hrefFor={(t) => `${base}?view=overview&tab=${t}${checkinId ? `&checkin=${checkinId}` : ""}`}
         />
+        </div>
       </div>
-      {/* On a phone the columns stack. Coming from a check-in's Reply link, show that check-in first
-          (above the charts) so the reply box is near the top; on wider screens it sits alongside. */}
       <div className="min-w-0 max-lg:contents lg:space-y-4">
         <Card className={checkinId ? "max-lg:order-first" : undefined}>
           <CardTitle

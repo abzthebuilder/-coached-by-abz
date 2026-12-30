@@ -405,6 +405,7 @@ try {
     await A.getByText("Log saved").waitFor();
     await A.goto("/app/progress");
     const chart = A.locator("svg[role=img][tabindex='0']");
+    await chart.waitFor(); // boundingBox() doesn't wait for the chart to draw
     const box = await chart.boundingBox();
     await A.mouse.click(box.x + box.width - 60, box.y + box.height / 2); // today (right edge)
     await A.getByText("2,350").first().waitFor();
@@ -1500,6 +1501,48 @@ try {
     await shows(coach.getByRole("status").filter({ hasText: /: \d[\d,]* views?$/ }), "the keyboard reads a day aloud");
     await coach.getByText("Show as a table").click();
     await shows(coach.getByRole("table").getByRole("row").nth(1), "a table of the numbers");
+  });
+
+  await step("Check-in review: start photo next to the latest, weight numbers, weight at every check-in, move between check-ins", async () => {
+    const sam = await db.clientProfile.findFirst({ where: { user: { email: "sam@demo.coachedbyabz.com" } } });
+    const cis = await db.checkIn.findMany({ where: { clientId: sam.id }, orderBy: { createdAt: "asc" } });
+    assert.ok(cis.length >= 3 && cis.every((c) => c.bodyWeightKg != null), "demo client has weighed check-ins");
+    const n = cis.length;
+    const fmt = (v) => v.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+    const signed = (v) => (Math.abs(v) < 0.05 ? "±0" : `${v > 0 ? "+" : "−"}${fmt(Math.abs(v))}`);
+    const base = `/coach/clients/${sam.id}?view=overview&checkin=`;
+    const ctx = await phone();
+    const c = await ctx.newPage();
+    await login(c, COACH_EMAIL, "coach-demo-pass-1");
+    await c.goto(base + cis[n - 1].id);
+    const h = c.getByRole("heading", { level: 2, name: new RegExp(`^Check-in ${n} of ${n}, Week \\d+`) });
+    await h.waitFor();
+    // The numbers: this check-in's weight and the change since the one before.
+    const tile = (label) => c.locator("dl > div").filter({ has: c.locator("dt", { hasText: label }) }).locator("dd").first();
+    assert.equal((await tile("Weight").innerText()).replace(/\s+/g, ""), `${fmt(cis[n - 1].bodyWeightKg)}kg`);
+    const diff = Math.round((cis[n - 1].bodyWeightKg - cis[n - 2].bodyWeightKg) * 10) / 10;
+    assert.equal((await tile("Vs last check-in").innerText()).replace(/\s+/g, ""), `${signed(diff)}kg`);
+    // Every check-in is listed under the chart; this one is marked as the current one.
+    const list = c.getByRole("list", { name: "Weight at each check-in" });
+    assert.ok((await list.getByRole("listitem").count()) >= n, "every check-in listed");
+    const cur = list.locator("[aria-current]");
+    assert.match(await cur.innerText(), new RegExp(`Check-in ${n}\\s+${fmt(cis[n - 1].bodyWeightKg).replace(".", "\\.")} kg`));
+    assert.equal(await c.getByRole("link", { name: "Next check-in" }).count(), 0, "no next on the newest");
+    // The arrows and the list move between check-ins.
+    await c.getByRole("link", { name: "Previous check-in" }).click();
+    await c.waitForURL(new RegExp(`checkin=${cis[n - 2].id}`));
+    await c.getByRole("heading", { level: 2, name: new RegExp(`^Check-in ${n - 1} of ${n},`) }).waitFor();
+    await c.getByRole("link", { name: "Next check-in" }).waitFor();
+    await list.getByRole("link", { name: /^Check-in 1\b/ }).click();
+    await c.waitForURL(new RegExp(`checkin=${cis[0].id}`));
+    await c.getByRole("heading", { level: 2, name: new RegExp(`^Check-in 1 of ${n},`) }).waitFor();
+    assert.equal(await c.getByRole("link", { name: "Previous check-in" }).count(), 0, "no previous on the first");
+    // A client with one progress photo: it shows as the start, with room for the next one.
+    await c.goto(`/coach/clients/${profA.id}`);
+    await c.getByRole("heading", { name: "Progress photos" }).waitFor();
+    await shows(c.getByRole("img", { name: /^Front photo, start, / }), "start photo");
+    await shows(c.getByText("No newer front photo yet"), "space for the next photo");
+    await ctx.close();
   });
 
   await step("Steps from an iPhone Shortcut: private link saves today's steps; old and stopped links stop working", async () => {

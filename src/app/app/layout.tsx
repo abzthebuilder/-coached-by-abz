@@ -71,7 +71,7 @@ export default async function ClientLayout({ children }: { children: React.React
           <Link href="/app" className="flex min-h-11 shrink-0 items-center whitespace-nowrap">
             <Logo className="text-lg" />
           </Link>
-          <div className="flex items-center">
+          <div className="-mr-2.5 flex items-center">
             <CommunityLink href="/app/community" unread={unread} />
             <PortalMenu name={user.name} role="Signed in as" groups={menu} />
           </div>

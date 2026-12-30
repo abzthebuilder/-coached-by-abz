@@ -16,7 +16,7 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
   const isActive = (href: string) => (href === "/coach" ? path === "/coach" || path.startsWith("/coach/clients") : path.startsWith(href));
   if (variant === "top")
     return (
-      <nav aria-label="Coach" className="hidden flex-1 justify-center gap-1 md:flex">
+      <nav aria-label="Coach" className="hidden flex-1 justify-center gap-1 lg:flex">
         {ITEMS.map((i) => (
           <Link key={i.href} href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={cx("press flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold", isActive(i.href) ? "bg-gold/10 text-gold" : "text-mute hover:text-bone")}>
             {i.label}
@@ -30,7 +30,7 @@ export function CoachNav({ variant, newLeads = 0 }: { variant: "top" | "bottom";
       </nav>
     );
   return (
-    <nav aria-label="Coach" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden [view-transition-name:portal-nav]">
+    <nav aria-label="Coach" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur lg:hidden [view-transition-name:portal-nav]">
       <ul className="grid grid-cols-5">
         {ITEMS.map((i) => (
           <li key={i.href}>

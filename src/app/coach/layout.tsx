@@ -66,24 +66,24 @@ export default async function CoachLayout({ children }: { children: React.ReactN
     <div className="portal-shell min-h-dvh">
       <SkipLink />
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur [view-transition-name:portal-header]">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4">
           <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">
             <Logo className="text-lg" />
-            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-xs font-bold uppercase text-ink min-[380px]:inline">Coach</span>
+            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-xs font-bold uppercase text-ink min-[400px]:inline">Coach</span>
           </Link>
           <CoachNav variant="top" newLeads={newLeads} />
-          <div className="flex items-center">
+          <div className="-mr-2.5 flex items-center">
             <CommunityLink href="/coach/community" unread={unread} />
             <PortalMenu name={coach.name} role="Coach" groups={menu} />
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:pb-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pb-28 pt-5 lg:pb-12">
         {showTip && (
           <NavTip id="coach-nav">
             <strong className="text-gold">Where everything is:</strong> your main pages are in the tabs{" "}
-            <span className="md:hidden">at the bottom</span>
-            <span className="hidden md:inline">at the top</span>. <strong>Chat</strong> is the client group chat. <strong>Menu</strong> has everything
+            <span className="lg:hidden">at the bottom</span>
+            <span className="hidden lg:inline">at the top</span>. <strong>Chat</strong> is the client group chat. <strong>Menu</strong> has everything
             else, like Invite, Settings and Log out.
           </NavTip>
         )}
