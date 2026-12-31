@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
+import { Close } from "./icons";
 
 /**
  * "Share my week": shows the story image, then hands it to the phone's share sheet (Instagram,
@@ -85,8 +86,8 @@ export function ShareWeek({ hasData, autoOpen = false }: { hasData: boolean; aut
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line sm:hidden" />
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-2xl uppercase">Share my week</h2>
-            <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 min-w-11 text-mute" aria-label="Close">
-              ✕
+            <button type="button" onClick={() => dialog.current?.close()} className="flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label="Close">
+              <Close />
             </button>
           </div>
           <div className="mx-auto aspect-[9/16] w-full max-w-[min(15rem,34dvh)] overflow-hidden rounded-xl border border-line bg-ink">

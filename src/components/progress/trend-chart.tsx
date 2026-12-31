@@ -5,6 +5,7 @@ import { onTarget } from "@/lib/metrics";
 import { cx, plural } from "@/components/ui";
 import { CountUp } from "@/components/motion/count-up";
 import { Glide } from "@/components/motion/glide";
+import { Check } from "@/components/icons";
 
 type Metric = "weight" | "calories" | "macros" | "steps";
 type Macro = "proteinG" | "carbsG" | "fatG";
@@ -475,7 +476,12 @@ function DayReadout({ p, s }: { p: DayPoint; s: Series }) {
         {cell("Fat", p.fatG, "g")}
         {cell("Steps", p.steps, "")}
       </div>
-      {p.workouts > 0 && <div className="mt-1 text-xs text-gold">✓ Workout completed</div>}
+      {p.workouts > 0 && (
+        <div className="mt-1 flex items-center gap-1 text-xs text-gold">
+          <Check size={13} />
+          Workout completed
+        </div>
+      )}
     </div>
   );
 }

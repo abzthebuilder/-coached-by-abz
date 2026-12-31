@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { unreadForCoach } from "@/lib/messages";
+import { Mic } from "@/components/icons";
 import { Card, Empty, PageHeader } from "@/components/ui";
 import { cx } from "@/lib/cx";
 
@@ -77,7 +78,14 @@ export default async function MessagesInbox() {
                     </span>
                     <span className={cx("block truncate text-sm", r.unread ? "text-bone" : "text-mute")}>
                       {r.last!.authorId === coach.id ? "You: " : ""}
-                      {r.last!.audioKey && !r.last!.body ? "🎤 Voice note" : r.last!.body}
+                      {r.last!.audioKey && !r.last!.body ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Mic size={14} />
+                          Voice note
+                        </span>
+                      ) : (
+                        r.last!.body
+                      )}
                     </span>
                   </span>
                   {r.unread > 0 && (

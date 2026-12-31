@@ -600,7 +600,7 @@ async function TasksView({ clientId, today }: { clientId: string; today: string 
                     const due = t.frequency === "ONCE" && !t.completions.length && t.dueDay ? dueLabel(t.dueDay, today) : null;
                     return (
                       <div className={cx("text-xs", due?.overdue ? "font-semibold text-warn" : "text-mute")}>
-                        {t.frequency === "ONCE" ? (t.completions.length ? "Done ✓" : due ? due.text : "One-off") : t.frequency === "DAILY"
+                        {t.frequency === "ONCE" ? (t.completions.length ? "Done" : due ? due.text : "One-off") : t.frequency === "DAILY"
                           ? `Daily · done ${t.completions.filter((c) => c.day >= addDays(today, -6)).length} of the last 7 days`
                           : `Weekly · done ${t.completions.filter((c) => c.day >= addDays(startOfWeek(today), -42)).length} of the last 7 weeks`}
                         {(() => {

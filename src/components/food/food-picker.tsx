@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronLeft } from "@/components/icons";
 import { addFoodEntryAction, createCustomFoodAction, quickAddAction } from "@/app/actions/client";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "@/components/form";
 import { Field, cx } from "@/components/ui";
@@ -131,7 +132,7 @@ export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal:
               type="search"
               inputMode="search"
               enterKeyHint="search"
-              placeholder="e.g. chicken breast, Fage, oats"
+              placeholder="e.g. chicken, oats, Fage"
               aria-label="Search foods"
               value={q}
               onChange={(e) => {
@@ -146,7 +147,7 @@ export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal:
           <div className="text-xs uppercase tracking-wide text-faint">{hits ? `${hits.length} results` : "Recent foods"}</div>
           {list.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-mute">
-              {hits ? "Nothing found. Try fewer words, scan the barcode, or create it from the label." : "Foods you log will appear here for quick re-adding."}
+              {hits ? "Nothing found. Try fewer words, scan the barcode, or create it from the label." : "Foods you log will show up here, ready to add again in one tap."}
             </p>
           ) : (
             <ul className="divide-y divide-line/60 rounded-xl border border-line/70">
@@ -240,8 +241,9 @@ function AmountPanel({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <PendingProvider pending={pending}>
-        <button type="button" onClick={onBack} className="min-h-11 text-sm text-mute">
-          ← Back to results
+        <button type="button" onClick={onBack} className="-ml-1 inline-flex min-h-11 items-center gap-1 text-sm text-mute hover:text-bone">
+          <ChevronLeft size={18} />
+          Back to results
         </button>
         <div>
           <h2 className="font-display text-2xl uppercase leading-tight">{food.name}</h2>

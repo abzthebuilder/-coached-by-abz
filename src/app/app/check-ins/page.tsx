@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { diffDays, fmtDay, relativeDay, todayIn, WEEKDAY_NAMES } from "@/lib/dates";
 import { statusForProfile } from "@/lib/checkins";
 import { Badge, ButtonLink, Card, Empty, PageHeader, cx } from "@/components/ui";
+import { CoachAvatar } from "@/components/coach-avatar";
 
 export const metadata = { title: "Check-ins" };
 
@@ -22,7 +23,22 @@ export default async function CheckIns({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-4">
       <PageHeader eyebrow={profile.checkInFrequency === "WEEKLY" ? "Weekly" : "Monthly"} title="Check-ins" />
-      {sp.sent && <div role="status" className="rounded-xl bg-gold/10 p-3 text-sm text-gold">Check-in sent. Your coach will reply here.</div>}
+      {sp.sent && (
+        <section
+          role="status"
+          aria-labelledby="sent-title"
+          className="flex items-start gap-4 rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+        >
+          <CoachAvatar size={52} className="ring-2" />
+          <div className="min-w-0">
+            <div className="eyebrow">Check-in sent</div>
+            <h2 id="sent-title" className="font-display text-2xl uppercase leading-tight [overflow-wrap:anywhere]">
+              Thanks, {user.name.trim().split(/\s+/)[0] || "there"}
+            </h2>
+            <p className="mt-1 text-sm text-mute">I&apos;ll read it properly and reply here. Keep going in the meantime.</p>
+          </div>
+        </section>
+      )}
       <Card>
         <div className={cx("text-sm font-semibold", status.state === "overdue" ? "text-warn" : status.state === "due_today" ? "text-gold" : "text-mute")}>
           {status.state === "overdue" ? "Check-in overdue" : status.state === "due_today" ? "Check-in due today" : "Next check-in"}
@@ -37,9 +53,12 @@ export default async function CheckIns({ searchParams }: { searchParams: Promise
           {status.state !== "overdue" && profile.checkInFrequency === "WEEKLY" ? ` · every ${WEEKDAY_NAMES[profile.checkInWeekday]}` : ""}
         </div>
       </Card>
-      <ButtonLink href="/app/check-ins/new" variant={status.state === "upcoming" ? "ghost" : "gold"} className="w-full">
-        {status.state === "upcoming" ? "Start check-in early" : "Start check-in"}
-      </ButtonLink>
+      {/* Not straight after sending one: "start early" would read as "send another". */}
+      {!(sp.sent && status.state === "upcoming") && (
+        <ButtonLink href="/app/check-ins/new" variant={status.state === "upcoming" ? "ghost" : "gold"} className="w-full">
+          {status.state === "upcoming" ? "Start check-in early" : "Start check-in"}
+        </ButtonLink>
+      )}
       <section>
         <h2 className="mb-2 mt-6 font-display text-2xl uppercase">History</h2>
         {list.length === 0 ? (

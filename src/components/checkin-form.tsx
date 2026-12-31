@@ -147,8 +147,8 @@ export function CheckInForm({ profileId }: { profileId: string }) {
           <Field label="Struggles">
             <textarea name="struggles" className="field min-h-20" placeholder="What got in the way?" />
           </Field>
-          <Field label="Questions for your coach">
-            <textarea name="questions" className="field min-h-16" />
+          <Field label="Questions for me">
+            <textarea name="questions" className="field min-h-16" placeholder="Anything you want me to look at or explain." />
           </Field>
         </Card>
         {missedNames.length > 0 && (
@@ -158,7 +158,7 @@ export function CheckInForm({ profileId }: { profileId: string }) {
         )}
         <FormMessage state={state} />
         <SubmitButton pendingText="Sending…" className="w-full">
-          Submit Check-in
+          Send check-in
         </SubmitButton>
       </PendingProvider>
     </form>

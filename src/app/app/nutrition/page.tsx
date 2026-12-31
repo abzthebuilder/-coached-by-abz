@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { addDays, diffDays, fmtDay, isDay, startOfWeek, todayIn } from "@/lib/dates";
 import { DayNav } from "@/components/day-nav";
+import { Close } from "@/components/icons";
 import { currentTarget, loadDayPoints } from "@/lib/progress";
 import { mean } from "@/lib/metrics";
 import { deleteFoodEntryAction, logDailyAction } from "@/app/actions/client";
@@ -154,8 +155,8 @@ export default async function Nutrition({ searchParams }: { searchParams: Promis
                         <div className="shrink-0 font-display tabular text-lg">{fmtNum(e.kcal)}</div>
                         <form action={deleteFoodEntryAction}>
                           <input type="hidden" name="id" value={e.id} />
-                          <button className="min-h-10 min-w-10 text-mute hover:text-warn" aria-label={`Remove ${e.name}`}>
-                            ✕
+                          <button className="flex min-h-10 min-w-10 items-center justify-center text-mute hover:text-warn" aria-label={`Remove ${e.name}`}>
+                            <Close size={18} />
                           </button>
                         </form>
                       </li>

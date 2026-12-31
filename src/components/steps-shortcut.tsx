@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { createStepsLinkAction, removeStepsLinkAction } from "@/app/actions/client";
 import { copyText } from "@/lib/clipboard";
+import { Check } from "./icons";
 import { cx } from "@/lib/cx";
 import { useFitHeight } from "@/lib/use-fit-height";
 
@@ -74,7 +75,14 @@ export function StepsShortcut({ connected, stepsToday, shortcutUrl }: { connecte
             className={cx(btn, "mt-2", copy === "copied" ? "border border-gold text-gold" : shortcutUrl ? "border border-line" : "bg-gold text-ink")}
             onClick={async () => setCopy((await copyText(url, field.current)) ? "copied" : "failed")}
           >
-            {copy === "copied" ? "Copied ✓" : "Copy link"}
+            {copy === "copied" ? (
+              <>
+                <Check size={16} className="mr-1.5" />
+                Copied
+              </>
+            ) : (
+              "Copy link"
+            )}
           </button>
           <p id={`${id}-copy`} role="status" className={cx("mt-1 text-xs", copy === "failed" ? "text-warn" : "text-mute")}>
             {copy === "failed"

@@ -15,7 +15,7 @@ export function BottomNav({ items }: { items: { href: string; label: string; ico
   const path = usePathname();
   return (
     <nav aria-label="Main" className="@container safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur md:hidden [view-transition-name:portal-nav]">
-      <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+      <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((i) => {
           const active = i.href === path || (i.href !== items[0].href && path.startsWith(i.href));
           return (

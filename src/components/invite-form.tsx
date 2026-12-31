@@ -4,6 +4,7 @@ import type { FormState } from "./form";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 import { Field, cx } from "./ui";
 import { copyText } from "@/lib/clipboard";
+import { Check } from "./icons";
 
 type Purpose = "invite" | "reset";
 
@@ -62,9 +63,16 @@ export function CopyLink({ link, name, purpose = "invite" }: { link: string; nam
         <button
           type="button"
           onClick={copy}
-          className={cx("press min-h-11 rounded-xl border font-semibold", status === "copied" ? "border-gold text-gold" : "border-line")}
+          className={cx("press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border font-semibold", status === "copied" ? "border-gold text-gold" : "border-line")}
         >
-          {status === "copied" ? "Copied ✓" : "Copy link"}
+          {status === "copied" ? (
+            <>
+              <Check size={16} />
+              Copied
+            </>
+          ) : (
+            "Copy link"
+          )}
         </button>
       </div>
       <p role="status" className={cx("text-xs", status === "failed" ? "text-warn" : "text-mute")}>

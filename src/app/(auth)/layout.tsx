@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo, SkipLink } from "@/components/ui";
+import { ServiceWorker } from "@/components/service-worker";
 import { headingFont } from "../fonts";
 
 // Private pages: keep them out of search results.
@@ -10,6 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className={`site ${headingFont.variable} flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_55%)] px-4`}>
       <SkipLink />
+      <ServiceWorker />
       <header className="mx-auto flex h-16 w-full max-w-md items-center">
         <Link href="/" aria-label="Back to Coached by ABZ" className="flex min-h-11 items-center">
           <Logo site className="text-[1.625rem]" />

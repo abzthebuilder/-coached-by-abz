@@ -7,6 +7,7 @@ import {
   setCommunityNotifyAction,
 } from "@/app/actions/notifications";
 import { cx } from "./ui";
+import { Bell } from "./icons";
 
 type State = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
@@ -162,8 +163,11 @@ export function NotificationsCard({
         disabled={busy}
         className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-gold/40 bg-gold/5 px-3 text-left text-sm"
       >
-        <span>
-          🔔 <span className="font-semibold">Get notified</span> <span className="text-mute">about new messages</span>
+        <span className="flex items-center gap-2">
+          <Bell size={18} className="text-gold" />
+          <span>
+            <span className="font-semibold">Get notified</span> <span className="text-mute">about new messages</span>
+          </span>
         </span>
         <span className="shrink-0 font-semibold text-gold">{busy ? "…" : "Turn on"}</span>
       </button>

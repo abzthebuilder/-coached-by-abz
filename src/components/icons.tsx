@@ -71,3 +71,36 @@ export const PathIcon = ({ d, ...p }: SVGProps<SVGSVGElement> & { size?: number;
     <path d={d} />
   </Svg>
 );
+export const Plus = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+export const ChevronDown = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);
+export const Pin = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
+  </Svg>
+);
+export const Bell = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </Svg>
+);
+export const Mic = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <rect x="9" y="2" width="6" height="12" rx="3" />
+    <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4" />
+  </Svg>
+);
+export const Camera = (p: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <Svg {...p}>
+    <rect x="3" y="6" width="18" height="14" rx="3" />
+    <circle cx="12" cy="13" r="3.5" />
+    <path d="M9 6l1.5-2h3L15 6" />
+  </Svg>
+);

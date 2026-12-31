@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { confirmTwoStepAction, disableTwoStepAction, newBackupCodesAction, startTwoStepAction } from "@/app/actions/two-step";
 import { PasswordField } from "./password-field";
 import { copyText } from "@/lib/clipboard";
+import { Check } from "./icons";
 import { cx } from "@/lib/cx";
 import { useFitHeight } from "@/lib/use-fit-height";
 
@@ -57,7 +58,14 @@ function CopyButton({ text, label, field }: { text: string; label: string; field
         className={cx(btn, "border bg-char", status === "copied" ? "border-gold text-gold" : "border-line")}
         onClick={async () => setStatus((await copyText(text, field?.current)) ? "copied" : "failed")}
       >
-        {status === "copied" ? "Copied ✓" : label}
+        {status === "copied" ? (
+          <>
+            <Check size={16} className="mr-1.5" />
+            Copied
+          </>
+        ) : (
+          label
+        )}
       </button>
       <span role="status" className="text-xs text-warn">
         {status === "failed" ? "Your phone didn't let me copy. Press and hold the text, then Copy." : ""}

@@ -5,8 +5,9 @@ import { activePlan, planLogs, plannedPerWeek } from "@/lib/progress";
 import { totalWeeks } from "@/lib/programme";
 import { ProgrammeView } from "@/components/programme-view";
 import { deleteWorkoutLogAction } from "@/app/actions/client";
-import { ButtonLink, Card, CardTitle, Empty, PageHeader, plural } from "@/components/ui";
+import { ButtonLink, Card, CardTitle, Empty, PageHeader, fmtNum, plural } from "@/components/ui";
 import { ConfirmButton } from "@/components/confirm-button";
+import { Check } from "@/components/icons";
 
 export const metadata = { title: "Training" };
 
@@ -24,6 +25,17 @@ export default async function Training({ searchParams }: { searchParams: Promise
     }),
   ]);
   const done = plan ? await planLogs(profile.id, plan) : [];
+  // Just saved a session: a short summary of it (only ever this client's own log).
+  const saved =
+    sp.logged && sp.logged !== "1"
+      ? await db.workoutLog.findFirst({ where: { id: sp.logged, clientId: profile.id }, include: { sets: true } })
+      : null;
+  const savedStats = saved && {
+    exercises: new Set(saved.sets.map((s) => s.exerciseKey)).size,
+    sets: saved.sets.length,
+    reps: saved.sets.reduce((n, s) => n + s.reps, 0),
+    kg: Math.round(saved.sets.reduce((n, s) => n + s.weightKg * s.reps, 0)),
+  };
   const perWeek = plannedPerWeek(plan, today);
   const weeks = plan ? totalWeeks(plan.blocks) : 0;
   return (
@@ -33,7 +45,44 @@ export default async function Training({ searchParams }: { searchParams: Promise
           ? [plural(weeks, "week"), perWeek > 0 && `${plural(perWeek, "session")} a week`].filter(Boolean).join(" · ")
           : "Your coach will assign your plan soon."}
       </PageHeader>
-      {sp.logged && <div className="rounded-xl bg-gold/10 p-3 text-sm text-gold" role="status">Workout saved. Nice work.</div>}
+      {saved && savedStats ? (
+        <section
+          role="status"
+          aria-labelledby="saved-title"
+          className="rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-ink">
+              <Check size={22} />
+            </span>
+            <div className="min-w-0">
+              <div className="eyebrow">Workout saved{saved.day === today ? "" : ` · ${fmtDay(saved.day, { weekday: true })}`}</div>
+              <h2 id="saved-title" className="font-display text-2xl uppercase leading-tight [overflow-wrap:anywhere]">
+                {saved.name} done
+              </h2>
+            </div>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+            {[
+              ["Exercises", fmtNum(savedStats.exercises)],
+              ["Sets", fmtNum(savedStats.sets)],
+              savedStats.kg > 0 ? ["kg lifted", fmtNum(savedStats.kg)] : ["Reps", fmtNum(savedStats.reps)],
+            ].map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse rounded-xl bg-char-2 px-2 py-2.5">
+                <dt className="mt-1 text-xs text-mute">{label}</dt>
+                <dd className="font-display text-2xl tabular leading-none">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-sm text-mute">Nice work. It&apos;s in your history, and ABZ can see it too.</p>
+        </section>
+      ) : (
+        sp.logged && (
+          <div className="rounded-xl bg-gold/10 p-3 text-sm text-gold" role="status">
+            Workout saved. Nice work.
+          </div>
+        )
+      )}
       {plan && plan.blocks.length > 0 && (
         <ProgrammeView
           startDay={plan.startDay}

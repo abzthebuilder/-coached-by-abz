@@ -100,7 +100,8 @@ function inspect() {
       // report the outermost offender only
       if (![...seen].some((x) => x.contains(el))) { seen.add(el); found.push(["off-screen", `${describe(el)} spans ${Math.round(r.left)}–${Math.round(r.right)}px`]); }
     }
-    if (el.children.length === 0 || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
+    // (only what's on screen: a box inside a closed menu can't look cut off; menus are checked open via #menu)
+    if ((el.children.length === 0 || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) && el.checkVisibility()) {
       const clipX = el.scrollWidth > el.clientWidth + 1 && ["hidden", "clip"].includes(s.overflowX);
       const clipY = el.scrollHeight > el.clientHeight + 2 && ["hidden", "clip"].includes(s.overflowY) && s.webkitLineClamp === "none";
       if (clipX && s.textOverflow !== "ellipsis") found.push(["cut-off", `${describe(el)} cut off with no …`]);

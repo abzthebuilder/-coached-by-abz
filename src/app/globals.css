@@ -155,6 +155,10 @@ body {
   font-size: 16px;
   color: var(--color-bone);
 }
+/* A long name or address that doesn't fit ends in "…" until you tap in to edit it. */
+input.field {
+  text-overflow: ellipsis;
+}
 /* Client app and coach dashboard: when the phone scrolls to a box being typed in (or a linked section),
    keep it clear of the sticky top bar and the bottom tab bar. */
 html:has(.portal-shell) {

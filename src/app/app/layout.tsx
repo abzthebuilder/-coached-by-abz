@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
 import { tipCookie } from "@/lib/tips";
 import { Logo, SkipLink } from "@/components/ui";
+import { ServiceWorker } from "@/components/service-worker";
 import { db } from "@/lib/db";
 import { unreadCount } from "@/lib/community";
 import { unreadForClient } from "@/lib/messages";
@@ -65,6 +66,7 @@ export default async function ClientLayout({ children }: { children: React.React
   return (
     <div className="portal-shell min-h-dvh">
       <SkipLink />
+      <ServiceWorker />
       <CelebrationHost />
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur [view-transition-name:portal-header]">
         <div className="@container mx-auto flex h-14 max-w-6xl items-center justify-between px-4">

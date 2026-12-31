@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/community";
 import { REACTIONS } from "@/content/community";
 import { cx } from "./ui";
+import { Camera, Close, Pin } from "./icons";
 
 type ChatMessage = {
   id: string;
@@ -174,9 +175,20 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
     <div>
       {pinned && (
         <div className="sticky top-14 z-10 -mx-4 mb-3 border-b border-gold/30 bg-ink/95 px-4 py-2 backdrop-blur">
-          <div className="text-xs font-semibold uppercase tracking-wide text-gold">📌 Pinned by {pinned.author}</div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gold">
+            <Pin size={14} />
+            Pinned by {pinned.author}
+          </div>
           <p className={cx("whitespace-pre-line text-sm", pinOpen ? "max-h-[50dvh] overflow-y-auto overscroll-contain" : "line-clamp-2")}>
-            {pinned.body || (pinned.image ? "📷 Photo" : "")}
+            {pinned.body ||
+              (pinned.image ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Camera size={16} />
+                  Photo
+                </span>
+              ) : (
+                ""
+              ))}
           </p>
           {((pinned.body?.length ?? 0) > 90 || (pinned.body?.split("\n").length ?? 0) > 2) && (
             <button onClick={() => setPinOpen((o) => !o)} aria-expanded={pinOpen} className="min-h-11 text-sm font-semibold text-gold">
@@ -309,8 +321,9 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.url} alt="Photo to send" className="h-16 w-16 rounded-lg object-cover" />
               <span className="flex-1 text-sm text-mute">Photo ready to send</span>
-              <button type="button" onClick={clearPhoto} className="min-h-10 rounded-lg px-2 text-sm text-mute" aria-label="Remove photo">
-                ✕ Remove
+              <button type="button" onClick={clearPhoto} className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm text-mute">
+                <Close size={16} />
+                Remove<span className="sr-only"> photo</span>
               </button>
             </div>
           )}
@@ -366,7 +379,7 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
             className="absolute right-3 top-3 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-char text-lg"
             aria-label="Close photo"
           >
-            ✕
+            <Close />
           </button>
         </div>
       )}

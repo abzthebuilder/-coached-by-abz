@@ -8,6 +8,8 @@ import { ActionForm, SubmitButton } from "@/components/form";
 import { VoiceRecorder } from "@/components/voice-note";
 import { Card, CardTitle, PageHeader, BackLink } from "@/components/ui";
 
+export const metadata = { title: "Check-in" };
+
 export default async function CheckInDetail({ params }: { params: Promise<{ id: string }> }) {
   const { profile } = await requireClient();
   const { id } = await params;

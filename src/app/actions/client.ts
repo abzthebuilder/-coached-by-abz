@@ -133,7 +133,7 @@ export async function logWorkoutAction(_: FormState, fd: FormData): Promise<Form
     } catch (e) {
       console.error("[celebrate] skipped", e); // never let this get in the way of saving
     }
-    return { ok: true, message: "Workout saved. Nice work.", celebrate };
+    return { ok: true, message: "Workout saved. Nice work.", celebrate, ref: log.id };
   } catch (e) {
     return fail(e);
   }

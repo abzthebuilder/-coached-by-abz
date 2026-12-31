@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { logWorkoutAction } from "@/app/actions/client";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "./form";
 import { Button, Field, plural } from "./ui";
+import { CoachAvatar } from "./coach-avatar";
+import { Calendar, Check, Plus } from "./icons";
 import { describePlates, platesFor } from "@/lib/plates";
 
 type Last = { day: string; sets: { weightKg: number; reps: number }[] } | undefined;
@@ -12,7 +14,9 @@ type Row = { weight: string; reps: string };
 type Ex = LoggerExercise & { rows: Row[]; custom?: boolean };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const short = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const weekday = (d: string) => WEEKDAYS[new Date(`${d}T00:00:00Z`).getUTCDay()];
 const kg = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
 export function WorkoutLogger({
@@ -32,6 +36,8 @@ export function WorkoutLogger({
     exercises.map((e) => ({ ...e, rows: Array.from({ length: Math.max(1, e.sets) }, () => ({ weight: "", reps: "" })) })),
   );
   const [newName, setNewName] = useState("");
+  const [day, setDay] = useState(today);
+  const dayLabel = day === today ? `Today, ${weekday(day)} ${short(day)}` : `${weekday(day)} ${short(day)}`;
   // Plate calculator: which exercises show it, and the bar weight (remembered on this phone).
   const [platesOn, setPlatesOn] = useState<Set<number>>(() => new Set());
   const [bar, setBar] = useState(20);
@@ -53,7 +59,8 @@ export function WorkoutLogger({
 
   useEffect(() => {
     if (state?.ok) {
-      const t = setTimeout(() => router.push("/app/training?logged=1"), 900);
+      // Training then shows a short summary of this session.
+      const t = setTimeout(() => router.push(`/app/training?logged=${encodeURIComponent(state.ref ?? "1")}`), 900);
       return () => clearTimeout(t);
     }
   }, [state, router]);
@@ -71,6 +78,9 @@ export function WorkoutLogger({
           : { ...x, rows: x.rows.map((r, b) => { const l = x.last!.sets[Math.min(b, x.last!.sets.length - 1)]; return { weight: kg(l.weightKg), reps: String(l.reps) }; }) },
       ),
     );
+
+  const setsTotal = items.reduce((n, x) => n + x.rows.length, 0);
+  const setsDone = items.reduce((n, x) => n + x.rows.filter((r) => r.reps.trim() !== "").length, 0);
 
   const payload = JSON.stringify(
     items.flatMap((x) =>
@@ -90,12 +100,38 @@ export function WorkoutLogger({
           <input className="field" name="name" defaultValue={workoutName} required />
         </Field>
       )}
-      <Field label="Date">
-        <input className="field" type="date" name="day" defaultValue={today} max={today} />
-      </Field>
+      {/* The date as a quiet row, not a form box: tap anywhere on it for the phone's own date picker. */}
+      <div className="relative flex min-h-12 items-center gap-2.5 rounded-xl border border-line/70 bg-char px-3.5 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold active:bg-char-2">
+        <Calendar size={18} className="text-gold" />
+        <span aria-hidden className="text-mute">
+          Logging for <span className="font-semibold text-bone">{dayLabel}</span>
+        </span>
+        <span aria-hidden className="ml-auto font-semibold text-gold">
+          Change
+        </span>
+        <input
+          type="date"
+          name="day"
+          value={day}
+          max={today}
+          required
+          aria-label={`Workout date. Logging for ${dayLabel}`}
+          onChange={(e) => setDay(e.target.value || today)}
+          onClick={(e) => {
+            try {
+              e.currentTarget.showPicker?.();
+            } catch {}
+          }}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
+      </div>
 
       {items.map((x, i) => (
-        <section key={i} className="rounded-2xl border border-line/70 bg-char p-4" aria-label={x.name}>
+        <section
+          key={i}
+          className={`rounded-2xl border bg-char p-4 transition-colors duration-300 ${x.rows.every((r) => r.reps.trim() !== "") ? "border-gold/45" : "border-line/70"}`}
+          aria-label={x.name}
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-display text-xl uppercase leading-tight">{x.name}</h2>
@@ -111,7 +147,15 @@ export function WorkoutLogger({
               </button>
             )}
           </div>
-          {x.notes && <p className="mt-2 rounded-lg bg-char-2 p-2.5 text-sm text-mute">📝 {x.notes}</p>}
+          {x.notes && (
+            <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-char-2 p-3">
+              <CoachAvatar size={24} />
+              <p className="text-sm leading-snug text-mute">
+                <span className="sr-only">Note from ABZ: </span>
+                {x.notes}
+              </p>
+            </div>
+          )}
           <p className="mt-2 text-xs text-mute">
             {x.last ? (
               <>
@@ -151,7 +195,12 @@ export function WorkoutLogger({
               return (
                 <div key={j}>
                 <div className="grid grid-cols-[2rem_1fr_1fr] items-center gap-2">
-                  <span className="font-display text-lg text-mute">{j + 1}</span>
+                  <span
+                    aria-hidden
+                    className={`flex h-8 w-8 items-center justify-center rounded-full font-display text-lg transition-colors duration-200 ${r.reps.trim() !== "" ? "bg-gold text-ink" : "text-mute"}`}
+                  >
+                    {r.reps.trim() !== "" ? <Check size={16} /> : j + 1}
+                  </span>
                   <input
                     className="field tabular !py-2.5"
                     inputMode="decimal"
@@ -187,9 +236,10 @@ export function WorkoutLogger({
               );
             })}
           </div>
-          <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => addRow(i)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-gold">
-              + Add set
+          <div className="mt-2 flex flex-wrap items-center gap-x-1">
+            <button type="button" onClick={() => addRow(i)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-gold">
+              <Plus size={16} />
+              Add set
             </button>
             {x.rows.length > 1 && (
               <button type="button" onClick={() => removeRow(i)} className="min-h-11 rounded-lg px-3 text-sm text-mute">
@@ -230,6 +280,11 @@ export function WorkoutLogger({
       <div className="sticky bottom-20 z-10 md:bottom-4">
         <SubmitButton pendingText="Saving workout…" className="w-full shadow-lg shadow-black/60">
           Finish &amp; save workout
+          {setsTotal > 0 && (
+            <span className="ml-2 font-normal tabular opacity-75">
+              · {setsDone}/{setsTotal} sets
+            </span>
+          )}
         </SubmitButton>
       </div>
       </PendingProvider>

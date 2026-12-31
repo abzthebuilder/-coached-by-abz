@@ -2,7 +2,7 @@ import { requireClient } from "@/lib/auth";
 import { CheckInForm } from "@/components/checkin-form";
 import { PageHeader, BackLink } from "@/components/ui";
 
-export const metadata = { title: "Submit check-in" };
+export const metadata = { title: "Weekly check-in" };
 
 export default async function NewCheckIn() {
   const { profile } = await requireClient();

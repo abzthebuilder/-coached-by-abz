@@ -208,7 +208,7 @@ try {
         // and the link's preview must say it's the invite, so a wrong paste is obvious in WhatsApp.
         await coach.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
         await coach.getByRole("button", { name: "Copy link" }).click();
-        await coach.getByRole("button", { name: "Copied ✓" }).waitFor();
+        await coach.getByRole("button", { name: "Copied", exact: true }).waitFor();
         assert.equal(await coach.evaluate(() => navigator.clipboard.readText()), link, "Copy link copies the full invite link");
         const html = await (await fetch(link)).text();
         assert.match(html, /property="og:title" content="You(&#x27;|')re invited to Coached by ABZ"/, "invite link previews as an invite");
@@ -367,14 +367,37 @@ try {
     await A.getByLabel("Bench Press set 1 reps").fill("8");
     await A.getByLabel("Bench Press set 2 weight in kg").fill("62.5");
     await A.getByLabel("Bench Press set 2 reps").fill("6");
+    // No signal when they tap save: a calm message, and every set they typed stays on screen.
+    await A.context().setOffline(true);
     await A.getByRole("button", { name: /Finish/ }).click();
-    await A.waitForURL(/logged=1/);
+    await shows(A.getByText(/No signal right now\. Nothing is lost/), "offline save keeps the workout");
+    assert.equal(await A.getByLabel("Bench Press set 2 weight in kg").inputValue(), "62.5", "typed sets kept");
+    await A.context().setOffline(false);
+    await A.getByRole("button", { name: /Finish/ }).click();
+    await A.waitForURL(/logged=/);
+    // The summary of the session just saved: 60×8 + 62.5×6 = 855 kg over 2 sets of 1 exercise.
+    const summary = A.getByRole("status").filter({ has: A.getByRole("heading", { name: "Upper A done" }) });
+    await shows(summary, "workout summary shown");
+    assert.match((await summary.innerText()).replace(/\s+/g, " "), /Exercises 1 Sets 2 kg lifted 855/i, "summary adds up the session");
     const pwId = (await db.planWorkout.findFirst({ where: { plan: { clientId: profA.id } } })).id;
     clients.A.planWorkoutId = pwId;
     await A.goto(`/app/training/log/${pwId}`);
     await shows(A.getByText("60kg × 8, 62.5kg × 6"), "last time shown");
     await A.goto("/app/progress?tab=lifts");
     await shows(A.getByText(/60kg × 8|62\.5kg × 6/).first(), "lift history shown");
+  });
+
+  await step("No signal: a page that can't load shows the offline screen, then comes back by itself", async () => {
+    await A.goto("/app");
+    // The service worker installs a moment after the page loads and keeps just the offline page.
+    await A.waitForFunction(async () => !!(await caches.match("/offline.html")), null, { timeout: 20000 });
+    await A.context().setOffline(true);
+    await A.goto("/app/progress").catch(() => {});
+    await shows(A.getByRole("heading", { name: "You're offline" }), "branded offline page");
+    await A.getByRole("button", { name: "Try again" }).click();
+    await shows(A.getByText("Still no signal"), "says it's still offline");
+    await A.context().setOffline(false); // the page reloads itself when the signal is back
+    await shows(A.getByRole("heading", { name: "Progress" }), "back online");
   });
 
   await step("Client A's Training page: pick a block, week and day; today's session is ticked off", async () => {
@@ -533,8 +556,9 @@ try {
     for (const n of ["sleepQuality", "energy", "trainingRating", "nutritionRating"]) await A.locator(`label:has(input[name=${n}][value="4"])`).click();
     await A.getByLabel("Wins this period").fill(`Hit every session ${run}`);
     await A.getByLabel("Struggles").fill("Weekend snacking");
-    await A.getByRole("button", { name: "Submit Check-in" }).click();
+    await A.getByRole("button", { name: "Send check-in" }).click();
     await A.waitForURL(/sent=1/);
+    await shows(A.getByRole("status").filter({ has: A.getByRole("heading", { name: /^Thanks, / }) }), "thank-you card shown");
     await A.getByText("Awaiting reply").first().waitFor();
     const note = mailsTo(COACH_EMAIL).at(-1);
     assert.ok(note && note.subject === `New check-in from ${clients.A.name}`, "coach emailed about the check-in");
@@ -1135,7 +1159,7 @@ try {
       // The portal's loading placeholder means the page is already streaming when access is refused,
       // so the status can be 200; what matters is the not-found page and none of A's data.
       assert.ok([200, 404].includes(r.status()), `${url}: ${r.status()}`);
-      await B.getByText("you don't have access to it").waitFor();
+      await B.getByText("or it isn't yours to see").waitFor();
       const html = await B.content();
       assert.ok(!html.includes(`Hit every session ${run}`) && !html.includes("Weekend snacking"), `${url} leaks A's check-in`);
     }
@@ -1192,7 +1216,7 @@ try {
     for (const [url, secret] of [[`/coach/clients/${profA.id}`, clients.A.name], [`/coach/leads/${leadId}`, clients.C.name]]) {
       const r = await p.goto(url);
       assert.ok([200, 404].includes(r.status()), `${url}: ${r.status()}`);
-      await p.getByText("you don't have access to it").waitFor();
+      await p.getByText("or it isn't yours to see").waitFor();
       assert.ok(!(await p.content()).includes(secret), `${url} leaks to another coach`);
     }
     const otherChat = await (await p.request.get("/api/community")).json();

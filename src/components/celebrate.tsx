@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Celebration } from "@/lib/celebrate";
+import { Close } from "./icons";
 
 const EVENT = "abz:celebrate";
 
@@ -97,7 +98,7 @@ export function CelebrationHost() {
               )}
             </div>
             <button type="button" onClick={dismiss} aria-label="Dismiss" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center self-start text-mute">
-              ✕
+              <Close size={18} />
             </button>
           </div>
         </div>

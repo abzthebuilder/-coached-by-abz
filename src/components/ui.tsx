@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 import { Glide } from "@/components/motion/glide";
+import { ChevronLeft } from "@/components/icons";
 export { cx };
 
 /** `site`: the public site and login pages, in their headline font. */
@@ -81,7 +82,7 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
     <header className="mb-5">
       {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
       <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">{title}</h1>
-      {children && <div className="mt-2 text-mute">{children}</div>}
+      {children && <div className="mt-2 text-mute [overflow-wrap:anywhere]">{children}</div>}
     </header>
   );
 }
@@ -95,12 +96,13 @@ export function SkipLink() {
   );
 }
 
-/** "← Back" link above a page title: small text, but a full 44px-tall tap area without adding space. */
+/** "‹ Back" link above a page title: small text, but a full 44px-tall tap area without adding space. */
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <div className="flex">
-      <Link href={href} className="-my-3 inline-flex min-h-11 items-center pr-3 text-sm text-mute hover:text-bone">
-        ← {children}
+      <Link href={href} className="-my-3 -ml-1 inline-flex min-h-11 items-center gap-0.5 pr-3 text-sm text-mute hover:text-bone">
+        <ChevronLeft size={18} />
+        {children}
       </Link>
     </div>
   );

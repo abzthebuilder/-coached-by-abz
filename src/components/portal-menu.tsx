@@ -121,7 +121,7 @@ export function PortalMenu({ name, role, groups }: { name: string; role: string;
           <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3">
             <div className="min-w-0">
               <div className="eyebrow">{role}</div>
-              <div className="truncate font-semibold">{name}</div>
+              <div className="font-semibold leading-snug [overflow-wrap:anywhere]">{name}</div>
             </div>
             <button type="button" onClick={close} aria-label="Close menu" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-mute hover:text-bone">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>

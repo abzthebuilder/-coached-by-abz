@@ -29,6 +29,8 @@ function Bar({ value, target }: { value: number | null; target: number }) {
   );
 }
 
+export const metadata = { title: "Today" };
+
 export default async function Today({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { user, profile } = await requireClient();
   const sp = await searchParams;

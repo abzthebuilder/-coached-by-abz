@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXERCISE_GROUPS } from "@/content/exercises";
 import { cx } from "./ui";
+import { Check, Close } from "./icons";
 
 // Gym shorthand people type into the search.
 const ALIASES: Record<string, string> = { db: "dumbbell", bb: "barbell", ohp: "overhead press", rdl: "romanian deadlift", sldl: "stiff leg deadlift", bss: "bulgarian split squat", kb: "kettlebell" };
@@ -81,8 +82,8 @@ export function ExercisePicker({
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line sm:hidden" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-2xl uppercase">Choose exercise</h2>
-              <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-mute" aria-label="Close">
-                ✕
+              <button type="button" onClick={onClose} className="flex min-h-11 min-w-11 items-center justify-center text-mute" aria-label="Close">
+                <Close />
               </button>
             </div>
             <input
@@ -141,7 +142,12 @@ export function ExercisePicker({
                           className={cx("flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left", n === current ? "font-semibold text-gold" : "text-bone")}
                         >
                           <span className="[overflow-wrap:anywhere]">{n}</span>
-                          {n === current && <span role="img" aria-label="current">✓</span>}
+                          {n === current && (
+                            <>
+                              <Check size={18} />
+                              <span className="sr-only">current</span>
+                            </>
+                          )}
                         </button>
                       </li>
                     ))}

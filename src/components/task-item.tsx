@@ -3,6 +3,7 @@ import { useOptimistic, startTransition } from "react";
 import { toggleTaskAction } from "@/app/actions/client";
 import { useKeepAction } from "./form";
 import { cx } from "@/lib/cx";
+import { Check } from "./icons";
 
 /** One of the client's tasks on Today: tap to tick. Shows the streak for daily and weekly tasks. */
 export function TaskItem({
@@ -50,7 +51,7 @@ export function TaskItem({
           )}
           aria-hidden
         >
-          {shown && "✓"}
+          {shown && <Check size={15} />}
         </span>
         <span className="min-w-0 flex-1">
           <span className={cx("block font-semibold [overflow-wrap:anywhere]", shown && "text-mute line-through")}>{title}</span>
