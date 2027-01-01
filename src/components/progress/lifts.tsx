@@ -73,8 +73,8 @@ export function Lifts({ lifts }: { lifts: LiftHistory[] }) {
             {vals.map((v, i) => (
               <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill="#d4af37" />
             ))}
-            <text x={pad} y={H - 2} fontSize={12} fill="#8a8a8a">{short(first.day)}</text>
-            <text x={W - pad} y={H - 2} fontSize={12} fill="#8a8a8a" textAnchor="end">{short(last.day)}</text>
+            <text x={pad} y={H - 2} fontSize={12} className="fill-faint">{short(first.day)}</text>
+            <text x={W - pad} y={H - 2} fontSize={12} className="fill-faint" textAnchor="end">{short(last.day)}</text>
             <text x={W - pad} y={y(hi) - 6} fontSize={12} fill="#f4efe4" textAnchor="end">{kg(hi)}</text>
           </svg>
         </div>

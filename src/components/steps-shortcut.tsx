@@ -179,7 +179,7 @@ export function StepsShortcut({ connected, stepsToday, shortcutUrl }: { connecte
     <div className="space-y-3">
       {connected ? (
         <p className="text-sm">
-          <span className="mr-2 rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold uppercase text-ink">On</span>
+          <span className="mr-2 rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-ink">On</span>
           <span className="text-mute">
             Your iPhone can send your steps. Today so far: <span className="text-bone tabular-nums">{stepsToday == null ? "none yet" : stepsToday.toLocaleString("en-GB")}</span>
           </span>

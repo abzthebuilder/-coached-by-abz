@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { oswald } from "@/lib/brand-font";
+import { anton } from "@/lib/brand-font";
 
 // The preview card shown when the site link is shared (Instagram, WhatsApp, iMessage…). Generated at build time.
 export const alt = "Coached by ABZ: build muscle, lose fat, get stronger";
@@ -13,7 +13,7 @@ export default async function OpenGraphImage() {
   const heroSrc = `data:image/jpeg;base64,${hero.toString("base64")}`;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0a0a0a", fontFamily: "Oswald" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0b0a08", fontFamily: "Anton" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px" }}>
           <div style={{ display: "flex", fontSize: 40, color: "#f4efe4", letterSpacing: 1 }}>
             COACHED BY&nbsp;<span style={{ color: "#d4af37" }}>ABZ</span>
@@ -23,12 +23,12 @@ export default async function OpenGraphImage() {
             <span>LOSE FAT.</span>
             <span style={{ color: "#d4af37" }}>GET STRONGER.</span>
           </div>
-          <div style={{ display: "flex", marginTop: 40, fontSize: 30, color: "#a3a3a3", letterSpacing: 4 }}>ONLINE COACHING</div>
+          <div style={{ display: "flex", marginTop: 40, fontSize: 30, color: "#b4aea3", letterSpacing: 4 }}>ONLINE COACHING</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={heroSrc} width={420} height={630} style={{ objectFit: "cover", objectPosition: "50% 40%" }} alt="" />
       </div>
     ),
-    { ...size, fonts: [{ name: "Oswald", data: await oswald(), weight: 600, style: "normal" }] },
+    { ...size, fonts: [{ name: "Anton", data: await anton(), weight: 400, style: "normal" }] },
   );
 }

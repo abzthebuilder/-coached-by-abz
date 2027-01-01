@@ -39,7 +39,7 @@ export function WeekSummary({ w, goal }: { w: WS; goal: "FAT_LOSS" | "MUSCLE_GAI
   const wDelta = w.workouts.done - w.workouts.lastWeekDone;
   return (
     <section aria-labelledby="week-heading" className="rounded-2xl border border-line/70 bg-char p-4 sm:p-5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h2 id="week-heading" className="font-display text-2xl uppercase">This week so far</h2>
         <span className="text-xs text-mute">{dayLabel} vs same days last week</span>
       </div>

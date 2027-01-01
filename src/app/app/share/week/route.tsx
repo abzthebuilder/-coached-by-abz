@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { requireClient } from "@/lib/auth";
 import { todayIn } from "@/lib/dates";
-import { oswald } from "@/lib/brand-font";
+import { anton } from "@/lib/brand-font";
 import { weekShareData, type WeekShare } from "@/lib/share-week";
 import { social } from "@/content/site";
 
@@ -19,7 +19,7 @@ const kg = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 2 }
 
 const GOLD = "#d4af37";
 const BONE = "#f4efe4";
-const MUTE = "#a3a3a3";
+const MUTE = "#b4aea3";
 
 function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
   return (
@@ -42,9 +42,9 @@ function Story({ d }: { d: WeekShare }) {
         display: "flex",
         flexDirection: "column",
         padding: "210px 96px 230px", // Instagram puts its own buttons over the top and bottom
-        background: "#0a0a0a",
+        background: "#0b0a08",
         backgroundImage: "radial-gradient(circle at 88% 6%, rgba(212,175,55,0.32), transparent 42%), radial-gradient(circle at 0% 100%, rgba(212,175,55,0.14), transparent 40%)",
-        fontFamily: "Oswald",
+        fontFamily: "Anton",
         color: BONE,
       }}
     >
@@ -65,7 +65,7 @@ function Story({ d }: { d: WeekShare }) {
         <div style={{ display: "flex", flexDirection: "column", marginTop: 48 }}>
           <div style={{ display: "flex", fontSize: 32, color: GOLD, letterSpacing: 6 }}>{d.bests.length > 1 ? "NEW BESTS" : "NEW BEST"}</div>
           {d.bests.map((b) => (
-            <div key={b.name} style={{ display: "flex", justifyContent: "space-between", fontSize: 42, marginTop: 10, borderBottom: "2px solid #2e2e2e", paddingBottom: 12 }}>
+            <div key={b.name} style={{ display: "flex", justifyContent: "space-between", fontSize: 42, marginTop: 10, borderBottom: "2px solid #312e28", paddingBottom: 12 }}>
               <span style={{ display: "flex", maxWidth: 640, overflow: "hidden" }}>{b.name.toUpperCase()}</span>
               <span style={{ display: "flex", color: GOLD }}>{kg(b.kg)} KG</span>
             </div>
@@ -90,7 +90,7 @@ export async function GET() {
   return new ImageResponse(<Story d={data} />, {
     width: 1080,
     height: 1920,
-    fonts: [{ name: "Oswald", data: await oswald(), weight: 600, style: "normal" }],
+    fonts: [{ name: "Anton", data: await anton(), weight: 400, style: "normal" }],
     headers: { "Cache-Control": "private, no-store" },
   });
 }

@@ -156,7 +156,7 @@ export function TwoStepSettings({ enabled, since, backupLeft, usedBackup }: Prop
           </p>
         )}
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold uppercase text-ink">On</span>
+          <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-ink">On</span>
           <span className="text-mute">
             Since {since} · {backupLeft === 1 ? "1 backup code" : `${backupLeft} backup codes`} left
           </span>

@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0a;
-  --color-char: #141414;
-  --color-char-2: #1c1c1c;
-  --color-char-3: #262626;
-  --color-line: #2e2e2e;
+  /* Blacks and greys are warmed very slightly toward the gold (same lightness as plain greys), so the
+     gold reads richer and the whole product feels like one palette. */
+  --color-ink: #0b0a08;
+  --color-char: #161411;
+  --color-char-2: #1e1c18;
+  --color-char-3: #282621;
+  --color-line: #312e28;
   --color-gold: #d4af37;
   --color-gold-bright: #e8c75a;
   --color-gold-dim: #8c7426;
   --color-bone: #f4efe4;
-  --color-mute: #a3a3a3;
-  --color-faint: #8a8a8a; /* readable small print: 4.9:1+ on every card colour */
+  --color-mute: #b4aea3;
+  --color-faint: #918b80; /* readable small print: 5:1+ on every card colour it's used on */
   --color-off: #6f6556;
   --color-good: #d4af37;
   --color-warn: #e07a4f;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-oswald), "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-display: var(--font-heading), Anton, "Arial Narrow", Impact, sans-serif;
 }
 
 :root {
@@ -121,6 +123,27 @@ body {
 body {
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
+}
+
+/* Reading comfort (UI review): text that runs over more than one line gets room to breathe (1.5 and up,
+   where Tailwind's small sizes default to 1.33-1.43), headings break into even lines instead of leaving
+   one word alone, and paragraphs avoid a lonely last word. Only the wrapping style is set, never whether
+   text wraps, so anything deliberately kept on one line stays that way; an explicit leading-* class wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap-style: balance;
+  }
+  p {
+    text-wrap-style: pretty;
+  }
+}
+p.text-sm:not([class*="leading-"]) {
+  line-height: 1.55;
+}
+p.text-xs:not([class*="leading-"]) {
+  line-height: 1.5;
 }
 
 .font-display {
@@ -232,7 +255,7 @@ select.field.field-tight {
 }
 /* On the public site the labels above headings are finer and more widely spaced, with a short gold rule. */
 .site .eyebrow {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -247,12 +270,8 @@ select.field.field-tight {
   opacity: 0.7;
 }
 
-/* Public site and login pages only (the client app and coach dashboard are untouched):
-   warmer greys to sit with the gold, readable small print, and crisp edges instead of rounded cards. */
+/* Public site and login pages only: crisp edges instead of rounded cards. */
 .site {
-  --color-line: #2f2b25;
-  --color-mute: #b4aea3;
-  --color-faint: #918b80;
   --radius-xl: 0.1875rem;
   --radius-2xl: 0.1875rem;
 }
@@ -268,11 +287,11 @@ select.field.field-tight {
 
 /* The hero photo melts into the page: from below on a phone, from the left on a bigger screen. */
 .hero-fade {
-  background: linear-gradient(to top, var(--color-ink) 1%, rgb(10 10 10 / 0.78) 18%, transparent 38%);
+  background: linear-gradient(to top, var(--color-ink) 1%, rgb(11 10 8 / 0.78) 18%, transparent 38%);
 }
 @media (min-width: 48rem) {
   .hero-fade {
-    background: linear-gradient(to right, var(--color-ink) 0%, rgb(10 10 10 / 0.6) 22%, transparent 48%),
+    background: linear-gradient(to right, var(--color-ink) 0%, rgb(11 10 8 / 0.6) 22%, transparent 48%),
       linear-gradient(to top, var(--color-ink) 0%, transparent 18%);
   }
 }

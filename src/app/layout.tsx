@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Oswald } from "next/font/google";
+import { Inter } from "next/font/google";
+import { headingFont } from "./fonts";
 import "./globals.css";
 import { splashStartupImages } from "@/lib/splash";
 import { publicBaseUrl } from "@/lib/url";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["400", "500", "600", "700"], display: "swap" });
 
 // Absolute address for link previews. Never throws, so a bad APP_URL can't take the site down.
 function siteBase(): URL {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#0b0a08",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${oswald.variable}`}>
+    <html lang="en" className={`${inter.variable} ${headingFont.variable}`}>
       <body className="min-h-dvh font-sans antialiased">{children}</body>
     </html>
   );

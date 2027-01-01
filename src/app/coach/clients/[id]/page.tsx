@@ -119,7 +119,7 @@ function AdherenceCard({ a7, a30 }: { a7: Adherence; a30: Adherence }) {
       <CardTitle eyebrow="How closely they're following the plan" title="Adherence" />
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs uppercase text-faint">
+          <tr className="text-left text-xs uppercase tracking-wide text-faint">
             <th className="py-1 font-medium"><span className="sr-only">Measure</span></th>
             <th className="py-1 text-right font-medium">7 days</th>
             <th className="py-1 text-right font-medium">30 days</th>
@@ -545,7 +545,7 @@ async function NutritionView({ profile, today }: { profile: BodyProfile; today: 
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-faint">
+                <tr className="text-left text-xs uppercase tracking-wide text-faint">
                   <th className="py-1 font-medium">From</th><th className="py-1 pl-3 text-right font-medium">Kcal</th><th className="py-1 pl-3 text-right font-medium">P/C/F</th><th className="py-1 pl-3 text-right font-medium">Steps</th>
                 </tr>
               </thead>
@@ -694,7 +694,7 @@ async function LogsView({ clientId, today }: { clientId: string; today: string }
         {/* Focusable so the table can be scrolled sideways with the keyboard too. */}
         <div className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="Daily logs, last 30 days">
           <table className="w-full min-w-[460px] text-sm">
-            <thead><tr className="text-left text-xs uppercase text-faint"><th className="py-1 font-medium">Day</th><th className="py-1 text-right font-medium">Kcal</th><th className="py-1 text-right font-medium">P/C/F</th><th className="py-1 text-right font-medium">Steps</th><th className="py-1 text-right font-medium">Kg</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-faint"><th className="py-1 font-medium">Day</th><th className="py-1 text-right font-medium">Kcal</th><th className="py-1 text-right font-medium">P/C/F</th><th className="py-1 text-right font-medium">Steps</th><th className="py-1 text-right font-medium">Kg</th></tr></thead>
             <tbody className="divide-y divide-line/60">
               {[...points].reverse().map((p) => {
                 const t = p.target;

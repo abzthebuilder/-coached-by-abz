@@ -108,7 +108,7 @@ export function MacroCalculator({
           <h3 className="font-display text-xl uppercase">Review before saving</h3>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-faint">
+              <tr className="text-left text-xs uppercase tracking-wide text-faint">
                 <th className="py-1 font-medium">Target</th>
                 <th className="py-1 text-right font-medium">Current</th>
                 <th className="py-1 text-right font-medium">New</th>

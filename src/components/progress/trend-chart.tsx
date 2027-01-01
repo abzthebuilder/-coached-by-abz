@@ -312,8 +312,8 @@ export function TrendChart({
         >
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={padL} x2={padL + plotW} y1={y(t)} y2={y(t)} stroke="#2e2e2e" strokeWidth={1} />
-              <text x={width - 4} y={y(t) + 4} textAnchor="end" fontSize={12} fill="#8a8a8a" className="tabular">
+              <line x1={padL} x2={padL + plotW} y1={y(t)} y2={y(t)} strokeWidth={1} className="stroke-line" />
+              <text x={width - 4} y={y(t) + 4} textAnchor="end" fontSize={12} className="tabular fill-faint">
                 {s.kind === "line" ? n1(t) : t >= 10000 ? `${Math.round(t / 1000)}k` : n0(t)}
               </text>
             </g>
@@ -360,7 +360,7 @@ export function TrendChart({
                     cx={xMid(i)}
                     cy={y(v)}
                     r={sel === i ? 6 : range === 90 ? 2.5 : 3.5}
-                    fill={sel === i ? "#0a0a0a" : GOLD}
+                    fill={sel === i ? "var(--color-ink)" : GOLD}
                     stroke={GOLD}
                     strokeWidth={2}
                     className="chart-fade"
@@ -397,7 +397,7 @@ export function TrendChart({
               x={range === 7 ? xMid(i) : i === 0 ? padL : i === data.length - 1 ? padL + plotW : xMid(i)}
               y={H - 8}
               fontSize={12}
-              fill="#8a8a8a"
+              className="fill-faint"
               textAnchor={range === 7 ? "middle" : i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"}
             >
               {range === 7 ? WD[new Date(data[i].day + "T00:00:00Z").getUTCDay()] : short(data[i].day)}

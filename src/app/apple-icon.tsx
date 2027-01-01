@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { oswald } from "@/lib/brand-font";
+import { anton } from "@/lib/brand-font";
 import { Mark } from "./icon";
 
 // iPhone home screen icon (iOS rounds the corners itself).
@@ -9,6 +9,6 @@ export const contentType = "image/png";
 export default async function AppleIcon() {
   return new ImageResponse(<Mark size={180} />, {
     ...size,
-    fonts: [{ name: "Oswald", data: await oswald(), weight: 600, style: "normal" }],
+    fonts: [{ name: "Anton", data: await anton(), weight: 400, style: "normal" }],
   });
 }

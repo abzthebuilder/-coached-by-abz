@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { oswald } from "@/lib/brand-font";
+import { anton } from "@/lib/brand-font";
 
 // App icons (browser tab, Android home screen). Generated at build time.
 export function generateImageMetadata() {
@@ -11,7 +11,7 @@ export default async function Icon({ id }: { id: Promise<string> | string }) {
   return new ImageResponse(<Mark size={size} />, {
     width: size,
     height: size,
-    fonts: [{ name: "Oswald", data: await oswald(), weight: 600, style: "normal" }],
+    fonts: [{ name: "Anton", data: await anton(), weight: 400, style: "normal" }],
   });
 }
 
@@ -24,9 +24,9 @@ export function Mark({ size }: { size: number }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#0a0a0a",
+        background: "#0b0a08",
         color: "#d4af37",
-        fontFamily: "Oswald",
+        fontFamily: "Anton",
         fontSize: size * 0.36,
         letterSpacing: size * 0.01,
       }}

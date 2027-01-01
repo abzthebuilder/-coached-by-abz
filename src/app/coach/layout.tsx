@@ -71,7 +71,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         <div className="@container mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4">
           <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">
             <Logo className="text-lg" />
-            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-xs font-bold uppercase text-ink min-[400px]:inline">Coach</span>
+            <span className="hidden rounded-md bg-gold px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-ink min-[400px]:inline">Coach</span>
           </Link>
           <CoachNav variant="top" newLeads={newLeads} />
           <div className="-mr-2.5 flex items-center">

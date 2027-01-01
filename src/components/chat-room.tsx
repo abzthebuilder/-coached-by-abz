@@ -223,7 +223,7 @@ export function ChatRoom({ initial, isCoach }: { initial: Data; isCoach: boolean
                 {!grouped && (
                   <div className={cx("mb-1 flex items-center gap-2 px-1 text-xs", m.mine ? "flex-row-reverse" : "")}>
                     <span className={cx("font-semibold", m.authorIsCoach ? "text-gold" : "text-mute")}>{m.mine ? "You" : m.author}</span>
-                    {m.authorIsCoach && <span className="rounded bg-gold px-1 text-xs font-bold uppercase text-ink">Coach</span>}
+                    {m.authorIsCoach && <span className="rounded bg-gold px-1 text-xs font-bold uppercase tracking-wide text-ink">Coach</span>}
                     <span className="text-faint">{mounted ? timeLabel(m.at) : ""}</span>
                   </div>
                 )}

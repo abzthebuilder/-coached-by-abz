@@ -63,7 +63,7 @@ export default async function Account() {
 
       <Card>
         <CardTitle eyebrow="Privacy" title="Your information" />
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-1 text-sm leading-[1.55]">
           <li>
             <Link href="/privacy" className="inline-flex min-h-11 items-center text-gold underline underline-offset-4">
               Privacy policy
