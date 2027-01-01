@@ -1,0 +1,703 @@
+@import "tailwindcss";
+
+@theme {
+  /* Blacks and greys are warmed very slightly toward the gold (same lightness as plain greys), so the
+     gold reads richer and the whole product feels like one palette. */
+  --color-ink: #0b0a08;
+  --color-char: #161411;
+  --color-char-2: #1e1c18;
+  --color-char-3: #282621;
+  --color-line: #312e28;
+  --color-edge: #7a7366; /* outline of boxes you type in: 3:1+ on every card colour, so an empty box is easy to find */
+  /* Antique gold: a touch deeper and softer than a bright yellow-gold, so it reads richer on the warm blacks.
+     The generated images and emails use the same value from src/lib/brand.ts. */
+  --color-gold: #c9a44f;
+  --color-gold-bright: #dcbb6c;
+  --color-gold-dim: #937538; /* pressed gold button: its dark text still reads 4.5:1 */
+  --color-bone: #f4efe4;
+  --color-mute: #cfc9bd; /* secondary text everywhere (site, client app, coach): light enough not to look flat; hierarchy comes from weight */
+  --color-faint: #918b80; /* readable small print: 5:1+ on every card colour it's used on */
+  --color-warn: #e07a4f;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Anton, "Arial Narrow", Impact, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  /* Strong ease-out for things responding to a tap; iOS-style curve for drawers and sheets. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Feel like an app on a phone: taps fire straight away (no double-tap-zoom wait),
+   and holding a button or tab doesn't select its label or pop up a link preview. */
+a,
+button,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+nav a,
+.press {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Press feedback: buttons, tabs and tiles give slightly as your finger lands. */
+.press {
+  transition-property: transform, color, background-color, border-color, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Menu panel slides in from the right; bottom sheets slide up (centred pop on bigger screens).
+   Browsers without @starting-style just show them straight away. */
+dialog::backdrop {
+  opacity: 0;
+  transition: opacity 240ms ease;
+  transition: opacity 240ms ease, overlay 240ms allow-discrete, display 240ms allow-discrete;
+}
+dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+dialog.drawer-right,
+dialog.sheet {
+  transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+  transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+dialog.drawer-right[open],
+dialog.sheet[open] {
+  transform: none;
+  opacity: 1;
+  transition-duration: 420ms;
+  transition-timing-function: var(--ease-drawer);
+}
+dialog.drawer-right {
+  transform: translateX(100%);
+}
+dialog.sheet {
+  transform: translateY(100%);
+}
+@starting-style {
+  dialog.drawer-right[open] {
+    transform: translateX(100%);
+  }
+  dialog.sheet[open] {
+    transform: translateY(100%);
+  }
+}
+@media (min-width: 40rem) {
+  dialog.sheet {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  dialog.sheet[open] {
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    dialog.sheet[open] {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+/* The app tour on the website: the new screen and its points fade in when you switch tabs. */
+.tour-fade {
+  animation: tour-fade 320ms var(--ease-out) both;
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-fade {
+    animation: none;
+  }
+}
+
+/* With a mouse, everything you can click shows the pointing hand (buttons don't by default). */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label:has(> input[type="radio"], > input[type="checkbox"]) {
+    cursor: pointer;
+  }
+}
+
+/* Reading comfort (UI review): text that runs over more than one line gets room to breathe (1.5 and up,
+   where Tailwind's small sizes default to 1.33-1.43), headings break into even lines instead of leaving
+   one word alone, and paragraphs avoid a lonely last word. Only the wrapping style is set, never whether
+   text wraps, so anything deliberately kept on one line stays that way; an explicit leading-* class wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap-style: balance;
+  }
+  p {
+    text-wrap-style: pretty;
+  }
+}
+p.text-sm:not([class*="leading-"]) {
+  line-height: 1.55;
+}
+p.text-xs:not([class*="leading-"]) {
+  line-height: 1.5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* Public site headings: Anton in capitals, like ABZ's Instagram (see src/app/fonts.ts).
+   Anton has no bold or italic, so headings stay upright at one weight; only an italic span
+   inside a heading (the gold "Get stronger." on the home page) is slanted. */
+.heading {
+  font-family: var(--font-heading), Anton, "Arial Narrow", Impact, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form controls: big enough to tap, readable on a phone (16px stops iOS zoom). */
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-edge);
+  background: var(--color-ink);
+  padding: 0.75rem 0.875rem;
+  font-size: 16px;
+  color: var(--color-bone);
+}
+/* A long name or address that doesn't fit ends in "…" until you tap in to edit it. */
+input.field {
+  text-overflow: ellipsis;
+}
+/* Website and login pages: a linked section ("See the programmes") or a control reached with the keyboard
+   stops below the sticky header instead of underneath it. */
+html:has(.site) {
+  scroll-padding-top: 5rem;
+}
+/* Client app and coach dashboard: when the phone scrolls to a box being typed in (or a linked section),
+   keep it clear of the sticky top bar and the bottom tab bar. */
+html:has(.portal-shell) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+.field:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+/* "Skip to content": off-screen until a keyboard user tabs to it. */
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-gold);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+main:focus {
+  outline: none;
+}
+
+/* A box that needs fixing (set with its message after a failed "Next" or submit). */
+.field[aria-invalid="true"] {
+  border-color: var(--color-warn);
+}
+.field[aria-invalid="true"]:focus {
+  outline-color: var(--color-warn);
+}
+.field::placeholder {
+  color: var(--color-faint);
+}
+select.field {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%),
+    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.25rem;
+}
+
+/* Two pickers side by side on a small phone: less padding so a date fits. */
+select.field.field-tight {
+  padding: 0.5rem 1.625rem 0.5rem 0.625rem;
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+}
+
+.label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-mute);
+  margin-bottom: 0.375rem;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  font-weight: 600;
+}
+/* On the public site the labels above headings are finer and more widely spaced, with a short gold rule. */
+.site .eyebrow {
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: 0.32em;
+  font-weight: 500;
+}
+.site .eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* Public site and login pages only: crisp edges instead of rounded cards. */
+.site {
+  --radius-xl: 0.1875rem;
+  --radius-2xl: 0.1875rem;
+}
+.site .field,
+.site .unit-box {
+  border-radius: 0.1875rem;
+}
+.site a,
+.site summary {
+  transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+/* The hero photo melts into the page: from below on a phone, from the left on a bigger screen. */
+.hero-fade {
+  background: linear-gradient(to top, var(--color-ink) 1%, rgb(11 10 8 / 0.78) 18%, transparent 38%);
+}
+@media (min-width: 48rem) {
+  .hero-fade {
+    background: linear-gradient(to right, var(--color-ink) 0%, rgb(11 10 8 / 0.6) 22%, transparent 48%),
+      linear-gradient(to top, var(--color-ink) 0%, transparent 18%);
+  }
+}
+
+/* Sections ease in as they're scrolled to. Browsers without scroll timelines, and anyone who has
+   asked for less motion, simply see everything straight away. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+/* An input inside a box that shows the focus ring itself (e.g. a number with a "cm" label beside it). */
+.inner-input:focus,
+.inner-input:focus-visible {
+  outline: none;
+}
+.unit-box {
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-edge);
+  background: var(--color-ink);
+}
+.unit-box:focus-within {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+/* ---------- Motion and finish (portal) ----------
+   Everything here is decoration: with Reduce Motion on, the rule at the bottom turns it all off and
+   things simply appear in their final state. */
+
+/* Sliding highlight behind the chosen tab or chip (see components/motion/glide.tsx). */
+.glide-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 340ms var(--ease-out),
+    width 340ms var(--ease-out),
+    height 340ms var(--ease-out);
+}
+[data-glide] > :not(.glide-pill) {
+  position: relative;
+  z-index: 1;
+}
+[data-glide] > [aria-current="page"],
+[data-glide] > [aria-selected="true"],
+[data-glide] > [aria-pressed="true"] {
+  background-color: transparent;
+  border-color: transparent;
+}
+[data-glide][data-pending] > [aria-current="page"]:not([data-glide-target]) {
+  color: var(--color-mute);
+}
+[data-glide] > [data-glide-target] {
+  color: var(--glide-on);
+}
+
+/* Progress rings and bars fill from empty when they appear, and slide when the value changes. */
+.ring-fill {
+  transition: stroke-dashoffset 700ms var(--ease-out);
+  animation: ring-fill 1100ms var(--ease-out) 120ms both;
+}
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-c);
+  }
+}
+.ring-glow {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-gold) 55%, transparent));
+}
+.bar-fill {
+  transition: width 700ms var(--ease-out);
+  animation: bar-fill 1000ms var(--ease-out) 120ms both;
+}
+@keyframes bar-fill {
+  from {
+    width: 0;
+  }
+}
+
+/* Charts draw themselves: bars rise in a quick wave, the weight line sweeps left to right. */
+.chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chart-bar 620ms var(--ease-out) both;
+}
+@keyframes chart-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+.chart-line {
+  stroke-dasharray: 1 1;
+  animation: chart-line 900ms var(--ease-out) both;
+}
+@keyframes chart-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.chart-fade {
+  animation: chart-fade 500ms ease-out both;
+}
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Loading placeholders: soft shimmer while the page is on its way. */
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(100deg, var(--color-char-2) 30%, var(--color-char-3) 50%, var(--color-char-2) 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Celebration toast: drops in, a gold sheen sweeps across, sparks burst from the badge. */
+.celebrate {
+  animation: celebrate-in 520ms var(--ease-out) both;
+}
+.celebrate[data-leaving] {
+  animation: celebrate-out 260ms ease-in both;
+}
+@keyframes celebrate-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+@keyframes celebrate-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+.celebrate-sheen {
+  background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--color-gold) 28%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: -20% 0; /* off to the side when it isn't animating */
+  animation: celebrate-sheen 1300ms ease-out 250ms both;
+}
+@keyframes celebrate-sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: var(--color-gold);
+  opacity: 0;
+  animation: spark 900ms var(--ease-out) var(--delay, 150ms) both;
+}
+@keyframes spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+  }
+}
+.badge-pop {
+  animation: badge-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms both;
+}
+@keyframes badge-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Website menu (phones): the panel slides down from under the header, the links glide in one
+   after another, the page behind dims, and the three lines turn into a cross. Closing reverses it. */
+.menu-panel {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(-10px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    clip-path 300ms var(--ease-drawer),
+    transform 300ms var(--ease-drawer),
+    opacity 200ms ease,
+    visibility 0s linear 300ms;
+}
+.menu-panel[data-open] {
+  clip-path: inset(0 0 -48px 0);
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    clip-path 480ms var(--ease-drawer),
+    transform 480ms var(--ease-drawer),
+    opacity 160ms ease,
+    visibility 0s;
+}
+.menu-panel > a {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 160ms ease,
+    transform 240ms var(--ease-out);
+}
+.menu-panel[data-open] > a {
+  opacity: 1;
+  transform: none;
+  transition-duration: 320ms, 480ms;
+}
+.menu-panel[data-open] > a:nth-child(1) { transition-delay: 70ms; }
+.menu-panel[data-open] > a:nth-child(2) { transition-delay: 115ms; }
+.menu-panel[data-open] > a:nth-child(3) { transition-delay: 160ms; }
+.menu-panel[data-open] > a:nth-child(4) { transition-delay: 205ms; }
+.menu-panel[data-open] > a:nth-child(n + 5) { transition-delay: 250ms; }
+.menu-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 0s linear 300ms;
+}
+.menu-backdrop[data-open] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 400ms ease,
+    visibility 0s;
+}
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 10px;
+}
+.menu-icon > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 360ms var(--ease-out),
+    opacity 200ms ease;
+}
+.menu-icon > span:nth-child(1) { top: 0; }
+.menu-icon > span:nth-child(2) { top: 4px; }
+.menu-icon > span:nth-child(3) { top: 8px; }
+[aria-expanded="true"] > .menu-icon > span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+[aria-expanded="true"] > .menu-icon > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+[aria-expanded="true"] > .menu-icon > span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
+/* Page changes (website, client app, coach dashboard). The header and bottom tabs stay put.
+   Browsers without view transitions just switch pages. */
+::view-transition {
+  pointer-events: none;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A smooth slide in from the side. In the client app and coach dashboard, going back (a tab to the
+   left, a back link) slides the other way: see SlideDirection. */
+::view-transition-old(.slide-out) {
+  animation:
+    130ms ease-in both vt-fade-out,
+    200ms ease-in both vt-slide-out;
+}
+::view-transition-new(.slide-in) {
+  animation:
+    300ms var(--ease-out) 100ms both vt-fade-in,
+    560ms var(--ease-drawer) 60ms both vt-slide-in;
+}
+@keyframes vt-slide-in {
+  from {
+    transform: translateX(36px);
+  }
+}
+@keyframes vt-slide-out {
+  to {
+    transform: translateX(-20px);
+  }
+}
+html[data-slide="back"]::view-transition-old(.slide-out) {
+  animation-name: vt-fade-out, vt-slide-out-back;
+}
+html[data-slide="back"]::view-transition-new(.slide-in) {
+  animation-name: vt-fade-in, vt-slide-in-back;
+}
+@keyframes vt-slide-in-back {
+  from {
+    transform: translateX(-36px);
+  }
+}
+@keyframes vt-slide-out-back {
+  to {
+    transform: translateX(20px);
+  }
+}
+::view-transition-group(site-header),
+::view-transition-group(portal-header),
+::view-transition-group(portal-nav) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(portal-header),
+::view-transition-old(portal-nav) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(portal-header),
+::view-transition-new(portal-nav) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
