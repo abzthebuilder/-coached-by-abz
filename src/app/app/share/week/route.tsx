@@ -19,7 +19,7 @@ const kg = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 2 }
 
 const GOLD = "#d4af37";
 const BONE = "#f4efe4";
-const MUTE = "#b4aea3";
+const MUTE = "#cfc9bd";
 
 function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
   return (

@@ -10,7 +10,7 @@ export default async function GetStarted() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 md:pt-20">
       <h1 className="heading text-[3.25rem] sm:text-7xl">Ready when you are</h1>
-      <p className="mt-5 text-lg leading-relaxed text-soft">
+      <p className="mt-5 text-lg leading-relaxed text-mute">
         <strong className="font-semibold text-bone">Online coaching starts with a short application</strong> so I can understand
         your goals, your training history and your schedule. I&apos;ll get back to you personally.
       </p>

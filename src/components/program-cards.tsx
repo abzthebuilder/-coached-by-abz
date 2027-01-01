@@ -36,7 +36,7 @@ export function ProgramCards({ links }: { links: SiteLinks }) {
               )}
               <ul className="grid gap-x-10 sm:grid-cols-2">
                 {p.features.map((f) => (
-                  <li key={f} className="flex gap-3 border-t border-line py-3 text-[15px] text-soft">
+                  <li key={f} className="flex gap-3 border-t border-line py-3 text-[15px] text-mute">
                     <Tick className="-mt-px" />
                     <span>{f}</span>
                   </li>
@@ -67,7 +67,7 @@ export function ProgramsSection({ links, className }: { links: SiteLinks; classN
       <h2 id="programmes-title" className={H2}>
         Choose your programme
       </h2>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mute">
         <strong className="font-semibold text-bone">
           Every programme includes my premium coaching app, a plan built for you, and weekly check-ins and 1:1 calls with me.
         </strong>{" "}

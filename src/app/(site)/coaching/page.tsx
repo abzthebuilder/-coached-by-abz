@@ -14,7 +14,7 @@ export default async function Coaching() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:pb-24 md:pt-20">
       <h1 className="heading text-[3.5rem] sm:text-7xl">Online coaching</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mute">
         <strong className="font-semibold text-bone">
           A plan built for you, a coach who keeps you accountable and an app that shows you it&apos;s working.
         </strong>{" "}
@@ -67,7 +67,7 @@ export default async function Coaching() {
                   <path d="M8 2v12M2 8h12" />
                 </svg>
               </summary>
-              <p className="max-w-xl pb-6 leading-relaxed text-soft">{f.a}</p>
+              <p className="max-w-xl pb-6 leading-relaxed text-mute">{f.a}</p>
             </details>
           ))}
         </div>

@@ -3,11 +3,11 @@ import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { AppTour } from "@/components/app-tour";
-import { Columns, Emph, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
+import { Emph, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { SiteSchema } from "@/components/site-schema";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
-import { appTour, audiences, expectations, fit, hero, photos, services, steps, story } from "@/content/site";
+import { appTour, audiences, fit, hero, photos, services, steps, story } from "@/content/site";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -33,7 +33,7 @@ export default async function Home() {
                 </span>
               ))}
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-soft md:text-lg">
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-mute md:text-lg">
               <Emph text={hero.lead} />
             </p>
             <CtaButtons links={links} secondary={{ href: "#programmes", label: "See the programmes" }} className="mt-8" />
@@ -59,8 +59,8 @@ export default async function Home() {
           <GymPhoto photo={photos.about} className="aspect-square" />
           <div className="reveal px-4 pb-16 pt-10 md:p-0">
             <h2 className={H2}>{story.title}</h2>
-            <p className="mt-6 leading-relaxed text-soft">{story.paragraphs[0]}</p>
-            <p className="mt-4 leading-relaxed text-soft">{story.paragraphs[1]}</p>
+            <p className="mt-6 leading-relaxed text-mute">{story.paragraphs[0]}</p>
+            <p className="mt-4 leading-relaxed text-mute">{story.paragraphs[1]}</p>
             <Link
               href="/about"
               className="mt-6 inline-flex min-h-11 items-center font-semibold text-bone underline decoration-gold/60 underline-offset-8 hover:text-gold"
@@ -98,16 +98,8 @@ export default async function Home() {
 
       <ResultsSection className="pt-0 md:pt-0" />
 
-      {/* What to expect */}
-      <section className="bg-char">
-        <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
-          <h2 className={cx(H2, "max-w-2xl")}>Coaching that keeps you on track</h2>
-          <Columns items={expectations} className="reveal mt-10 lg:grid-cols-4" />
-        </div>
-      </section>
-
-      {/* Getting started */}
-      <section className={cx("mx-auto max-w-6xl px-4 pb-16 md:py-28", banner ? "grid gap-10 md:grid-cols-2 md:gap-16" : "pt-16")}>
+      {/* Getting started: follows the programmes on the same background, so it shares their bottom spacing */}
+      <section className={cx("mx-auto max-w-6xl px-4 pb-16 md:pb-28", banner && "grid gap-10 md:grid-cols-2 md:gap-16")}>
         <GymPhoto photo={photos.banner} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[640px]" />
         <div className="reveal md:self-center">
           <h2 className={H2}>Three simple steps</h2>

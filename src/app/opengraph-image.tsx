@@ -23,7 +23,7 @@ export default async function OpenGraphImage() {
             <span>LOSE FAT.</span>
             <span style={{ color: "#d4af37" }}>GET STRONGER.</span>
           </div>
-          <div style={{ display: "flex", marginTop: 40, fontSize: 30, color: "#b4aea3", letterSpacing: 4 }}>ONLINE COACHING</div>
+          <div style={{ display: "flex", marginTop: 40, fontSize: 30, color: "#cfc9bd", letterSpacing: 4 }}>ONLINE COACHING</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={heroSrc} width={420} height={630} style={{ objectFit: "cover", objectPosition: "50% 40%" }} alt="" />

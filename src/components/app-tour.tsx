@@ -33,7 +33,7 @@ export function AppTour({ tour, className }: { tour: typeof Tour; className?: st
           <span className="block">{tour.title[0]}</span>
           <span className="block text-gold">{tour.title[1]}</span>
         </h2>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute">
           <Emph text={tour.lead} />
         </p>
 
@@ -74,7 +74,7 @@ export function AppTour({ tour, className }: { tour: typeof Tour; className?: st
             <h3 className="text-xl font-semibold leading-snug text-bone sm:text-2xl">{tab.title}</h3>
             <ul className="mt-4 space-y-3">
               {tab.points.map((p) => (
-                <li key={p} className="flex gap-3.5 text-soft">
+                <li key={p} className="flex gap-3.5 text-mute">
                   <Tick className="mt-px" />
                   <span>
                     <Emph text={p} />

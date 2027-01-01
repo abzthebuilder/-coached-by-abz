@@ -14,7 +14,7 @@ export default async function About() {
         <div>
           <h1 className="heading text-5xl sm:text-7xl">{story.title}</h1>
           {story.paragraphs.map((p) => (
-            <p key={p} className="mt-5 text-lg leading-relaxed text-soft">
+            <p key={p} className="mt-5 text-lg leading-relaxed text-mute">
               {p}
             </p>
           ))}

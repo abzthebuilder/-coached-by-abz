@@ -63,7 +63,7 @@ export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: st
           <h3 className={SMALL_TITLE}>This is for you if</h3>
           <ul className="mt-5 space-y-4">
             {fit.yes.map((t) => (
-              <li key={t} className="flex gap-3.5 text-soft">
+              <li key={t} className="flex gap-3.5 text-mute">
                 <Tick className="mt-px" />
                 <span>
                   <Emph text={t} />
@@ -76,7 +76,7 @@ export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: st
           <h3 className={SMALL_TITLE}>It&apos;s not for you if</h3>
           <ul className="mt-5 space-y-4">
             {fit.no.map((t) => (
-              <li key={t} className="flex gap-3.5 text-soft">
+              <li key={t} className="flex gap-3.5 text-mute">
                 <Cross className="mt-px" />
                 <span>
                   <Emph text={t} />
@@ -95,7 +95,7 @@ export function PointList({ points, className }: { points: string[]; className?:
   return (
     <ul className={cx("divide-y divide-line border-y border-line", className)}>
       {points.map((p) => (
-        <li key={p} className="flex gap-4 py-3.5 text-soft">
+        <li key={p} className="flex gap-4 py-3.5 text-mute">
           <Tick className="mt-px" />
           <span>
             <Emph text={p} />
@@ -129,7 +129,7 @@ export function Rows({
           )}
           <div>
             <Heading className={SMALL_TITLE}>{it.title}</Heading>
-            <p className="mt-2 max-w-xl leading-relaxed text-soft">{it.body}</p>
+            <p className="mt-2 max-w-xl leading-relaxed text-mute">{it.body}</p>
           </div>
         </li>
       ))}
@@ -144,7 +144,7 @@ export function Columns({ items, className, headingAs: Heading = "h3" }: { items
       {items.map((it) => (
         <li key={it.title} className="border-t border-gold/50 pt-4">
           <Heading className={SMALL_TITLE}>{it.title}</Heading>
-          <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-soft">{it.body}</p>
+          <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-mute">{it.body}</p>
         </li>
       ))}
     </ul>

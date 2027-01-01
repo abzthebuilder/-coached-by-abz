@@ -12,8 +12,7 @@
   --color-gold-bright: #e8c75a;
   --color-gold-dim: #8c7426;
   --color-bone: #f4efe4;
-  --color-mute: #b4aea3;
-  --color-soft: #cfc9bd; /* website body text: lighter than mute, so paragraphs and points don't look flat */
+  --color-mute: #cfc9bd; /* secondary text everywhere (site, client app, coach): light enough not to look flat; hierarchy comes from weight */
   --color-faint: #918b80; /* readable small print: 5:1+ on every card colour it's used on */
   --color-off: #6f6556;
   --color-good: #d4af37;
