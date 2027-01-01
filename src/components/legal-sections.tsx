@@ -24,14 +24,14 @@ export function LegalSections({ sections }: { sections: Section[] }) {
         <section key={s.heading}>
           <h2 className="text-xl font-semibold text-bone">{s.heading}</h2>
           {s.paragraphs?.map((p) => (
-            <p key={p} className="mt-3 leading-relaxed text-mute">
+            <p key={p} className="mt-3 leading-relaxed text-soft">
               {withEmail(p)}
             </p>
           ))}
           {s.bullets && (
             <ul className="mt-3 space-y-2.5">
               {s.bullets.map((b) => (
-                <li key={b} className="flex gap-3 text-mute">
+                <li key={b} className="flex gap-3 text-soft">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
                   <span>{withEmail(b)}</span>
                 </li>

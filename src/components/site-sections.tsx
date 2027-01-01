@@ -7,20 +7,46 @@ export const SMALL_TITLE = "text-lg font-semibold leading-snug text-bone text-ba
 /** Section headings on the public site. */
 export const H2 = "heading text-[2.625rem] sm:text-6xl";
 
+/**
+ * Website wording can mark its key words with **double stars**; they show bold and near-white so a line can be
+ * skimmed. React escapes the text, so this never turns wording into HTML.
+ */
+export function Emph({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className="font-semibold text-bone">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** A gold tick in a soft gold circle, lined up with the first line of the text beside it. */
 export function Tick({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      className={cx("h-4 w-4 shrink-0 text-gold", className)}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m2.5 8.5 3.5 3.5 7.5-8" />
-    </svg>
+    <span aria-hidden className={cx("inline-flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold", className)}>
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m2.5 8.5 3.5 3.5 7.5-8" />
+      </svg>
+    </span>
+  );
+}
+
+/** The quieter partner to Tick, for "not for you" points. */
+export function Cross({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cx("inline-flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full bg-bone/[0.07] text-faint", className)}>
+      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+        <path d="m4 4 8 8M12 4l-8 8" />
+      </svg>
+    </span>
   );
 }
 
@@ -37,9 +63,11 @@ export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: st
           <h3 className={SMALL_TITLE}>This is for you if</h3>
           <ul className="mt-5 space-y-4">
             {fit.yes.map((t) => (
-              <li key={t} className="flex gap-3.5 text-mute">
-                <Tick className="mt-1" />
-                <span>{t}</span>
+              <li key={t} className="flex gap-3.5 text-soft">
+                <Tick className="mt-px" />
+                <span>
+                  <Emph text={t} />
+                </span>
               </li>
             ))}
           </ul>
@@ -48,11 +76,11 @@ export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: st
           <h3 className={SMALL_TITLE}>It&apos;s not for you if</h3>
           <ul className="mt-5 space-y-4">
             {fit.no.map((t) => (
-              <li key={t} className="flex gap-3.5 text-mute">
-                <svg aria-hidden viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 text-faint" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <path d="m4 4 8 8M12 4l-8 8" />
-                </svg>
-                <span>{t}</span>
+              <li key={t} className="flex gap-3.5 text-soft">
+                <Cross className="mt-px" />
+                <span>
+                  <Emph text={t} />
+                </span>
               </li>
             ))}
           </ul>
@@ -67,9 +95,11 @@ export function PointList({ points, className }: { points: string[]; className?:
   return (
     <ul className={cx("divide-y divide-line border-y border-line", className)}>
       {points.map((p) => (
-        <li key={p} className="flex gap-4 py-3.5 text-mute">
-          <Tick className="mt-1" />
-          <span>{p}</span>
+        <li key={p} className="flex gap-4 py-3.5 text-soft">
+          <Tick className="mt-px" />
+          <span>
+            <Emph text={p} />
+          </span>
         </li>
       ))}
     </ul>
@@ -99,7 +129,7 @@ export function Rows({
           )}
           <div>
             <Heading className={SMALL_TITLE}>{it.title}</Heading>
-            <p className="mt-2 max-w-xl leading-relaxed text-mute">{it.body}</p>
+            <p className="mt-2 max-w-xl leading-relaxed text-soft">{it.body}</p>
           </div>
         </li>
       ))}
@@ -114,7 +144,7 @@ export function Columns({ items, className, headingAs: Heading = "h3" }: { items
       {items.map((it) => (
         <li key={it.title} className="border-t border-gold/50 pt-4">
           <Heading className={SMALL_TITLE}>{it.title}</Heading>
-          <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-mute">{it.body}</p>
+          <p className="mt-2 text-[15px] leading-normal sm:leading-relaxed text-soft">{it.body}</p>
         </li>
       ))}
     </ul>

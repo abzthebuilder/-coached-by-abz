@@ -10,9 +10,9 @@ export default async function GetStarted() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 md:pt-20">
       <h1 className="heading text-[3.25rem] sm:text-7xl">Ready when you are</h1>
-      <p className="mt-5 text-lg leading-relaxed text-mute">
-        Online coaching starts with a short application so I can understand your goals, your training history and your
-        schedule. I&apos;ll get back to you personally.
+      <p className="mt-5 text-lg leading-relaxed text-soft">
+        <strong className="font-semibold text-bone">Online coaching starts with a short application</strong> so I can understand
+        your goals, your training history and your schedule. I&apos;ll get back to you personally.
       </p>
       <GymPhoto photo={photos.banner} optional priority className="-mx-4 mt-8 aspect-[4/5] sm:mx-0 sm:aspect-[3/2]" sizes="(min-width: 768px) 768px, 100vw" />
       <div className="mt-10">

@@ -3,7 +3,7 @@ import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { AppTour } from "@/components/app-tour";
-import { Columns, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
+import { Columns, Emph, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { SiteSchema } from "@/components/site-schema";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
@@ -33,7 +33,9 @@ export default async function Home() {
                 </span>
               ))}
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-mute md:text-lg">{hero.lead}</p>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-soft md:text-lg">
+              <Emph text={hero.lead} />
+            </p>
             <CtaButtons links={links} secondary={{ href: "#programmes", label: "See the programmes" }} className="mt-8" />
           </div>
         </div>
@@ -57,8 +59,8 @@ export default async function Home() {
           <GymPhoto photo={photos.about} className="aspect-square" />
           <div className="reveal px-4 pb-16 pt-10 md:p-0">
             <h2 className={H2}>{story.title}</h2>
-            <p className="mt-6 leading-relaxed text-mute">{story.paragraphs[0]}</p>
-            <p className="mt-4 leading-relaxed text-mute">{story.paragraphs[1]}</p>
+            <p className="mt-6 leading-relaxed text-soft">{story.paragraphs[0]}</p>
+            <p className="mt-4 leading-relaxed text-soft">{story.paragraphs[1]}</p>
             <Link
               href="/about"
               className="mt-6 inline-flex min-h-11 items-center font-semibold text-bone underline decoration-gold/60 underline-offset-8 hover:text-gold"

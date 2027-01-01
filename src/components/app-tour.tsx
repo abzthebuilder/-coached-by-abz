@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { appTour as Tour } from "@/content/site";
 import { ICONS } from "./portal-nav";
-import { H2, Tick } from "./site-sections";
+import { Emph, H2, Tick } from "./site-sections";
 import { cx } from "./ui";
 
 /**
@@ -33,7 +33,9 @@ export function AppTour({ tour, className }: { tour: typeof Tour; className?: st
           <span className="block">{tour.title[0]}</span>
           <span className="block text-gold">{tour.title[1]}</span>
         </h2>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute">{tour.lead}</p>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
+          <Emph text={tour.lead} />
+        </p>
 
         {/* The same five tabs, icons and order as the bar at the bottom of the app. */}
         <div role="tablist" aria-label="App screens" onKeyDown={onKeyDown} className="mt-9 grid max-w-md grid-cols-5 border-y border-line">
@@ -72,9 +74,11 @@ export function AppTour({ tour, className }: { tour: typeof Tour; className?: st
             <h3 className="text-xl font-semibold leading-snug text-bone sm:text-2xl">{tab.title}</h3>
             <ul className="mt-4 space-y-3">
               {tab.points.map((p) => (
-                <li key={p} className="flex gap-3.5 text-mute">
-                  <Tick className="mt-1" />
-                  <span>{p}</span>
+                <li key={p} className="flex gap-3.5 text-soft">
+                  <Tick className="mt-px" />
+                  <span>
+                    <Emph text={p} />
+                  </span>
                 </li>
               ))}
             </ul>
