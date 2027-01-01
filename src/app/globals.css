@@ -538,6 +538,86 @@ select.field.field-tight {
   }
 }
 
+/* Website menu (phones): the panel slides down from under the header, the links glide in one
+   after another, the page behind dims, and the three lines turn into a cross. Closing reverses it. */
+.menu-panel {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(-10px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    clip-path 300ms var(--ease-drawer),
+    transform 300ms var(--ease-drawer),
+    opacity 200ms ease,
+    visibility 0s linear 300ms;
+}
+.menu-panel[data-open] {
+  clip-path: inset(0 0 -48px 0);
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    clip-path 480ms var(--ease-drawer),
+    transform 480ms var(--ease-drawer),
+    opacity 160ms ease,
+    visibility 0s;
+}
+.menu-panel > a {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 160ms ease,
+    transform 240ms var(--ease-out);
+}
+.menu-panel[data-open] > a {
+  opacity: 1;
+  transform: none;
+  transition-duration: 320ms, 480ms;
+}
+.menu-panel[data-open] > a:nth-child(1) { transition-delay: 70ms; }
+.menu-panel[data-open] > a:nth-child(2) { transition-delay: 115ms; }
+.menu-panel[data-open] > a:nth-child(3) { transition-delay: 160ms; }
+.menu-panel[data-open] > a:nth-child(4) { transition-delay: 205ms; }
+.menu-panel[data-open] > a:nth-child(n + 5) { transition-delay: 250ms; }
+.menu-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 0s linear 300ms;
+}
+.menu-backdrop[data-open] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 400ms ease,
+    visibility 0s;
+}
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 10px;
+}
+.menu-icon > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 360ms var(--ease-out),
+    opacity 200ms ease;
+}
+.menu-icon > span:nth-child(1) { top: 0; }
+.menu-icon > span:nth-child(2) { top: 4px; }
+.menu-icon > span:nth-child(3) { top: 8px; }
+[aria-expanded="true"] > .menu-icon > span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+[aria-expanded="true"] > .menu-icon > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+[aria-expanded="true"] > .menu-icon > span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
 /* Page changes in the portal: the new page eases up and in while the old one fades out.
    The header and bottom tabs stay put. Browsers without view transitions just switch pages. */
 ::view-transition {
@@ -566,15 +646,39 @@ select.field.field-tight {
     transform: translateY(10px);
   }
 }
+/* Website pages: a smooth slide in from the side. */
+::view-transition-old(.site-out) {
+  animation:
+    130ms ease-in both vt-fade-out,
+    200ms ease-in both vt-slide-out;
+}
+::view-transition-new(.site-in) {
+  animation:
+    300ms var(--ease-out) 100ms both vt-fade-in,
+    560ms var(--ease-drawer) 60ms both vt-slide-in;
+}
+@keyframes vt-slide-in {
+  from {
+    transform: translateX(36px);
+  }
+}
+@keyframes vt-slide-out {
+  to {
+    transform: translateX(-20px);
+  }
+}
+::view-transition-group(site-header),
 ::view-transition-group(portal-header),
 ::view-transition-group(portal-nav) {
   animation: none;
   z-index: 100;
 }
+::view-transition-old(site-header),
 ::view-transition-old(portal-header),
 ::view-transition-old(portal-nav) {
   display: none;
 }
+::view-transition-new(site-header),
 ::view-transition-new(portal-header),
 ::view-transition-new(portal-nav) {
   animation: none;

@@ -40,9 +40,14 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
+    // The page behind is dimmed, so it shouldn't scroll under your finger either.
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
+      root.style.overflow = before;
     };
   }, [open]);
 
@@ -55,31 +60,36 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-xl border border-line"
+        className="press flex h-11 w-11 items-center justify-center rounded-xl border border-line"
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          {open ? (
-            <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          ) : (
-            <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          )}
-        </svg>
+        {/* Three lines that turn into a cross (see .menu-icon in globals.css). */}
+        <span aria-hidden className="menu-icon">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
-      {open && (
-        <nav id="mobile-nav" aria-label="Menu" className="absolute inset-x-0 top-16 border-b border-line bg-ink px-4 pb-5 pt-2">
-          {items.map((i) => (
-            <SiteNavLink
-              key={i.href}
-              href={i.href}
-              onClick={() => setOpen(false)}
-              className="block border-b border-line/60 py-4 heading text-2xl last:border-0"
-              activeClassName="text-gold"
-            >
-              {i.label}
-            </SiteNavLink>
-          ))}
-        </nav>
-      )}
+      {/* Always rendered so it can slide closed as well as open; inert while closed, so it can't be reached. */}
+      <div aria-hidden data-open={open || undefined} className="menu-backdrop absolute inset-x-0 top-16 h-dvh bg-ink/60" onPointerDown={() => setOpen(false)} />
+      <nav
+        id="mobile-nav"
+        aria-label="Menu"
+        inert={!open}
+        data-open={open || undefined}
+        className="menu-panel absolute inset-x-0 top-16 border-b border-line bg-ink px-4 pb-5 pt-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)]"
+      >
+        {items.map((i) => (
+          <SiteNavLink
+            key={i.href}
+            href={i.href}
+            onClick={() => setOpen(false)}
+            className="block border-b border-line/60 py-4 heading text-2xl last:border-0"
+            activeClassName="text-gold"
+          >
+            {i.label}
+          </SiteNavLink>
+        ))}
+      </nav>
     </div>
   );
 }
