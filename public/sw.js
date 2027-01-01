@@ -2,7 +2,7 @@
 // and shows a branded "You're offline" page when a page can't load (no signal in the gym).
 // It never caches the app's pages, so the app always shows the latest version: the only thing kept on
 // the phone is that one offline page.
-const OFFLINE_CACHE = "abz-offline-v2";
+const OFFLINE_CACHE = "abz-offline-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
