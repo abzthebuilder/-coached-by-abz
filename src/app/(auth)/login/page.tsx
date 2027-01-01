@@ -5,8 +5,9 @@ import { loginAction } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Field } from "@/components/ui";
 import { PasswordField } from "@/components/password-field";
+import { pageDescriptions } from "@/content/site";
 
-export const metadata = { title: "Client Login" };
+export const metadata = { title: "Client Login", description: pageDescriptions.login };
 
 const CODE_NOTICE: Record<string, string> = {
   locked: "Too many wrong codes. Log in again with your password, then type the newest code from your app.",

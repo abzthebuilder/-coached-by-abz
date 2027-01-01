@@ -4,9 +4,9 @@ import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { Columns, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
-import { audiences, expectations, faqs, photos, services } from "@/content/site";
+import { audiences, expectations, faqs, pageDescriptions, photos, services } from "@/content/site";
 
-export const metadata = { title: "Coaching" };
+export const metadata = { title: "Coaching", description: pageDescriptions.coaching, alternates: { canonical: "/coaching" } };
 
 export default async function Coaching() {
   const links = await getSiteLinks();

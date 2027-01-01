@@ -8,6 +8,19 @@ export const social = {
   youtube: "Abz_thebuilder", // channel handle without the @; empty hides the link
 };
 
+// What Google results and link previews (WhatsApp, iMessage, Instagram) show under each page's name.
+// About 120–155 characters each, so Google doesn't cut them off. No prices.
+export const pageDescriptions = {
+  home: "Build muscle, lose fat and get stronger with online coaching from ABZ: a plan built for you, weekly 1:1 calls and check-ins, and my premium app.",
+  coaching:
+    "What's included: your own training plan, calorie and macro targets, weekly 1:1 calls and check-ins, and my premium app. Compare Transformation and Elite.",
+  about:
+    "How ABZ went from a skinny 15-year-old training in a calisthenics park to coaching others to build muscle, get stronger and feel confident.",
+  getStarted:
+    "How online coaching with ABZ starts: a short application about your goals, training history and schedule, then a personal reply from me.",
+  login: "Log in to your Coached by ABZ app for your plan, targets, check-ins and messages.",
+};
+
 export type Photo = { file: string; alt: string; position?: string };
 
 export const photos: Record<"hero" | "about" | "online" | "gym" | "banner", Photo> = {

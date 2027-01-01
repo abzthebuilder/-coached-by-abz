@@ -26,3 +26,8 @@ export function SiteNavLink({
     </Link>
   );
 }
+
+/** Leaves something out on one page, e.g. the header's Apply button on the application itself. */
+export function HideOnPage({ path, children }: { path: string; children: ReactNode }) {
+  return usePathname() === path ? null : <>{children}</>;
+}

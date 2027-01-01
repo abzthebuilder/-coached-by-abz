@@ -1,7 +1,7 @@
 import { PRIVACY_UPDATED, privacySections } from "@/content/privacy";
 import { LegalSections } from "@/components/legal-sections";
 
-export const metadata = { title: "Privacy policy", description: "How Coached by ABZ collects, uses and protects your information." };
+export const metadata = { title: "Privacy policy", description: "How Coached by ABZ collects, uses and protects your information.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (

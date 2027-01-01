@@ -4,6 +4,7 @@ import { LegalSections } from "@/components/legal-sections";
 export const metadata = {
   title: "Terms and health disclaimer",
   description: "The terms for Coached by ABZ online coaching, and important health guidance.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {

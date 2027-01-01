@@ -6,7 +6,7 @@ import { ButtonLink, Logo, cx } from "./ui";
 import type { SiteLinks } from "@/lib/settings";
 import { social } from "@/content/site";
 import { MobileMenu } from "./mobile-menu";
-import { SiteNavLink } from "./site-nav-link";
+import { HideOnPage, SiteNavLink } from "./site-nav-link";
 
 const NAV = [
   { href: "/coaching", label: "Coaching" },
@@ -32,10 +32,15 @@ export function SiteHeader({ links }: { links: SiteLinks }) {
               {n.label}
             </SiteNavLink>
           ))}
-          <ApplyLink links={links} className="ml-2 min-h-11! px-5 text-sm" />
+          {/* On the application itself the button would only reload the page you're on. */}
+          <HideOnPage path="/apply">
+            <ApplyLink links={links} className="ml-2 min-h-11! px-5 text-sm" />
+          </HideOnPage>
         </nav>
         <div className="flex items-center gap-2 md:hidden">
-          <ApplyLink links={links} className="min-h-11! px-4 text-sm max-[359px]:hidden" />
+          <HideOnPage path="/apply">
+            <ApplyLink links={links} className="min-h-11! px-4 text-sm max-[359px]:hidden" />
+          </HideOnPage>
           <MobileMenu items={[...NAV, { href: "/login", label: "Client Login" }]} />
         </div>
       </div>

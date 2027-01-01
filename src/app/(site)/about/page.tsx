@@ -1,9 +1,9 @@
 import { CtaButtons, GymPhoto } from "@/components/site-chrome";
 import { Columns } from "@/components/site-sections";
 import { getSiteLinks } from "@/lib/settings";
-import { outcomes, photos, story } from "@/content/site";
+import { outcomes, pageDescriptions, photos, story } from "@/content/site";
 
-export const metadata = { title: "About" };
+export const metadata = { title: "About", description: pageDescriptions.about, alternates: { canonical: "/about" } };
 
 export default async function About() {
   const links = await getSiteLinks();

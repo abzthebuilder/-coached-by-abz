@@ -4,6 +4,7 @@ import { ApplyForm } from "@/components/apply-form";
 export const metadata = {
   title: "Apply for online coaching",
   description: "Apply for online coaching with ABZ. Tell me about your goals and I'll get back to you personally.",
+  alternates: { canonical: "/apply" },
 };
 
 export default async function Apply({ searchParams }: { searchParams: Promise<{ sent?: string; program?: string }> }) {

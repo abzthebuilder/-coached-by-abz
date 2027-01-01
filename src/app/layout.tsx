@@ -4,6 +4,7 @@ import { headingFont } from "./fonts";
 import "./globals.css";
 import { splashStartupImages } from "@/lib/splash";
 import { publicBaseUrl } from "@/lib/url";
+import { pageDescriptions } from "@/content/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -19,8 +20,7 @@ function siteBase(): URL {
 
 export const metadata: Metadata = {
   title: { default: "Coached by ABZ | Online coaching", template: "%s | Coached by ABZ" },
-  description:
-    "Build muscle, lose fat, get stronger and feel more confident with online coaching from ABZ.",
+  description: pageDescriptions.home,
   metadataBase: siteBase(),
   appleWebApp: { capable: true, title: "ABZ", statusBarStyle: "black", startupImage: splashStartupImages },
   openGraph: { type: "website", siteName: "Coached by ABZ" },

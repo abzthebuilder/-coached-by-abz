@@ -3,15 +3,19 @@ import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
 import { Columns, H2, PointList, Rows } from "@/components/site-sections";
+import { SiteSchema } from "@/components/site-schema";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
 import { audiences, expectations, hero, photos, services, steps, story } from "@/content/site";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const links = await getSiteLinks();
   const banner = hasPhoto(photos.banner);
   return (
     <>
+      <SiteSchema />
       {/* Hero: the photo runs to the edge of the screen and fades into the page. */}
       <section className="relative overflow-hidden">
         <div className="relative h-[52svh] max-h-[480px] min-h-[340px] md:absolute md:inset-y-0 md:right-0 md:h-auto md:max-h-none md:w-[56%] md:max-w-[58rem]">
