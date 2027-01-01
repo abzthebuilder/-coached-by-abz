@@ -14,13 +14,15 @@ export function ProgramCards({ links }: { links: SiteLinks }) {
             key={p.key}
             aria-labelledby={`programme-${p.key}`}
             className={cx(
-              "reveal grid gap-8 border px-5 py-7 sm:p-10 lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_1fr] lg:gap-x-14",
+              "reveal grid gap-8 border px-5 py-7 sm:p-10 lg:grid-cols-[1fr_1.5fr] lg:grid-rows-[auto_1fr] lg:gap-x-14",
               lead ? "border-gold/70 bg-char" : "border-line",
             )}
           >
-            <div>
+            {/* A size container, so the name can scale to the space it has (a word like TRANSFORMATION is about
+                6.7 times as wide as its font size and can't wrap). */}
+            <div className="@container min-w-0">
               {p.badge && <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{p.badge}</div>}
-              <h3 id={`programme-${p.key}`} className="heading mt-3 text-[2.5rem] leading-none min-[360px]:text-[2.75rem] sm:text-6xl">
+              <h3 id={`programme-${p.key}`} className="heading mt-3 text-[min(2.5rem,14.5cqi)] leading-none min-[360px]:text-[min(2.75rem,14.5cqi)] sm:text-[min(3.75rem,14.5cqi)]">
                 <span className="sr-only">ABZ </span>
                 {p.name}
               </h3>

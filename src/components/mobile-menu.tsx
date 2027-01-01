@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { SiteNavLink } from "./site-nav-link";
 import { useEffect, useRef, useState } from "react";
 
 export function MobileMenu({ items }: { items: { href: string; label: string }[] }) {
@@ -68,14 +68,15 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
       {open && (
         <nav id="mobile-nav" aria-label="Menu" className="absolute inset-x-0 top-16 border-b border-line bg-ink px-4 pb-5 pt-2">
           {items.map((i) => (
-            <Link
+            <SiteNavLink
               key={i.href}
               href={i.href}
               onClick={() => setOpen(false)}
               className="block border-b border-line/60 py-4 heading text-2xl last:border-0"
+              activeClassName="text-gold"
             >
               {i.label}
-            </Link>
+            </SiteNavLink>
           ))}
         </nav>
       )}

@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   // 90 is used for ABZ's own photos on the public site, so they stay sharp.
-  images: { qualities: [75, 90] },
+  images: { qualities: [75, 90], formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
       {

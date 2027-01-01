@@ -72,7 +72,7 @@ export function Rows({
 /** Short points side by side, each under a fine line. */
 export function Columns({ items, className, headingAs: Heading = "h3" }: { items: { title: string; body: string }[]; className?: string; headingAs?: "h2" | "h3" }) {
   return (
-    <ul className={cx("grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-8", className)}>
+    <ul className={cx("grid gap-x-5 gap-y-7 min-[30rem]:grid-cols-2 sm:gap-x-8 sm:gap-y-9", className)}>
       {items.map((it) => (
         <li key={it.title} className="border-t border-gold/50 pt-4">
           <Heading className={SMALL_TITLE}>{it.title}</Heading>

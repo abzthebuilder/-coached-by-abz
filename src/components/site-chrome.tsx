@@ -6,6 +6,7 @@ import { ButtonLink, Logo, cx } from "./ui";
 import type { SiteLinks } from "@/lib/settings";
 import { social } from "@/content/site";
 import { MobileMenu } from "./mobile-menu";
+import { SiteNavLink } from "./site-nav-link";
 
 const NAV = [
   { href: "/coaching", label: "Coaching" },
@@ -20,16 +21,18 @@ export function SiteHeader({ links }: { links: SiteLinks }) {
         <Link href="/" aria-label="Coached by ABZ home" className="flex min-h-11 items-center">
           <Logo site className="text-[1.625rem]" />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm md:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="flex min-h-11 items-center text-mute hover:text-bone">
+        <nav aria-label="Main" className="hidden items-center gap-5 text-sm md:flex">
+          {[...NAV, { href: "/login", label: "Client Login" }].map((n) => (
+            <SiteNavLink
+              key={n.href}
+              href={n.href}
+              className="flex min-h-11 min-w-11 items-center justify-center px-1 text-mute underline-offset-[10px] hover:text-bone"
+              activeClassName="text-bone underline decoration-gold decoration-2"
+            >
               {n.label}
-            </Link>
+            </SiteNavLink>
           ))}
-          <Link href="/login" className="flex min-h-11 items-center text-mute hover:text-bone">
-            Client Login
-          </Link>
-          <ApplyLink links={links} className="min-h-10! px-5 text-sm" />
+          <ApplyLink links={links} className="ml-2 min-h-11! px-5 text-sm" />
         </nav>
         <div className="flex items-center gap-2 md:hidden">
           <ApplyLink links={links} className="min-h-11! px-4 text-sm max-[359px]:hidden" />

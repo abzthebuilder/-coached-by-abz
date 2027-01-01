@@ -19,7 +19,7 @@ function withEmail(text: string) {
 /** Renders a list of headed sections (paragraphs and bullet points) for legal pages. */
 export function LegalSections({ sections }: { sections: Section[] }) {
   return (
-    <div className="space-y-10">
+    <div className="max-w-[34rem] space-y-10">
       {sections.map((s) => (
         <section key={s.heading}>
           <h2 className="text-xl font-semibold text-bone">{s.heading}</h2>

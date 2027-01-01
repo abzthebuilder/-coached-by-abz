@@ -125,6 +125,17 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* With a mouse, everything you can click shows the pointing hand (buttons don't by default). */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label:has(> input[type="radio"], > input[type="checkbox"]) {
+    cursor: pointer;
+  }
+}
+
 /* Reading comfort (UI review): text that runs over more than one line gets room to breathe (1.5 and up,
    where Tailwind's small sizes default to 1.33-1.43), headings break into even lines instead of leaving
    one word alone, and paragraphs avoid a lonely last word. Only the wrapping style is set, never whether
@@ -181,6 +192,11 @@ p.text-xs:not([class*="leading-"]) {
 /* A long name or address that doesn't fit ends in "…" until you tap in to edit it. */
 input.field {
   text-overflow: ellipsis;
+}
+/* Website and login pages: a linked section ("See the programmes") or a control reached with the keyboard
+   stops below the sticky header instead of underneath it. */
+html:has(.site) {
+  scroll-padding-top: 5rem;
 }
 /* Client app and coach dashboard: when the phone scrolls to a box being typed in (or a linked section),
    keep it clear of the sticky top bar and the bottom tab bar. */
