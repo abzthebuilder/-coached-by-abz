@@ -7,6 +7,7 @@ import { CommunityLink } from "@/components/community-link";
 import { Logo, SkipLink } from "@/components/ui";
 import { ServiceWorker } from "@/components/service-worker";
 import { CoachNav } from "@/components/coach-nav";
+import { SlideDirection } from "@/components/motion/slide-direction";
 import { PortalMenu, type MenuGroup } from "@/components/portal-menu";
 import { cookies } from "next/headers";
 import { NavTip } from "@/components/nav-tip";
@@ -67,6 +68,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
     <div className="portal-shell min-h-dvh">
       <SkipLink />
       <ServiceWorker />
+      <SlideDirection area="coach" />
       <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/90 backdrop-blur [view-transition-name:portal-header]">
         <div className="@container mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4">
           <Link href="/coach" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap">

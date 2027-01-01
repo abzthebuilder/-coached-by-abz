@@ -31,7 +31,7 @@ export default async function TemplateEdit({ params }: { params: Promise<{ id: s
           saveLabel="Save template"
         />
       </Card>
-      <form action={deleteTemplateAction} className="text-right">
+      <form action={deleteTemplateAction} className="text-right" data-slide-back>
         <input type="hidden" name="id" value={t.id} />
         <ConfirmButton message={`Delete the template "${t.name}"? This can't be undone. Plans already given to clients aren't affected.`} className="min-h-11 text-sm text-warn">
           Delete template

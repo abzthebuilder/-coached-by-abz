@@ -845,7 +845,7 @@ async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof req
         >
           Download their data (.zip)
         </a>
-        <div className="mt-6 rounded-xl border border-warn/40 p-4">
+        <div className="mt-6 rounded-xl border border-warn/40 p-4" data-slide-back>
           <h3 className="font-semibold text-warn">Delete client permanently</h3>
           <p className="mt-1 text-sm text-mute">
             Deletes their account, logs, check-ins, measurements and progress photos. This can&apos;t be undone. Download their data

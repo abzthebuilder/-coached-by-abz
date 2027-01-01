@@ -132,7 +132,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             <details className="rounded-2xl border border-warn/40 p-4">
               <summary className="cursor-pointer font-semibold text-warn">Delete application</summary>
               <p className="mt-2 text-sm text-mute">Use this for spam, or if {first} asks you to delete their details. It can&apos;t be undone.</p>
-              <form action={deleteLeadAction} className="mt-3">
+              <form action={deleteLeadAction} className="mt-3" data-slide-back>
                 <input type="hidden" name="id" value={lead.id} />
                 <button className="min-h-12 w-full rounded-xl border border-warn/50 font-semibold text-warn hover:bg-warn hover:text-ink">
                   Delete permanently

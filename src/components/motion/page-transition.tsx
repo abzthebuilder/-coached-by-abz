@@ -1,22 +1,21 @@
+"use client";
 import { ViewTransition, type ReactNode } from "react";
-
-/** Wraps each coach page so moving between pages eases the new one in (see .page-in in globals.css). */
-export function PageTransition({ children }: { children: ReactNode }) {
-  return (
-    <ViewTransition enter="page-in" exit="page-out" default="none">
-      {children}
-    </ViewTransition>
-  );
-}
+import { usePathname } from "next/navigation";
 
 /**
- * Website and client app: the new page slides in from the side while the old one fades; the header
- * (and the app's bottom tabs) stay put. In the app the direction follows where you're going
- * (see SlideDirection). Reduced motion, or a browser without view transitions, just switches pages.
+ * Website, client app and coach dashboard: the new page slides in from the side while the old one
+ * fades; the header (and the bottom tabs) stay put. In the app and dashboard the direction follows
+ * where you're going (see SlideDirection). Reduced motion, or a browser without view transitions,
+ * just switches pages.
+ *
+ * Keyed by the address so opening a page inside a section (a check-in, a client) slides too: a
+ * route template only changes between sections. One wrapper per page means the content appearing
+ * after a loading skeleton doesn't slide in a second time. Filters (?day=, ?status=) don't slide.
  */
 export function SlideTransition({ children }: { children: ReactNode }) {
+  const path = usePathname();
   return (
-    <ViewTransition enter="slide-in" exit="slide-out" default="none">
+    <ViewTransition key={path} enter="slide-in" exit="slide-out" default="none">
       <div>{children}</div>
     </ViewTransition>
   );

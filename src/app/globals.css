@@ -618,18 +618,10 @@ select.field.field-tight {
 [aria-expanded="true"] > .menu-icon > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
 [aria-expanded="true"] > .menu-icon > span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
 
-/* Page changes in the portal: the new page eases up and in while the old one fades out.
-   The header and bottom tabs stay put. Browsers without view transitions just switch pages. */
+/* Page changes (website, client app, coach dashboard). The header and bottom tabs stay put.
+   Browsers without view transitions just switch pages. */
 ::view-transition {
   pointer-events: none;
-}
-::view-transition-old(.page-out) {
-  animation: 140ms ease-in both vt-fade-out;
-}
-::view-transition-new(.page-in) {
-  animation:
-    260ms var(--ease-out) 60ms both vt-fade-in,
-    360ms var(--ease-out) both vt-rise;
 }
 @keyframes vt-fade-out {
   to {
@@ -641,13 +633,8 @@ select.field.field-tight {
     opacity: 0;
   }
 }
-@keyframes vt-rise {
-  from {
-    transform: translateY(10px);
-  }
-}
-/* Website and client app pages: a smooth slide in from the side. In the app, going back (a tab to
-   the left, a back link, the phone's back gesture) slides the other way: see SlideDirection. */
+/* A smooth slide in from the side. In the client app and coach dashboard, going back (a tab to the
+   left, a back link) slides the other way: see SlideDirection. */
 ::view-transition-old(.slide-out) {
   animation:
     130ms ease-in both vt-fade-out,
