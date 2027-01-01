@@ -646,13 +646,14 @@ select.field.field-tight {
     transform: translateY(10px);
   }
 }
-/* Website pages: a smooth slide in from the side. */
-::view-transition-old(.site-out) {
+/* Website and client app pages: a smooth slide in from the side. In the app, going back (a tab to
+   the left, a back link, the phone's back gesture) slides the other way: see SlideDirection. */
+::view-transition-old(.slide-out) {
   animation:
     130ms ease-in both vt-fade-out,
     200ms ease-in both vt-slide-out;
 }
-::view-transition-new(.site-in) {
+::view-transition-new(.slide-in) {
   animation:
     300ms var(--ease-out) 100ms both vt-fade-in,
     560ms var(--ease-drawer) 60ms both vt-slide-in;
@@ -665,6 +666,22 @@ select.field.field-tight {
 @keyframes vt-slide-out {
   to {
     transform: translateX(-20px);
+  }
+}
+html[data-slide="back"]::view-transition-old(.slide-out) {
+  animation-name: vt-fade-out, vt-slide-out-back;
+}
+html[data-slide="back"]::view-transition-new(.slide-in) {
+  animation-name: vt-fade-in, vt-slide-in-back;
+}
+@keyframes vt-slide-in-back {
+  from {
+    transform: translateX(-36px);
+  }
+}
+@keyframes vt-slide-out-back {
+  to {
+    transform: translateX(20px);
   }
 }
 ::view-transition-group(site-header),

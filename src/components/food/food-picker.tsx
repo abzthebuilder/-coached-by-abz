@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { setSlide } from "@/components/motion/slide-direction";
 import { ChevronLeft } from "@/components/icons";
 import { addFoodEntryAction, createCustomFoodAction, quickAddAction } from "@/app/actions/client";
 import { FormMessage, PendingProvider, SubmitButton, useKeepAction } from "@/components/form";
@@ -32,6 +33,7 @@ export function FoodPicker({ day, meal, mealName, recent }: { day: string; meal:
   const [barcode, setBarcode] = useState("");
   const back = `/app/nutrition?day=${day}`;
   const done = useCallback(() => {
+    setSlide("back"); // returning to the diary
     router.push(`${back}&added=1`);
     router.refresh();
   }, [router, back]);
