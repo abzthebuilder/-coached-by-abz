@@ -27,7 +27,7 @@ export default async function CheckIns({ searchParams }: { searchParams: Promise
         <section
           role="status"
           aria-labelledby="sent-title"
-          className="flex items-start gap-4 rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+          className="flex items-start gap-4 rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-gold)_16%,transparent),transparent_60%)] p-5"
         >
           <CoachAvatar size={52} className="ring-2" />
           <div className="min-w-0">

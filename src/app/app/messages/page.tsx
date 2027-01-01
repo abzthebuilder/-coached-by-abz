@@ -20,7 +20,7 @@ export default async function Messages() {
         otherName="ABZ"
         emptyText="No messages yet. Ask ABZ anything, any time."
         empty={
-          <div className="flex flex-col items-center rounded-3xl border border-gold/30 bg-char bg-[radial-gradient(100%_80%_at_50%_0%,rgb(212_175_55/0.14),transparent_70%)] px-6 py-8 text-center">
+          <div className="flex flex-col items-center rounded-3xl border border-gold/30 bg-char bg-[radial-gradient(100%_80%_at_50%_0%,color-mix(in_oklab,var(--color-gold)_14%,transparent),transparent_70%)] px-6 py-8 text-center">
             <CoachAvatar size={80} className="ring-2" />
             <h2 className="mt-4 font-display text-2xl uppercase leading-tight">Message me any time</h2>
             <p className="mt-2 max-w-xs text-sm text-mute">

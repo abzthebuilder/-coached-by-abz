@@ -72,7 +72,7 @@ export function ShareWeek({ hasData, autoOpen = false }: { hasData: boolean; aut
             {hasData ? "Post your week to your Instagram Story" : "Log a workout or your steps this week, then share it here"}
           </span>
         </span>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
           <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
         </svg>
       </button>

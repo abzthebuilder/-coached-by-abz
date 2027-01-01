@@ -236,7 +236,7 @@ export function GymPhoto({
         <div
           role="img"
           aria-label={photo.alt}
-          className="absolute inset-0 flex items-end bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.28),transparent_60%),linear-gradient(160deg,var(--color-char-2),var(--color-ink))] p-5"
+          className="absolute inset-0 flex items-end bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--color-gold)_28%,transparent),transparent_60%),linear-gradient(160deg,var(--color-char-2),var(--color-ink))] p-5"
         >
           <span className="font-display text-6xl uppercase leading-none text-gold/20">ABZ</span>
         </div>

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { anton } from "@/lib/brand-font";
+import { GOLD } from "@/lib/brand";
 
 // The preview card shown when the site link is shared (Instagram, WhatsApp, iMessage…). Generated at build time.
 export const alt = "Coached by ABZ: build muscle, lose fat, get stronger";
@@ -16,12 +17,12 @@ export default async function OpenGraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#0b0a08", fontFamily: "Anton" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px" }}>
           <div style={{ display: "flex", fontSize: 40, color: "#f4efe4", letterSpacing: 1 }}>
-            COACHED BY&nbsp;<span style={{ color: "#d4af37" }}>ABZ</span>
+            COACHED BY&nbsp;<span style={{ color: GOLD }}>ABZ</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: 36, fontSize: 84, lineHeight: 1, color: "#f4efe4" }}>
             <span>BUILD MUSCLE.</span>
             <span>LOSE FAT.</span>
-            <span style={{ color: "#d4af37" }}>GET STRONGER.</span>
+            <span style={{ color: GOLD }}>GET STRONGER.</span>
           </div>
           <div style={{ display: "flex", marginTop: 40, fontSize: 30, color: "#cfc9bd", letterSpacing: 4 }}>ONLINE COACHING</div>
         </div>

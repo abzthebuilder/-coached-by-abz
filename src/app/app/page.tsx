@@ -81,7 +81,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       aria-labelledby="next-workout"
       className={cx(
         hero
-          ? "relative overflow-hidden rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+          ? "relative overflow-hidden rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-gold)_16%,transparent),transparent_60%)] p-5"
           : "rounded-2xl border border-line/70 bg-char p-4 sm:p-5",
       )}
     >
@@ -170,7 +170,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       {checkInDue ? (
         <section
           aria-labelledby="checkin-due"
-          className="relative overflow-hidden rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+          className="relative overflow-hidden rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-gold)_16%,transparent),transparent_60%)] p-5"
         >
           <div className="eyebrow mb-1">{freq} check-in</div>
           <h2 id="checkin-due" className="font-display text-4xl uppercase leading-tight">

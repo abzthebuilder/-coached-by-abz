@@ -1,5 +1,6 @@
 // Branded emails. They never include health information: only a short note and a link to log in.
 import type { Email } from "./email";
+import { GOLD } from "./brand";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const first = (name: string) => name.trim().split(/\s+/)[0] || "there";
@@ -23,7 +24,7 @@ function layout(
   const signature = signed
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:2px 0 8px"><tr>${
         origin
-          ? `<td style="padding-right:12px"><img src="${esc(origin)}/images/abz-avatar.jpg" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border-radius:20px;border:1px solid #d4af37"></td>`
+          ? `<td style="padding-right:12px"><img src="${esc(origin)}/images/abz-avatar.jpg" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border-radius:20px;border:1px solid ${GOLD}"></td>`
           : ""
       }<td style="font-size:15px;line-height:1.3;color:#f4efe4;font-weight:700">ABZ<br><span style="font-weight:400;font-size:13px;color:#918b80">Your coach</span></td></tr></table>`
     : "";
@@ -31,9 +32,9 @@ function layout(
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0a08;padding:32px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#161411;border:1px solid #312e28;border-radius:16px">
-<tr><td style="padding:28px 28px 8px;font-size:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Coached by <span style="color:#d4af37">ABZ</span></td></tr>
+<tr><td style="padding:28px 28px 8px;font-size:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Coached by <span style="color:${GOLD}">ABZ</span></td></tr>
 <tr><td style="padding:8px 28px;font-size:16px;line-height:1.55;color:#d6d0c4">${lines.map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join("")}${signature}</td></tr>
-<tr><td style="padding:6px 28px 28px"><a href="${esc(cta.url)}" style="display:inline-block;background:#d4af37;color:#0b0a08;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">${esc(cta.label)}</a>
+<tr><td style="padding:6px 28px 28px"><a href="${esc(cta.url)}" style="display:inline-block;background:${GOLD};color:#0b0a08;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">${esc(cta.label)}</a>
 ${footnote ? `<p style="margin:18px 0 0;font-size:13px;color:#918b80">${esc(footnote)}</p>` : ""}</td></tr>
 </table>
 <p style="margin:16px 0 0;font-size:12px;color:#6b6b6b">Coached by ABZ</p>

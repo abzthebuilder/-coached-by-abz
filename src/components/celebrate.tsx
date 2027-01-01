@@ -74,7 +74,7 @@ export function CelebrationHost() {
         <div
           key={`${current.kind}-${current.title}-${current.detail}`}
           data-leaving={leaving ? "" : undefined}
-          className="celebrate pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border border-gold/60 bg-char shadow-[0_16px_40px_rgba(0,0,0,0.75),0_0_32px_-6px_rgba(212,175,55,0.5)]"
+          className="celebrate pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border border-gold/60 bg-char shadow-[0_16px_40px_rgba(0,0,0,0.75),0_0_32px_-6px_color-mix(in_oklab,var(--color-gold)_50%,transparent)]"
         >
           <div className="celebrate-sheen pointer-events-none absolute inset-0" aria-hidden />
           <div className="relative flex items-center gap-3 p-3.5 pr-2">
@@ -82,7 +82,7 @@ export function CelebrationHost() {
               {SPARKS.map((s, i) => (
                 <span key={i} className="spark" style={{ ["--dx" as string]: s.dx, ["--dy" as string]: s.dy, ["--delay" as string]: s.delay }} />
               ))}
-              <div className="badge-pop flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink shadow-[0_0_24px_rgba(212,175,55,0.6)]">
+              <div className="badge-pop flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink shadow-[0_0_24px_color-mix(in_oklab,var(--color-gold)_60%,transparent)]">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <path d={ICONS[current.kind]} />
                 </svg>

@@ -68,7 +68,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               ] as const
             ).map(([value, title, desc]) => (
               <label key={value} className="flex gap-3 rounded-xl border border-line bg-char-2 p-3 has-checked:border-gold">
-                <input type="radio" name="intake" value={value} defaultChecked={intake === value} className="mt-1 h-5 w-5 accent-[#d4af37]" />
+                <input type="radio" name="intake" value={value} defaultChecked={intake === value} className="mt-1 h-5 w-5 accent-gold" />
                 <span>
                   <span className="block font-semibold">{title}</span>
                   <span className="block text-sm text-mute">{desc}</span>
@@ -92,7 +92,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               ] as const
             ).map(([value, title, desc]) => (
               <label key={value} className="flex gap-3 rounded-xl border border-line bg-char-2 p-3 has-checked:border-gold">
-                <input type="radio" name="applyMode" value={value} defaultChecked={links.applyMode === value} className="mt-1 h-5 w-5 accent-[#d4af37]" />
+                <input type="radio" name="applyMode" value={value} defaultChecked={links.applyMode === value} className="mt-1 h-5 w-5 accent-gold" />
                 <span>
                   <span className="block font-semibold">{title}</span>
                   <span className="block text-sm text-mute">{desc}</span>

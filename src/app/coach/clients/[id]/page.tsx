@@ -812,7 +812,7 @@ async function ProfileView({ profile }: { profile: Awaited<ReturnType<typeof req
             <textarea className="field min-h-28" name="coachNotes" defaultValue={profile.coachNotes} placeholder="Injuries, preferences, context…" />
           </Field>
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="active" defaultChecked={profile.active} className="h-5 w-5 accent-[#d4af37]" />
+            <input type="checkbox" name="active" defaultChecked={profile.active} className="h-5 w-5 accent-gold" />
             <span>Active client</span>
           </label>
           <SubmitButton className="w-full">Save</SubmitButton>

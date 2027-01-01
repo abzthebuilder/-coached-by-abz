@@ -18,7 +18,7 @@ const long = (d: string) => `${WD[new Date(d + "T00:00:00Z").getUTCDay()]} ${sho
 const n0 = (v: number) => Math.round(v).toLocaleString("en-GB");
 const n1 = (v: number) => v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const GOLD = "#d4af37";
+const GOLD = "var(--color-gold)";
 const OFF = "#7a6f5e";
 
 type Series = {

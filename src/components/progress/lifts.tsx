@@ -66,16 +66,16 @@ export function Lifts({ lifts }: { lifts: LiftHistory[] }) {
             <path
               d={vals.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ")}
               fill="none"
-              stroke="#d4af37"
+              stroke="var(--color-gold)"
               strokeWidth={2.5}
               strokeLinejoin="round"
             />
             {vals.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill="#d4af37" />
+              <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill="var(--color-gold)" />
             ))}
             <text x={pad} y={H - 2} fontSize={12} className="fill-faint">{short(first.day)}</text>
             <text x={W - pad} y={H - 2} fontSize={12} className="fill-faint" textAnchor="end">{short(last.day)}</text>
-            <text x={W - pad} y={y(hi) - 6} fontSize={12} fill="#f4efe4" textAnchor="end">{kg(hi)}</text>
+            <text x={W - pad} y={y(hi) - 6} fontSize={12} fill="var(--color-bone)" textAnchor="end">{kg(hi)}</text>
           </svg>
         </div>
       )}

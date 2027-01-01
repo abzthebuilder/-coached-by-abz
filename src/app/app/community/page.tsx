@@ -60,7 +60,7 @@ export default async function Community({ searchParams }: { searchParams: Promis
               <input className="field" name="displayName" defaultValue={defaultDisplayName(user.name)} maxLength={30} required />
             </Field>
             <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
-              <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
+              <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0 accent-gold" />
               <span>
                 I agree to the community rules, and I understand that other members will see my name and messages. Your logs, photos and
                 check-ins always stay private.

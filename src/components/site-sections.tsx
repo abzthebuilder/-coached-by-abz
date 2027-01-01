@@ -99,7 +99,7 @@ export function IntakeStatus({ intake, className }: { intake: Intake; className?
     <p className={cx("flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em]", open ? "text-gold" : "text-mute", className)}>
       <span
         aria-hidden
-        className={cx("h-2 w-2 shrink-0 rounded-full", open ? "bg-gold shadow-[0_0_0_4px_rgba(212,175,55,0.18),0_0_12px_rgba(212,175,55,0.6)]" : "bg-faint")}
+        className={cx("h-2 w-2 shrink-0 rounded-full", open ? "bg-gold shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-gold)_18%,transparent),0_0_12px_color-mix(in_oklab,var(--color-gold)_60%,transparent)]" : "bg-faint")}
       />
       {intakeLabels[intake]}
     </p>

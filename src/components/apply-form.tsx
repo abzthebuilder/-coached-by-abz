@@ -303,7 +303,7 @@ const ALL_STEPS: Step[] = [
           />
         </div>
         <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
-          <input type="checkbox" name="terms" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
+          <input type="checkbox" name="terms" required className="mt-0.5 h-5 w-5 shrink-0 accent-gold" />
           <span>
             I&apos;m 18 or over, my answers are true to the best of my knowledge, and I agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="text-gold underline underline-offset-4">
@@ -313,7 +313,7 @@ const ALL_STEPS: Step[] = [
           </span>
         </label>
         <label className="flex gap-3 rounded-xl border border-line bg-char-2 p-4 text-sm text-mute">
-          <input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#d4af37]" />
+          <input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0 accent-gold" />
           <span>
             I agree to Coached by ABZ using my answers, including anything I&apos;ve shared about injuries, to review my application, as explained in
             the{" "}

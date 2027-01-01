@@ -15,7 +15,7 @@ export default async function NotFound() {
         ? { href: "/app", label: "Back to Today" }
         : { href: "/", label: "Go to the homepage" };
   return (
-    <div className={`site flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_55%)] px-4`}>
+    <div className={`site flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-gold)_12%,transparent),transparent_55%)] px-4`}>
       <header className="mx-auto flex h-16 w-full max-w-md items-center">
         <Link href={home.href} aria-label={`Coached by ABZ: ${home.label.toLowerCase()}`} className="flex min-h-11 items-center">
           <Logo site className="text-[1.625rem]" />

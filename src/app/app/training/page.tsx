@@ -49,7 +49,7 @@ export default async function Training({ searchParams }: { searchParams: Promise
         <section
           role="status"
           aria-labelledby="saved-title"
-          className="rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,rgb(212_175_55/0.16),transparent_60%)] p-5"
+          className="rounded-3xl border border-gold/40 bg-char bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-gold)_16%,transparent),transparent_60%)] p-5"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-ink">

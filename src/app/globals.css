@@ -8,14 +8,15 @@
   --color-char-2: #1e1c18;
   --color-char-3: #282621;
   --color-line: #312e28;
-  --color-gold: #d4af37;
-  --color-gold-bright: #e8c75a;
-  --color-gold-dim: #8c7426;
+  --color-edge: #7a7366; /* outline of boxes you type in: 3:1+ on every card colour, so an empty box is easy to find */
+  /* Antique gold: a touch deeper and softer than a bright yellow-gold, so it reads richer on the warm blacks.
+     The generated images and emails use the same value from src/lib/brand.ts. */
+  --color-gold: #c9a44f;
+  --color-gold-bright: #dcbb6c;
+  --color-gold-dim: #937538; /* pressed gold button: its dark text still reads 4.5:1 */
   --color-bone: #f4efe4;
   --color-mute: #cfc9bd; /* secondary text everywhere (site, client app, coach): light enough not to look flat; hierarchy comes from weight */
   --color-faint: #918b80; /* readable small print: 5:1+ on every card colour it's used on */
-  --color-off: #6f6556;
-  --color-good: #d4af37;
   --color-warn: #e07a4f;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), Anton, "Arial Narrow", Impact, sans-serif;
@@ -198,7 +199,7 @@ p.text-xs:not([class*="leading-"]) {
 .field {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-edge);
   background: var(--color-ink);
   padding: 0.75rem 0.875rem;
   font-size: 16px;
@@ -362,7 +363,7 @@ select.field.field-tight {
   display: flex;
   align-items: center;
   border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-edge);
   background: var(--color-ink);
 }
 .unit-box:focus-within {
@@ -416,7 +417,7 @@ select.field.field-tight {
   }
 }
 .ring-glow {
-  filter: drop-shadow(0 0 6px rgb(212 175 55 / 0.55));
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-gold) 55%, transparent));
 }
 .bar-fill {
   transition: width 700ms var(--ease-out);
@@ -493,7 +494,7 @@ select.field.field-tight {
   }
 }
 .celebrate-sheen {
-  background: linear-gradient(105deg, transparent 35%, rgb(212 175 55 / 0.28) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--color-gold) 28%, transparent) 50%, transparent 65%);
   background-size: 250% 100%;
   background-position: -20% 0; /* off to the side when it isn't animating */
   animation: celebrate-sheen 1300ms ease-out 250ms both;

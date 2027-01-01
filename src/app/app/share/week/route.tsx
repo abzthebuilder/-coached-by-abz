@@ -4,6 +4,7 @@ import { todayIn } from "@/lib/dates";
 import { anton } from "@/lib/brand-font";
 import { weekShareData, type WeekShare } from "@/lib/share-week";
 import { social } from "@/content/site";
+import { GOLD, goldA } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,6 @@ function range(start: string, end: string) {
 const n = (v: number) => v.toLocaleString("en-GB");
 const kg = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 
-const GOLD = "#d4af37";
 const BONE = "#f4efe4";
 const MUTE = "#cfc9bd";
 
@@ -43,7 +43,7 @@ function Story({ d }: { d: WeekShare }) {
         flexDirection: "column",
         padding: "210px 96px 230px", // Instagram puts its own buttons over the top and bottom
         background: "#0b0a08",
-        backgroundImage: "radial-gradient(circle at 88% 6%, rgba(212,175,55,0.32), transparent 42%), radial-gradient(circle at 0% 100%, rgba(212,175,55,0.14), transparent 40%)",
+        backgroundImage: `radial-gradient(circle at 88% 6%, ${goldA(0.32)}, transparent 42%), radial-gradient(circle at 0% 100%, ${goldA(0.14)}, transparent 40%)`,
         fontFamily: "Anton",
         color: BONE,
       }}

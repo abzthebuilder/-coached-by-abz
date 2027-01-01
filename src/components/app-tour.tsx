@@ -88,7 +88,7 @@ export function AppTour({ tour, className }: { tour: typeof Tour; className?: st
 
       {/* The phone: the real app screen for the chosen tab. */}
       <div className="relative mx-auto w-[15.5rem] sm:w-[17rem] md:w-full">
-        <div aria-hidden className="absolute -inset-x-4 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgba(212,175,55,0.16),transparent)]" />
+        <div aria-hidden className="absolute -inset-x-4 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-gold)_16%,transparent),transparent)]" />
         <div className="rounded-[2.75rem] border border-line bg-char-2 p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]">
           <div className="relative aspect-[390/844] overflow-hidden rounded-[2.35rem] bg-ink">
             {/* All five screens load together as the section comes into view, so switching tabs is instant. */}

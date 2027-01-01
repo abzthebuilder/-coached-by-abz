@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { anton } from "@/lib/brand-font";
+import { GOLD } from "@/lib/brand";
 
 // App icons (browser tab, Android home screen). Generated at build time.
 export function generateImageMetadata() {
@@ -25,7 +26,7 @@ export function Mark({ size }: { size: number }) {
         alignItems: "center",
         justifyContent: "center",
         background: "#0b0a08",
-        color: "#d4af37",
+        color: GOLD,
         fontFamily: "Anton",
         fontSize: size * 0.36,
         letterSpacing: size * 0.01,
