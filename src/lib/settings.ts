@@ -35,6 +35,18 @@ export function isSafeHttpUrl(v: string): boolean {
   }
 }
 
+/** Whether the coach is taking new clients, shown as a small status on the website. Set in coach Settings. */
+export type Intake = "open" | "waitlist";
+
+export async function getIntake(): Promise<Intake> {
+  try {
+    const row = await db.siteSetting.findUnique({ where: { key: "intake" } });
+    return row?.value === "waitlist" ? "waitlist" : "open";
+  } catch {
+    return "open";
+  }
+}
+
 /** The coach's shared iPhone steps Shortcut (an iCloud link), or null if they haven't added one. */
 export async function getStepsShortcutUrl(): Promise<string | null> {
   try {

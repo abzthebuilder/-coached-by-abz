@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
-import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
+import { ApplyCard, CtaButtons, GymPhoto } from "@/components/site-chrome";
 import { AppTour } from "@/components/app-tour";
-import { Emph, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
+import { Emph, Faq, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { SiteSchema } from "@/components/site-schema";
 import { cx } from "@/components/ui";
-import { getSiteLinks } from "@/lib/settings";
-import { appTour, audiences, fit, hero, photos, services, steps, story } from "@/content/site";
+import { getIntake, getSiteLinks } from "@/lib/settings";
+import { appTour, audiences, faqs, fit, hero, photos, services, steps, story } from "@/content/site";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const links = await getSiteLinks();
-  const banner = hasPhoto(photos.banner);
+  const [links, intake] = await Promise.all([getSiteLinks(), getIntake()]);
   return (
     <>
       <SiteSchema />
@@ -99,16 +98,20 @@ export default async function Home() {
       <ResultsSection className="pt-0 md:pt-0" />
 
       {/* Getting started: follows the programmes on the same background, so it shares their bottom spacing */}
-      <section className={cx("mx-auto max-w-6xl px-4 pb-16 md:pb-28", banner && "grid gap-10 md:grid-cols-2 md:gap-16")}>
-        <GymPhoto photo={photos.banner} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[640px]" />
-        <div className="reveal md:self-center">
-          <h2 className={H2}>Three simple steps</h2>
-          <div className="mt-8">
-            <Rows items={steps} numbered as="ol" />
-          </div>
-          <CtaButtons links={links} className="mt-10" />
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-16 md:grid-cols-[1fr_1.35fr] md:gap-16 md:pb-28">
+        <h2 className={H2}>Three simple steps</h2>
+        <div className="reveal">
+          <Rows items={steps} numbered as="ol" />
         </div>
       </section>
+
+      <div className="bg-char">
+        <Faq items={faqs} className="mx-auto max-w-6xl px-4 py-16 md:py-28" />
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-28">
+        <ApplyCard links={links} intake={intake} />
+      </div>
     </>
   );
 }

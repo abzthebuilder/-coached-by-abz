@@ -1,16 +1,16 @@
 import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
-import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
-import { Columns, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
+import { ApplyCard, GymPhoto, hasPhoto } from "@/components/site-chrome";
+import { Columns, Faq, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
-import { getSiteLinks } from "@/lib/settings";
+import { getIntake, getSiteLinks } from "@/lib/settings";
 import { appTour, audiences, expectations, faqs, fit, pageDescriptions, photos, services } from "@/content/site";
 import { AppTour } from "@/components/app-tour";
 
 export const metadata = { title: "Coaching", description: pageDescriptions.coaching, alternates: { canonical: "/coaching" } };
 
 export default async function Coaching() {
-  const links = await getSiteLinks();
+  const [links, intake] = await Promise.all([getSiteLinks(), getIntake()]);
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:pb-24 md:pt-20">
       <h1 className="heading text-[3.5rem] sm:text-7xl">Online coaching</h1>
@@ -56,24 +56,9 @@ export default async function Coaching() {
         <Columns items={expectations} className="reveal mt-10 lg:grid-cols-4" />
       </section>
 
-      <section className="mt-20 grid gap-8 md:mt-28 md:grid-cols-[1fr_1.35fr] md:gap-16">
-        <h2 className={H2}>Questions</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {faqs.map((f) => (
-            <details key={f.q} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium hover:text-gold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-gold transition-transform duration-200 group-open:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <path d="M8 2v12M2 8h12" />
-                </svg>
-              </summary>
-              <p className="max-w-xl pb-6 leading-relaxed text-mute">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Faq items={faqs} className="mt-20 md:mt-28" />
 
-      <CtaButtons links={links} className="mt-14" />
+      <ApplyCard links={links} intake={intake} className="mt-20 md:mt-28" />
     </div>
   );
 }

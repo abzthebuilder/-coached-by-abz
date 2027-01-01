@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./ui";
+import { intakeLabels } from "@/content/site";
+import type { Intake } from "@/lib/settings";
 
 /** Small titles (list items, columns): the body font, so the big Anton headings keep their impact. */
 export const SMALL_TITLE = "text-lg font-semibold leading-snug text-bone text-balance sm:text-xl";
@@ -85,6 +87,42 @@ export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: st
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** "Taking new clients" with a gold dot (or a quiet dot when full). The coach switches it in Settings. */
+export function IntakeStatus({ intake, className }: { intake: Intake; className?: string }) {
+  const open = intake === "open";
+  return (
+    <p className={cx("flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em]", open ? "text-gold" : "text-mute", className)}>
+      <span
+        aria-hidden
+        className={cx("h-2 w-2 shrink-0 rounded-full", open ? "bg-gold shadow-[0_0_0_4px_rgba(212,175,55,0.18),0_0_12px_rgba(212,175,55,0.6)]" : "bg-faint")}
+      />
+      {intakeLabels[intake]}
+    </p>
+  );
+}
+
+/** Questions that open when tapped (no JavaScript needed). */
+export function Faq({ items, title = "Questions", className }: { items: { q: string; a: string }[]; title?: string; className?: string }) {
+  return (
+    <section className={cx("grid gap-8 md:grid-cols-[1fr_1.35fr] md:gap-16", className)}>
+      <h2 className={H2}>{title}</h2>
+      <div className="divide-y divide-line border-y border-line">
+        {items.map((f) => (
+          <details key={f.q} className="group">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium hover:text-gold [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-gold transition-transform duration-200 group-open:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M8 2v12M2 8h12" />
+              </svg>
+            </summary>
+            <p className="max-w-xl pb-6 leading-relaxed text-mute">{f.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { requireCoach } from "@/lib/auth";
-import { getSiteLinks, getStepsShortcutUrl } from "@/lib/settings";
-import { deleteSavedReplyAction, saveSiteLinksAction, saveStepsShortcutAction } from "@/app/actions/coach";
+import { getIntake, getSiteLinks, getStepsShortcutUrl } from "@/lib/settings";
+import { deleteSavedReplyAction, saveIntakeAction, saveSiteLinksAction, saveStepsShortcutAction } from "@/app/actions/coach";
 import { ConfirmButton } from "@/components/confirm-button";
 import { db } from "@/lib/db";
 import { ActionForm, SubmitButton } from "@/components/form";
@@ -18,12 +18,13 @@ export const metadata = { title: "Settings" };
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ setup?: string; backup?: string }> }) {
   const coach = await requireCoach();
-  const [links, publicKey, community, saved, shortcutUrl] = await Promise.all([
+  const [links, publicKey, community, saved, shortcutUrl, intake] = await Promise.all([
     getSiteLinks(),
     vapidPublicKey(),
     communityFor(coach),
     db.savedReply.findMany({ where: { coachId: coach.id }, orderBy: { title: "asc" } }),
     getStepsShortcutUrl(),
+    getIntake(),
   ]);
   const sp = await searchParams;
   const mail = emailSetup();
@@ -33,6 +34,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
         {(
           [
+            ["#new-clients", "New clients"],
             ["#application-form", "Application form"],
             ["#notifications", "Notifications"],
             ["#emails", "Emails"],
@@ -53,6 +55,30 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           then check how you&apos;d like people to apply below.
         </div>
       )}
+      <Card id="new-clients" className="scroll-mt-20">
+        <CardTitle eyebrow="Public website" title="Taking new clients?" />
+        <p className="mb-4 text-sm text-mute">Shown with a small gold dot near the Apply buttons on the website. People can still apply either way.</p>
+        <ActionForm action={saveIntakeAction} className="space-y-4">
+          <fieldset className="space-y-2">
+            <legend className="sr-only">Taking new clients?</legend>
+            {(
+              [
+                ["open", "Taking new clients", "The website says “Taking new clients”."],
+                ["waitlist", "Full, waitlist open", "The website says you’re full and that applicants join a waitlist."],
+              ] as const
+            ).map(([value, title, desc]) => (
+              <label key={value} className="flex gap-3 rounded-xl border border-line bg-char-2 p-3 has-checked:border-gold">
+                <input type="radio" name="intake" value={value} defaultChecked={intake === value} className="mt-1 h-5 w-5 accent-[#d4af37]" />
+                <span>
+                  <span className="block font-semibold">{title}</span>
+                  <span className="block text-sm text-mute">{desc}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <SubmitButton className="w-full">Save</SubmitButton>
+        </ActionForm>
+      </Card>
       <Card id="application-form" className="scroll-mt-20">
         <CardTitle eyebrow="Public website" title="Application form" />
         <p className="mb-4 text-sm text-mute">Where the Apply for Online Coaching buttons go. Changes go live straight away.</p>

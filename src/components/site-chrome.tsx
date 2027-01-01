@@ -3,8 +3,9 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink, Logo, cx } from "./ui";
-import type { SiteLinks } from "@/lib/settings";
-import { social } from "@/content/site";
+import type { Intake, SiteLinks } from "@/lib/settings";
+import { applyCard, photos, social } from "@/content/site";
+import { Emph, H2, IntakeStatus } from "./site-sections";
 import { MobileMenu } from "./mobile-menu";
 import { HideOnPage, SiteNavLink } from "./site-nav-link";
 
@@ -84,6 +85,34 @@ export function CtaButtons({
   );
 }
 
+/** The closing card at the end of a page: a photo, whether I'm taking clients, a personal line and the Apply button. */
+export function ApplyCard({ links, intake, className }: { links: SiteLinks; intake: Intake; className?: string }) {
+  const photo = hasPhoto(photos.banner);
+  return (
+    <section aria-labelledby="apply-card-title" className={cx("reveal grid overflow-hidden border border-gold/40 bg-char", photo && "md:grid-cols-2", className)}>
+      {photo && (
+        <div className="relative md:order-last">
+          <GymPhoto photo={photos.banner} className="aspect-[4/3] md:aspect-auto md:h-full md:min-h-[32rem]" sizes="(min-width: 768px) 50vw, 100vw" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-char via-char/20 to-transparent md:bg-gradient-to-r md:via-transparent" />
+        </div>
+      )}
+      <div className={cx("relative p-6 sm:p-10 md:self-center md:p-14", photo && "-mt-12 md:mt-0")}>
+        <IntakeStatus intake={intake} />
+        <h2 id="apply-card-title" className={cx(H2, "mt-5")}>
+          <span className="block">{applyCard.title[0]}</span>
+          <span className="block text-gold">{applyCard.title[1]}</span>
+        </h2>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-mute">
+          <Emph text={applyCard[intake]} />
+        </p>
+        <ButtonLink href={links.applyUrl} external={links.applyExternal} variant="gold" className="mt-8 min-h-14 w-full px-8 sm:w-auto">
+          Apply for Online Coaching
+        </ButtonLink>
+      </div>
+    </section>
+  );
+}
+
 export function SiteFooter({ links }: { links: SiteLinks }) {
   return (
     <footer className="border-t border-line/60 bg-char">
@@ -128,6 +157,11 @@ export function SiteFooter({ links }: { links: SiteLinks }) {
               )}
             </div>
           )}
+          <HideOnPage path="/apply">
+            <ButtonLink href={links.applyUrl} external={links.applyExternal} variant="outline" className="mt-6 w-full sm:w-auto">
+              Apply for Online Coaching
+            </ButtonLink>
+          </HideOnPage>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-6 text-[15px]">
           {NAV.map((n) => (
@@ -138,14 +172,13 @@ export function SiteFooter({ links }: { links: SiteLinks }) {
           <Link href="/login" className="flex min-h-11 items-center text-mute hover:text-bone">
             Client Login
           </Link>
-          <Link
-            href={links.applyUrl}
-            {...(links.applyExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="col-span-2 flex min-h-11 items-center font-semibold text-gold hover:text-gold-bright"
-          >
-            Apply for Online Coaching
-          </Link>
         </nav>
+      </div>
+      {/* The name, huge and faded: a finishing touch, hidden from screen readers. Sized to the width with container units. */}
+      <div aria-hidden className="@container mx-auto max-w-6xl select-none overflow-hidden px-4">
+        <p className="heading text-nowrap! bg-gradient-to-b from-bone/[0.13] to-bone/0 bg-clip-text pb-2 text-[16cqi] leading-[0.82]! text-transparent">
+          Coached by ABZ
+        </p>
       </div>
       <div className="border-t border-line/60 py-2 text-center text-xs text-faint">
         © {new Date().getFullYear()} Coached by ABZ ·{" "}

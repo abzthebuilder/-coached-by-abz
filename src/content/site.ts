@@ -197,6 +197,16 @@ export const steps = [
 export type Result = { name: string; detail: string; quote: string; photo?: Photo };
 export const results: Result[] = [];
 
+/** The closing card at the end of Home and Coaching. */
+export const applyCard = {
+  title: ["Ready when", "you are."],
+  open: "Apply in about two minutes. **I read every application myself**, and if it's a good fit I'll message you personally to talk through your goals.",
+  waitlist: "I'm full right now, but you can still apply. **I read every application myself**, and I'll message you as soon as a spot opens.",
+};
+
+/** The small status next to the Apply buttons, switched in coach Settings. */
+export const intakeLabels = { open: "Taking new clients", waitlist: "Full right now · waitlist open" };
+
 export const faqs = [
   { q: "I'm a complete beginner. Is this for me?", a: "Yes. Every exercise comes with coaching notes, and we build up at your pace." },
   { q: "Do I need a gym?", a: "A gym gives you the most options, but I started out training in a park, so plans can be written around home, outdoor or limited equipment. Tell me what you've got when you apply." },

@@ -103,6 +103,17 @@ export async function saveSiteLinksAction(_: FormState, fd: FormData): Promise<F
   };
 }
 
+export async function saveIntakeAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireCoach();
+  const intake = fd.get("intake") === "waitlist" ? "waitlist" : "open";
+  await db.siteSetting.upsert({ where: { key: "intake" }, create: { key: "intake", value: intake }, update: { value: intake } });
+  revalidatePath("/", "layout");
+  return {
+    ok: true,
+    message: intake === "open" ? "The website now says you're taking new clients." : "The website now says you're full, with a waitlist open.",
+  };
+}
+
 export async function saveStepsShortcutAction(_: FormState, fd: FormData): Promise<FormState> {
   await requireCoach();
   const r = parseShortcutLink(text(fd, "shortcutUrl", 500));
