@@ -1,10 +1,11 @@
 import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
-import { Columns, H2, PointList, Rows } from "@/components/site-sections";
+import { Columns, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
-import { audiences, expectations, faqs, pageDescriptions, photos, services } from "@/content/site";
+import { appTour, audiences, expectations, faqs, fit, pageDescriptions, photos, services } from "@/content/site";
+import { AppTour } from "@/components/app-tour";
 
 export const metadata = { title: "Coaching", description: pageDescriptions.coaching, alternates: { canonical: "/coaching" } };
 
@@ -32,6 +33,10 @@ export default async function Coaching() {
           </a>
         </div>
       </section>
+
+      <AppTour tour={appTour} className="mt-20 md:mt-28" />
+
+      <FitCheck fit={fit} className="mt-20 md:mt-28" />
 
       <ProgramsSection links={links} className="mt-20 md:mt-28" />
 

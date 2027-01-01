@@ -24,6 +24,44 @@ export function Tick({ className }: { className?: string }) {
   );
 }
 
+/** "Is it right for you?": who it suits and who it doesn't, side by side from tablet size up. */
+export function FitCheck({ fit, className }: { fit: { eyebrow: string; title: string; yes: string[]; no: string[] }; className?: string }) {
+  return (
+    <section aria-labelledby="fit-title" className={className}>
+      <div className="eyebrow mb-4">{fit.eyebrow}</div>
+      <h2 id="fit-title" className={H2}>
+        {fit.title}
+      </h2>
+      <div className="reveal mt-10 grid gap-5 md:grid-cols-2 md:gap-6">
+        <div className="border border-gold/50 bg-char p-6 sm:p-8">
+          <h3 className={SMALL_TITLE}>This is for you if</h3>
+          <ul className="mt-5 space-y-4">
+            {fit.yes.map((t) => (
+              <li key={t} className="flex gap-3.5 text-mute">
+                <Tick className="mt-1" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="border border-line p-6 sm:p-8">
+          <h3 className={SMALL_TITLE}>It&apos;s not for you if</h3>
+          <ul className="mt-5 space-y-4">
+            {fit.no.map((t) => (
+              <li key={t} className="flex gap-3.5 text-mute">
+                <svg aria-hidden viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 text-faint" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <path d="m4 4 8 8M12 4l-8 8" />
+                </svg>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** A list of what's included, split by fine lines. */
 export function PointList({ points, className }: { points: string[]; className?: string }) {
   return (

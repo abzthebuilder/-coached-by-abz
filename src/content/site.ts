@@ -86,6 +86,93 @@ export const services = {
   },
 };
 
+// The app tour on the Home and Coaching pages. Screenshots are from the demo account (made-up client, no real
+// data) and live in /public/images/app. Keep each tab to a short title and three points.
+export const appTour = {
+  eyebrow: "The ABZ app",
+  title: ["Your coaching.", "In your pocket."],
+  lead: "Every programme includes my premium app. Your plan, your targets and your check-ins in one place, so you always know what to do next.",
+  tabs: [
+    {
+      key: "today",
+      label: "Today",
+      title: "Know what today looks like",
+      points: [
+        "Today's workout, food targets and step goal on one screen",
+        "My latest message to you, right at the top",
+        "Log a workout, food, steps or a check-in in one tap",
+      ],
+      image: "today.jpg",
+      alt: "The Today screen: a message from ABZ, the next workout with its exercises, and quick log buttons",
+    },
+    {
+      key: "training",
+      label: "Training",
+      title: "Beat last time",
+      points: [
+        "Every session planned: exercises, sets and reps",
+        "Last time's weights and reps shown, so you know what to beat",
+        "My coaching notes on each exercise, plus a plate calculator",
+      ],
+      image: "training.jpg",
+      alt: "Logging a bench press: a coaching note from ABZ, last time's numbers and the sets filled in",
+    },
+    {
+      key: "nutrition",
+      label: "Nutrition",
+      title: "Eating made simple",
+      points: [
+        "Calories, protein, carbs and fat against your targets",
+        "Scan a barcode to log food in seconds",
+        "Your daily steps alongside your food",
+      ],
+      image: "nutrition.jpg",
+      alt: "The food diary: calories eaten against the daily target, protein, carbs and fat bars, and meals",
+    },
+    {
+      key: "progress",
+      label: "Progress",
+      title: "See that it's working",
+      points: [
+        "Your week compared with last week",
+        "Weight trend, measurements and lift history",
+        "Private side-by-side progress photos",
+      ],
+      image: "progress.jpg",
+      alt: "The Progress screen: workouts done this week and average weight, calories, protein and steps against last week",
+    },
+    {
+      key: "check-ins",
+      label: "Check-ins",
+      title: "A reply from me every week",
+      points: [
+        "A weekly check-in on training, food, sleep and energy",
+        "A personal reply from me, written or as a voice note",
+        "A reminder the day before, so you don't miss one",
+      ],
+      image: "check-ins.jpg",
+      alt: "A weekly check-in with ABZ's reply, a box to answer and a button to record a voice note",
+    },
+  ],
+};
+
+// "Is it right for you?" on the Home and Coaching pages. Honest on both sides, so the right people apply.
+export const fit = {
+  eyebrow: "Before you apply",
+  title: "Is it right for you?",
+  yes: [
+    "You want a plan built for you, not a copy-and-paste programme",
+    "You're ready to train consistently and log your food and workouts",
+    "You want someone checking in every week and keeping you accountable",
+    "You want results that last, not just for a few weeks",
+  ],
+  no: [
+    "You're looking for a crash diet or a quick fix",
+    "You don't want to track your food or training",
+    "You want a plan without any feedback or changes along the way",
+  ],
+};
+
 export const expectations = [
   { title: "A plan made for you", body: "No copy-and-paste programmes. Your training and nutrition are set from your goal, schedule and starting point." },
   { title: "Clear targets", body: "You'll always know your calories, macros, step goal and next workout. They're all on your Today screen." },

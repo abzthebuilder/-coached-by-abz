@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ProgramsSection } from "@/components/program-cards";
 import { ResultsSection } from "@/components/results-section";
 import { CtaButtons, GymPhoto, hasPhoto } from "@/components/site-chrome";
-import { Columns, H2, PointList, Rows } from "@/components/site-sections";
+import { AppTour } from "@/components/app-tour";
+import { Columns, FitCheck, H2, PointList, Rows } from "@/components/site-sections";
 import { SiteSchema } from "@/components/site-schema";
 import { cx } from "@/components/ui";
 import { getSiteLinks } from "@/lib/settings";
-import { audiences, expectations, hero, photos, services, steps, story } from "@/content/site";
+import { appTour, audiences, expectations, fit, hero, photos, services, steps, story } from "@/content/site";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -83,6 +84,13 @@ export default async function Home() {
         </div>
         <GymPhoto photo={photos.online} optional className="-mx-4 aspect-[4/5] md:mx-0 md:aspect-auto md:min-h-[560px]" />
       </section>
+
+      {/* The app, shown rather than described */}
+      <div className="bg-char">
+        <AppTour tour={appTour} className="mx-auto max-w-6xl px-4 py-16 md:py-28" />
+      </div>
+
+      <FitCheck fit={fit} className="mx-auto max-w-6xl px-4 py-16 md:py-28" />
 
       <ProgramsSection links={links} className="mx-auto max-w-6xl px-4 pb-16 md:pb-28" />
 

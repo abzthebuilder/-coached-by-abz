@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "./ui";
 
-const ICONS: Record<string, React.ReactNode> = {
+export const ICONS: Record<string, React.ReactNode> = {
   today: <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z" />,
   training: <path d="M3 10v4M6 7v10M9 12h6M18 7v10M21 10v4M6 12h3M15 12h3" />,
   nutrition: <path d="M12 21c-4.4 0-7-3-7-7 0-3.5 2.5-6.5 7-7 4.5.5 7 3.5 7 7 0 4-2.6 7-7 7ZM12 7c0-2 1-3.5 3-4" />,

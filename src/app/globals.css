@@ -125,6 +125,21 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* The app tour on the website: the new screen and its points fade in when you switch tabs. */
+.tour-fade {
+  animation: tour-fade 320ms var(--ease-out) both;
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-fade {
+    animation: none;
+  }
+}
+
 /* With a mouse, everything you can click shows the pointing hand (buttons don't by default). */
 @layer base {
   button:not(:disabled),
